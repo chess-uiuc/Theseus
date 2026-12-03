@@ -681,3 +681,40 @@ if(NOT AXISYMMETRIC)
       COMMAND ${mesh_target} cpu ${CMAKE_CURRENT_BINARY_DIR}/mms-mesh-${transport_variant}-cpu.json)
   endforeach()
 endif()
+
+# End multidirectional MMS target definitions.
+
+add_test(NAME AxisymmetricFreestreamCheckerTests
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/axisymmetric_freestream_checker_tests.py)
+
+add_executable(annular_couette_tests unit_test_main.cpp annular_couette_tests.cpp)
+target_include_directories(annular_couette_tests PRIVATE ${PROJECT_SOURCE_DIR}/include)
+add_test(NAME AnnularCouetteTests COMMAND annular_couette_tests)
+add_test(NAME AnnularCouetteCheckerTests
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/annular_couette_checker_tests.py)
+
+add_executable(pipe_poiseuille_tests unit_test_main.cpp pipe_poiseuille_tests.cpp)
+target_include_directories(pipe_poiseuille_tests PRIVATE ${PROJECT_SOURCE_DIR}/include)
+target_link_libraries(pipe_poiseuille_tests PRIVATE ${THESEUS_MFEM_TARGET} MPI::MPI_CXX)
+add_test(NAME PipePoiseuilleTests COMMAND pipe_poiseuille_tests)
+add_test(NAME PipePoiseuilleCheckerTests
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/pipe_poiseuille_checker_tests.py)
+
+add_executable(ringleb_tests unit_test_main.cpp ringleb_tests.cpp)
+target_include_directories(ringleb_tests PRIVATE ${PROJECT_SOURCE_DIR}/include)
+target_link_libraries(ringleb_tests PRIVATE ${THESEUS_MFEM_TARGET} MPI::MPI_CXX)
+add_test(NAME RinglebTests COMMAND ringleb_tests)
+add_test(NAME RinglebCheckerTests
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/ringleb_checker_tests.py)
+
+add_executable(axisymmetric_mms_probe axisymmetric_mms_probe.cpp)
+target_include_directories(axisymmetric_mms_probe PRIVATE ${PROJECT_SOURCE_DIR}/include)
+target_link_libraries(axisymmetric_mms_probe PRIVATE ${THESEUS_MFEM_TARGET} MPI::MPI_CXX)
+add_executable(axisymmetric_mms_tests unit_test_main.cpp axisymmetric_mms_tests.cpp)
+target_include_directories(axisymmetric_mms_tests PRIVATE ${PROJECT_SOURCE_DIR}/include)
+target_link_libraries(axisymmetric_mms_tests PRIVATE ${THESEUS_MFEM_TARGET} MPI::MPI_CXX)
+add_test(NAME AxisymmetricMMSTests COMMAND axisymmetric_mms_tests)
+add_test(NAME AxisymmetricMMSReferenceTests
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/axisymmetric_mms_checker_tests.py
+      --probe $<TARGET_FILE:axisymmetric_mms_probe>
+      --audit-output ${CMAKE_CURRENT_BINARY_DIR}/axisymmetric-mms-forcing-audit.json)

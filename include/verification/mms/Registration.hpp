@@ -4,6 +4,7 @@
 
 #include "ConditionFactory.hpp"
 #include "verification/mms/sources/EulerMMS.hpp"
+#include "verification/mms/sources/AxisymmetricCNS.hpp"
 #include "verification/mms/sources/TrigonometricEuler.hpp"
 #include "verification/mms/sources/TrigonometricCNS.hpp"
 #include "verification/mms/sources/TrigonometricSutherland.hpp"
@@ -14,6 +15,7 @@ namespace Theseus::Sources
   inline void RegisterBuiltinManufacturedSources(Registry &registry)
   {
     RegisterMMS(registry);
+    RegisterAxisymmetricMMS(registry);
     RegisterTrigonometricEuler(registry);
     RegisterTrigonometricCNS(registry);
     RegisterTrigonometricSutherland(registry);
@@ -21,6 +23,15 @@ namespace Theseus::Sources
 
   inline void RegisterManufacturedStates(Prandtl::ConditionFactory &factory)
   {
+    factory.RegisterInitialCondition0("AxisymmetricCNSMMS", []()
+    {
+      return [](const mfem::Vector &position, mfem::Vector &state)
+      {
+        MFEM_VERIFY(position.Size()==2 && state.Size()==4,"Axisymmetric MMS requires 2D/four equations");
+        mfem::real_t forcing[4];
+        AxisymmetricCNSMMS(position[0],position[1],0.,0.,state.HostWrite(),forcing);
+      };
+    });
     factory.RegisterInitialCondition1("RegimeTrigonometricMMS", [](mfem::real_t regime)
     {
       MFEM_VERIFY(std::isfinite(regime) && regime == std::floor(regime)

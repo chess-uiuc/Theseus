@@ -11,6 +11,8 @@ records their results individually.
 
 ## Integrated tests
 
+The `axis-cns-mms` recipe exercises a separate [axis-inclusive CNS manufactured solution](axisymmetric-mms.md): P2/P3 on four meshes, cylindrical component norms, nonzero inviscid/viscous geometric terms, analytic axis limits and a finest half-timestep control. The optional `axis-mms-startup` recipe qualifies off-axis and axis-inclusive Euler/CNS setups; it supplies no Euler convergence claim.
+
 The `mms-euler` recipe runs **Multidirectional 2D/3D Euler MMS convergence** in
 MMS qualification selection of the Cartesian/full/integrated suites. P2 physical aggregate L2 orders must be 2.5–3.5
 over three levels; final physical component L2 refinement orders use the same bounds.

@@ -3,6 +3,7 @@
 #include "SourceConfiguration.hpp"
 #include "sources/Affine.hpp"
 #include "sources/LinearDrag.hpp"
+#include "sources/ConstantForce.hpp"
 #include "verification/mms/Registration.hpp"
 
 namespace Theseus::Sources
@@ -12,6 +13,7 @@ namespace Theseus::Sources
     Registry registry;
     RegisterAffine(registry);
     RegisterDrag(registry);
+    RegisterConstantForce(registry);
     RegisterBuiltinManufacturedSources(registry);
     return registry;
   }

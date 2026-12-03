@@ -16,11 +16,15 @@ title = "All Cartesian smoke and regression tests"
 id = "axisymmetric"
 title = "Axisymmetric integrated tests"
 
+[[suite]]
+id = "axis-startup-smoke"
+title = "Legacy axisymmetric startup smoke check"
+
 [[test]]
 id = "axis-uniform"
-title = "Axisymmetric Uniform Flow"
+title = "Legacy axisymmetric five-step startup smoke"
 script = "tests/recipes/integration/axisymmetric-uniform-flow.sh"
-suites = ["axisymmetric", "full", "integrated"]
+suites = ["axis-startup-smoke"]
 build = "axisymmetric"
 requires = ["python"]
 stages = ["prepare", "run", "compare"]
@@ -414,3 +418,77 @@ build = "standard"
 requires = ["python", "pyvista"]
 stages = ["prepare", "run", "compare"]
 order = 448
+
+[[test]]
+id = "axis-freestream"
+title = "Axisymmetric Euler/CNS sustained freestream preservation"
+script = "tests/recipes/integration/axisymmetric-freestream.sh"
+suites = ["axisymmetric", "full", "integrated"]
+build = "axisymmetric"
+requires = ["python", "pyvista"]
+stages = ["prepare", "run", "compare"]
+order = 405
+
+[[test]]
+id = "cartesian-freestream"
+title = "Cartesian 2D Euler/CNS sustained freestream preservation"
+script = "tests/recipes/integration/cartesian-freestream.sh"
+suites = ["cartesian", "full", "integrated"]
+build = "standard"
+requires = ["python", "pyvista"]
+stages = ["prepare", "run", "compare"]
+order = 406
+
+[[test]]
+id = "axis-annular-couette"
+title = "Axial annular Couette exact steady CNS refinement"
+script = "tests/recipes/integration/axisymmetric-annular-couette.sh"
+suites = ["axisymmetric", "full", "integrated"]
+build = "axisymmetric"
+requires = ["python", "pyvista"]
+stages = ["prepare", "run", "compare"]
+order = 407
+
+[[test]]
+id = "axis-pipe-poiseuille"
+title = "Hagen-Poiseuille exact CNS pipe refinement with viscous heating"
+script = "tests/recipes/integration/axisymmetric-pipe-poiseuille.sh"
+suites = ["axisymmetric", "full", "integrated"]
+build = "axisymmetric"
+requires = ["python", "pyvista"]
+stages = ["prepare", "run", "compare"]
+order = 408
+
+[[test]]
+id = "planar-ringleb"
+title = "Planar subsonic Ringleb exact Euler P2/P3 refinement"
+script = "tests/recipes/integration/planar-ringleb.sh"
+suites = ["cartesian", "full", "integrated"]
+build = "standard"
+requires = ["python", "pyvista"]
+stages = ["prepare", "run", "compare"]
+order = 409
+
+[[suite]]
+id = "axisymmetric-mms-startup"
+title = "Axisymmetric MMS small off-axis and exact-axis qualification"
+
+[[test]]
+id = "axis-mms-startup"
+title = "Axisymmetric Euler/CNS MMS off-axis and exact-axis qualification"
+script = "tests/recipes/integration/axisymmetric-mms-startup.sh"
+suites = ["axisymmetric-mms-startup"]
+build = "axisymmetric"
+requires = ["python", "pyvista"]
+stages = ["prepare", "run", "compare"]
+order = 411
+
+[[test]]
+id = "axis-cns-mms"
+title = "Axisymmetric constant-transport CNS MMS P2/P3 refinement"
+script = "tests/recipes/integration/axisymmetric-cns-mms.sh"
+suites = ["axisymmetric", "full", "integrated"]
+build = "axisymmetric"
+requires = ["python", "pyvista"]
+stages = ["prepare", "run", "compare"]
+order = 412

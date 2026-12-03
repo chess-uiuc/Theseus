@@ -11,6 +11,7 @@ class SourceKernelLanguageTests(unittest.TestCase):
         source = Path(__file__).resolve().parents[1]
         definitions = (source/'tests/CMakeLists.txt').read_text()
         block = definitions.split('# Multidirectional manufactured Euler source, including the actual device adapter.\n', 1)[1]
+        block = block.split('# End multidirectional MMS target definitions.\n', 1)[0]
         sources = sorted((source/'tests/mms').glob('*.cpp'))
         for path in sources:
             block = block.replace('mms/' + path.name,

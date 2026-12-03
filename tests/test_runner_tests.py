@@ -688,7 +688,12 @@ requires = []
         commands = run_tests.suite_commands(run, manifest)
         names = [command.name for command in commands]
         expected = {
-            'axis-uniform': ('prepare', 'run', 'compare'),
+            'axis-freestream': ('prepare', 'run', 'compare'),
+            'cartesian-freestream': ('prepare', 'run', 'compare'),
+            'axis-annular-couette': ('prepare', 'run', 'compare'),
+            'axis-pipe-poiseuille': ('prepare', 'run', 'compare'),
+            'planar-ringleb': ('prepare', 'run', 'compare'),
+            'axis-cns-mms': ('prepare', 'run', 'compare'),
             'axis-convergence': ('prepare', 'run', 'compare'),
             'smoke-vortex': ('run',),
             'smoke-cavity': ('run',),
@@ -732,6 +737,17 @@ requires = []
         for recipe, stages in expected.items():
             for stage in stages:
                 self.assertEqual(names.count(f'recipe-{recipe}-{stage}'), 1)
+
+    def test_sustained_freestream_recipes_replace_legacy_smoke_in_standard_suites(self):
+        repository = Path(SPEC.origin).resolve().parents[1]
+        recipes = {recipe['id']: recipe for recipe in run_tests.load_recipes(repository)}
+        for identifier, geometry, suite in [('axis-freestream', 'axisymmetric', 'axisymmetric'),
+                                             ('cartesian-freestream', 'standard', 'cartesian')]:
+            recipe = recipes[identifier]
+            self.assertEqual(recipe['build'], geometry)
+            self.assertTrue({suite, 'full', 'integrated'} <= set(recipe['suites']))
+            self.assertEqual(recipe['stages'], ['prepare', 'run', 'compare'])
+        self.assertFalse({'axisymmetric', 'full', 'integrated'} & set(recipes['axis-uniform']['suites']))
 
     def test_axisymmetric_uniform_flow_helper_prepares_and_checks_recipe_data(self):
         repository = Path(SPEC.origin).resolve().parents[1]

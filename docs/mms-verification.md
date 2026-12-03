@@ -54,7 +54,7 @@ available evidence, not a promise that every study runs in quick CI.
 | Constant transport | Constant dynamic viscosity with conductivity set through the CPG heat capacity and prescribed Prandtl number | Transport/source consistency, zero-transport Euler limit and build/source mismatch checks |
 | Sutherland transport | Temperature-dependent viscosity and associated conductivity, including coefficient-gradient contributions in the forcing | Independent variable-transport checks and omission controls; 2D P1–P5/all-flux spatial evidence. Temporal and coupled 3D accuracy remain untested |
 | Time integration and source coupling | Forced evolution with SSPRK3 and RK4 | Separate Euler and constant-CNS temporal studies recover approximately third and fourth order; spatial studies include half-timestep checks, with explicit control exceptions reported below |
-| Dimension, geometry and boundaries | Primarily 2D periodic Cartesian studies; selected constant-CNS 3D P2/Roe spatial evidence | No wall-boundary, curved-geometry or axisymmetric MMS accuracy claim. Direct gradient refinement is currently 2D |
+| Dimension, geometry and boundaries | Primarily 2D periodic Cartesian studies; selected constant-CNS 3D P2/Roe spatial evidence | This Cartesian campaign makes no wall-boundary, curved-geometry or axisymmetric accuracy claim. See the separate [axisymmetric MMS study](axisymmetric-mms.md). Direct gradient refinement is currently 2D |
 
 **Coverage summary**
 

@@ -149,3 +149,13 @@ cmake --build "$THESEUS_BUILD" -j 4
 Allocate at least two MPI ranks/devices. Keep the existing compiler, TPL and launcher
 settings; the shared harness owns placement. `TEST_RESULTS` must be a new directory.
 See [test runner](test-runner.md) for full CPU and prepared-build procedures.
+
+## Constant force per physical volume
+
+`{"type":"constant-force","force":[F_x,F_y]}` supplies one finite component per
+spatial dimension. It adds each force component directly to its momentum equation
+and `force dot velocity` to total energy using the current RK-stage state. Mass
+and passive scalars receive no contribution. This is force per volume; it is not
+an acceleration multiplied by density. It applies the physical source once and
+uses the existing geometry/quadrature weights. See [pipe verification](pipe-poiseuille.md)
+for an exact viscous/thermal balance using this source.

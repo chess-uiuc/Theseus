@@ -122,16 +122,19 @@ assert the expected results. Keep those steps visible in its Bash recipe. Use a
 Python helper for generated inputs and numerical assertions, but put each actual
 `run_theseus.sh` command in the recipe rather than launching it from Python.
 
-The Axisymmetric Uniform Flow recipe is the compact staged example:
+The sustained freestream recipes are staged examples:
 
 ```text
-tests/recipes/integration/axisymmetric-uniform-flow.sh
-tests/axisymmetric_uniform_flow_integration_test.py
+tests/recipes/integration/axisymmetric-freestream.sh
+tests/recipes/integration/cartesian-freestream.sh
+tests/axisymmetric_freestream_test.py
 ```
 
-Its `prepare` stage generates four configurations, its `run` stage visibly invokes
-the one- and two-rank Euler and Navier–Stokes cases, and its `compare` stage checks
-the logs. `show axis-uniform` prints that same sequence.
+Each prepares Euler/CNS on straight/distorted meshes, runs5,000 steps per case,
+and checks all conservative fields against the exact state. The shared checker
+selects cylindrical or Cartesian physical measure. Rank count is an execution
+choice; these recipes do not compare serial and parallel answers. Use
+`show axis-freestream` or `show cartesian-freestream` for actual commands.
 
 Some older integrated checkers still launch simulations from Python while they are
 migrated to this structure. Do not use that legacy structure for new tests.
