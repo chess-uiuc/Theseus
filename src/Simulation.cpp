@@ -380,7 +380,7 @@ namespace Theseus
         mesh->EnsureNCMesh();
       }
 
-    mesh->FinalizeMesh(0, true);
+    mesh->Finalize(false, true);
 #ifdef AXISYMMETRIC
     try
       {
