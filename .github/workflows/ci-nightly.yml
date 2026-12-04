@@ -105,7 +105,7 @@ jobs:
         run: |
           python scripts/run_tests.py run \
             --prefix "$GITHUB_WORKSPACE/tpl/install" \
-            --results "$RUNNER_TEMP/theseus-tests" --jobs 4 --mms-level qualification
+            --results "$RUNNER_TEMP/theseus-tests" --jobs 4 --mms-level qualification --timeout 10800
           python scripts/run_tests.py check \
             --results "$RUNNER_TEMP/theseus-tests"
 
