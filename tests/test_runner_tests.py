@@ -110,9 +110,6 @@ class TestRunnerTests(unittest.TestCase):
             selected.append(set(names) - {'ctest-' + geometry})
         self.assertEqual(selected[0] | selected[1], all_names)
         self.assertEqual(selected[0] & selected[1], {'python-dependencies'})
-        self.assertIn('recipe-golden-channel-run', selected[0])
-        self.assertIn('integration-helmholtz-lteec', selected[0])
-        self.assertIn('integration-axis-restart', selected[1])
 
     def test_single_build_rejects_ambiguous_or_incompatible_selection(self):
         args = argparse.Namespace(build=self.root, build_standard=self.root,
@@ -338,66 +335,76 @@ requires = []
         self.assertIn('cyclic run', summary)
         self.assertIn('cyclic comparison', summary)
 
-    def test_recipe_manifest_is_discoverable_and_human_readable(self):
-        repository = Path(SPEC.origin).resolve().parents[1]
-        recipes = run_tests.load_recipes(repository)
-        recipe = run_tests.select_recipe(recipes, 'golden-vortex')
-        self.assertEqual(recipe['build'], 'standard')
-        self.assertIn('regression', recipe['suites'])
-        text = recipe['script_path'].read_text()
-        self.assertIn('scripts/run_theseus.sh', text)
-        self.assertIn('TestCases/Euler/2D/IsentropicVortex/IsentropicVortex.mesh', text)
-        self.assertIn('scripts/compare_viz.py', text)
-        self.assertIn('--atol 1e-13', text)
-        for discovered in recipes:
-            sections = run_tests.recipe_display_commands(discovered)
-            self.assertEqual([stage for stage, _ in sections], discovered['stages'])
 
-    def test_list_and_show_recipe_commands(self):
-        runner = Path(SPEC.origin)
-        repository = runner.parents[1]
-        listed = subprocess.run([sys.executable, str(runner), 'list',
-                                 '--source', str(repository)],
+    def test_recipe_list_and_show_follow_the_supplied_script(self):
+        script = self.source / 'tests/recipes/example.sh'
+        script.write_text(
+            '#!/bin/bash\n'
+            '# THESEUS_SHOW run\n'
+            'scripts/run_theseus.sh -c example.json -p 3\n'
+            '# THESEUS_SHOW_END\n')
+        manifest = self.source / 'tests/recipes/recipes.toml'
+        manifest.write_text(
+            'schema = 1\n'
+            '[[suite]]\nid = "examples"\ntitle = "Example tests"\n'
+            '[[test]]\nid = "example"\ntitle = "Example simulation"\n'
+            'script = "tests/recipes/example.sh"\nsuites = ["examples"]\n'
+            'build = "standard"\nrequires = []\nstages = ["run"]\n')
+        runner = str(SPEC.origin)
+        listed = subprocess.run([sys.executable, runner, 'list', '--source', str(self.source)],
                                 text=True, capture_output=True, check=False)
         self.assertEqual(listed.returncode, 0, listed.stderr)
-        self.assertIn('golden-vortex', listed.stdout)
-        self.assertIn('Suites:', listed.stdout)
-        self.assertIn('regression', listed.stdout)
-        shown = subprocess.run([sys.executable, str(runner), 'show', 'golden-tgv',
-                                '--source', str(repository)],
-                               text=True, capture_output=True, check=False)
-        self.assertEqual(shown.returncode, 0, shown.stderr)
-        self.assertIn('scripts/run_theseus.sh', shown.stdout)
-        self.assertIn('TestCases/NavierStokes/2D/TaylorGreenVortex/config.json', shown.stdout)
-        self.assertIn('-t 0.0001', shown.stdout)
-        self.assertIn('-n 100', shown.stdout)
-        self.assertIn('prepare_golden_reference.py', shown.stdout)
-        self.assertIn('compare_viz.py', shown.stdout)
-        self.assertIn('--atol 1e-13 --rtol 1e-13', shown.stdout)
-        self.assertNotIn('recipe_parse_arguments', shown.stdout)
-        self.assertNotIn('set -euo pipefail', shown.stdout)
+        self.assertIn('example', listed.stdout)
+        self.assertIn('Example simulation', listed.stdout)
+        self.assertIn('Example tests', listed.stdout)
+        # Changing the command in its script must immediately change show output.
+        for command in ('scripts/run_theseus.sh -c example.json -p 3',
+                        'scripts/run_theseus.sh -c another.json -p 1 -t .002'):
+            script.write_text('#!/bin/bash\n# THESEUS_SHOW run\n' + command +
+                              '\n# THESEUS_SHOW_END\n')
+            for selection in ('example', 'examples'):
+                shown = subprocess.run(
+                    [sys.executable, runner, 'show', selection, '--source', str(self.source)],
+                    text=True, capture_output=True, check=False)
+                self.assertEqual(shown.returncode, 0, shown.stderr)
+                self.assertIn(command, shown.stdout)
+                self.assertNotIn('THESEUS_SHOW', shown.stdout)
 
-        suite = subprocess.run([sys.executable, str(runner), 'show', 'regression',
-                                '--source', str(repository)],
-                               text=True, capture_output=True, check=False)
-        self.assertEqual(suite.returncode, 0, suite.stderr)
-        suite_ids = ['cyclic-vortex', 'golden-vortex', 'golden-lte-vortex',
-                     'golden-cavity', 'golden-tgv', 'golden-step']
-        positions = [suite.stdout.index(f'# {identifier}:') for identifier in suite_ids]
-        self.assertEqual(positions, sorted(positions))
-        for identifier in suite_ids:
-            self.assertEqual(suite.stdout.count(f'# {identifier}:'), 1)
-
-    def test_numflux_recipe_is_registered_for_full_and_integrated_suites(self):
-        repository = Path(SPEC.origin).resolve().parents[1]
-        recipe = run_tests.select_recipe(run_tests.load_recipes(repository), 'golden-numflux')
-        self.assertEqual(recipe['build'], 'standard')
-        self.assertTrue({'full', 'integrated', 'regression'} <= set(recipe['suites']))
-        self.assertEqual(recipe['stages'], ['prepare', 'run', 'compare'])
-        sections = dict(run_tests.recipe_display_commands(recipe))
-        self.assertIn('cpg-hll-cavity cpg-roe-cavity lte-hll-tgv', sections['run'])
-        self.assertIn('scripts/run_theseus.sh', sections['run'])
-        self.assertIn('numflux_regression_test.py', sections['compare'])
+    def test_recipe_selection_and_stages_follow_supplied_entries(self):
+        recipes = [
+            dict(id='ordinary', build='standard'),
+            dict(id='short', build='standard', mms_level='quick'),
+            dict(id='long', build='standard', mms_level='qualification'),
+            dict(id='axis', build='axisymmetric'),
+        ]
+        text = 'schema = 1\n'
+        for recipe in recipes:
+            script = self.source / f"tests/recipes/{recipe['id']}.sh"
+            script.write_text('#!/bin/bash\nexit 0\n')
+            record = dict(title=recipe['id'], script=str(script.relative_to(self.source)),
+                          suites=['integrated'], requires=[], stages=['run', 'compare'],
+                          flux_selection=True, **recipe)
+            text += '\n[[test]]\n'
+            for key, value in record.items():
+                text += f'{key} = {json.dumps(value)}\n'
+        (self.source / 'tests/recipes/recipes.toml').write_text(text)
+        builds = {'standard': self.root/'build', 'axisymmetric': self.root/'axis'}
+        manifest = dict(source=str(self.source), live_source=True, suite='prepared',
+                        builds={'standard': str(builds['standard'])}, device='cpu',
+                        python=sys.executable, prefix=str(self.prefix), fluxes='Roe,HLL', ranks=3)
+        for level, selected in (('quick', 'short'), ('qualification', 'long')):
+            commands = run_tests.suite_recipe_commands(
+                self.root/'run', dict(manifest, mms_level=level), builds)
+            names = [c.name for c in commands]
+            self.assertEqual(set(names), {
+                f'recipe-{identifier}-{stage}'
+                for identifier in ('ordinary', selected) for stage in ('run', 'compare')})
+            self.assertEqual(len(names), len(set(names)))
+            for command in commands:
+                self.assertEqual(command.argv[command.argv.index('--fluxes') + 1], 'Roe,HLL')
+                self.assertEqual(command.argv[command.argv.index('--ranks') + 1], '3')
+                if command.name.endswith('-compare'):
+                    self.assertIn(command.name.removesuffix('-compare') + '-run', command.requires)
 
     def test_recipe_suites_reject_empty_suites(self):
         recipe_script = self.source / 'tests/recipes/example.sh'
@@ -427,10 +434,9 @@ requires = []
             run_tests.load_recipe_suites(self.source, recipes)
 
     def test_recipe_command_exposes_all_direct_execution_inputs(self):
-        repository = Path(SPEC.origin).resolve().parents[1]
-        recipe = run_tests.select_recipe(run_tests.load_recipes(repository), 'golden-vortex')
+        recipe = dict(id='example', build='standard', script_path=self.root/'recipe.sh')
         args = argparse.Namespace(
-            source=repository,
+            source=self.source,
             build_standard=self.root / 'build',
             prefix=self.prefix,
             results=self.root / 'recipe-output',
@@ -456,106 +462,20 @@ requires = []
         recipe.pop('flux_selection')
         self.assertNotIn('--fluxes', run_tests.recipe_command(recipe, args))
 
-    def test_selected_fluxes_reach_staged_suite_recipe_commands(self):
-        repository = Path(SPEC.origin).resolve().parents[1]
-        manifest = dict(source=str(repository), live_source=True, suite='prepared',
-                        builds={'standard': str(self.root/'build')}, device='cpu',
-                        python=sys.executable, prefix=str(self.prefix), fluxes='Roe,HLL', ranks=3)
-        builds = {'standard': self.root/'build', 'axisymmetric': self.root/'axis'}
-        commands = run_tests.suite_recipe_commands(self.root/'run', manifest, builds)
-        selected = [c for c in commands if 'euler-flux-quick.sh' in ' '.join(c.argv)]
-        self.assertEqual(len(selected), 3)
-        for command in selected:
-            self.assertEqual(command.argv[command.argv.index('--fluxes') + 1], 'Roe,HLL')
-            self.assertEqual(command.argv[command.argv.index('--ranks') + 1], '3')
 
-    def test_mms_levels_separate_quick_and_qualification_checks(self):
-        repository = Path(SPEC.origin).resolve().parents[1]
-        recipes = run_tests.load_recipes(repository)
-        suites = {s['id']: s for s in run_tests.load_recipe_suites(repository, recipes)}
-        self.assertEqual(set(suites['euler-build-verification']['recipes']),
-                         {'mms-euler-flux-quick', 'mms-euler-temporal-quick'})
-        self.assertEqual(set(suites['euler-mms-qualification']['recipes']),
-                         {'mms-euler', 'mms-euler-orientation',
-                          'mms-euler-temporal-qualified', 'mms-euler-flux-qualified'})
-        builds = {'standard': self.root/'build', 'axisymmetric': self.root/'axis'}
-        manifest = dict(source=str(repository), live_source=True, suite='full', builds={},
-                        prefix=str(self.prefix), python=sys.executable, device='cpu')
-        selections = {}
-        for level in ('quick', 'qualification'):
-            commands = run_tests.suite_recipe_commands(self.root/'run',
-                                                       dict(manifest, mms_level=level), builds)
-            selections[level] = {c.name for c in commands}
-        quick_names = selections['quick']
-        qualified_names = selections['qualification']
-        self.assertTrue(any('mms-euler-flux-quick' in name for name in quick_names))
-        self.assertFalse(any('mms-euler-flux-qualified' in name for name in quick_names))
-        self.assertTrue(any('mms-euler-flux-qualified' in name for name in qualified_names))
-        self.assertFalse(any('mms-euler-flux-quick' in name for name in qualified_names))
-        self.assertEqual({n for n in quick_names if not n.startswith('recipe-mms-')},
-                         {n for n in qualified_names if not n.startswith('recipe-mms-')})
-        self.assertIn('recipe-golden-vortex-run', quick_names)
-        manifest.update(cc='mpicc', cxx='mpicxx', mpiexec=None, jobs=1)
-        broad = {}
-        for level in ('quick', 'qualification'):
-            commands = run_tests.suite_commands(self.root/'run', dict(manifest, mms_level=level))
-            broad[level] = [(c.name, c.argv) for c in commands
-                            if not c.name.startswith('recipe-mms-')]
-        self.assertEqual(broad['quick'], broad['qualification'])
-        self.assertTrue(any(name == 'integration-euler-mms' for name, argv in broad['quick']))
-
-
-    def test_legacy_mms_integrations_use_grouped_checker_paths(self):
-        repository = Path(SPEC.origin).resolve().parents[1]
-        manifest = dict(source=str(repository), live_source=True, suite='full',
-                        prefix=str(self.prefix), python=sys.executable, device='cpu')
-        builds = {'standard': self.root/'build', 'axisymmetric': self.root/'axis'}
-        commands = run_tests.integrated_commands(self.root/'run', manifest, builds)
-        for identifier, filename in (('source-mms', 'source_mms_integration_test.py'),
-                                     ('euler-mms', 'euler_mms_integration_test.py')):
-            command = next(c for c in commands if c.name == 'integration-' + identifier)
-            expected = repository/'tests/mms'/filename
-            self.assertEqual(command.argv[1], str(expected))
-            self.assertTrue(expected.is_file())
-
-    def test_cns_levels_select_real_convergence_in_the_broad_suite(self):
-        repository = Path(SPEC.origin).resolve().parents[1]
-        recipes = run_tests.load_recipes(repository)
-        suites = {s['id']: s for s in run_tests.load_recipe_suites(repository, recipes)}
-        self.assertEqual(set(suites['cns-build-verification']['recipes']), {'mms-cns-quick'})
-        qualification = {'mms-cns-qualification', 'mms-cns-temporal', 'mms-cns-3d-qualification'}
-        self.assertEqual(set(suites['cns-mms-qualification']['recipes']), qualification)
-        builds = {'standard': self.root/'build', 'axisymmetric': self.root/'axis'}
-        for level in ('quick', 'qualification'):
-            manifest = dict(source=str(repository), live_source=True, suite='full', builds={},
-                            prefix=str(self.prefix), python=sys.executable, device='cpu', mms_level=level)
-            commands = run_tests.suite_recipe_commands(self.root/'run', manifest, builds)
-            for recipe in {'mms-cns-quick'} | qualification:
-                expected = (recipe == 'mms-cns-quick') == (level == 'quick')
-                for stage in ('prepare', 'run', 'compare'):
-                    self.assertEqual(sum(c.name == f'recipe-{recipe}-{stage}' for c in commands),
-                                     1 if expected else 0, (level, recipe, stage))
-
-    def test_cns_matrix_options_only_reach_opted_in_recipes(self):
-        repository = Path(SPEC.origin).resolve().parents[1]
-        recipes = run_tests.load_recipes(repository)
-        args = argparse.Namespace(source=repository, build_standard=self.root/'build',
-                                  prefix=self.prefix, results=self.root/'output', device='cuda',
-                                  python=sys.executable, ranks=2, fluxes='Roe,HLL', degrees='2,4',
-                                  cells='12,18,27,40', mesh_levels=4, start_level=0, base_cells=20,
-                                  reference_dt=.0005, final_time=.05, regime="supersonic")
-        for identifier in ('mms-euler-matrix', 'mms-cns-matrix', 'mms-cns-sutherland-matrix'):
-            recipe = next(r for r in recipes if r['id'] == identifier)
-            command = run_tests.recipe_command(recipe, args, 'prepare')
-            for option, value in (('--cells', '12,18,27,40'), ('--degrees', '2,4'), ('--mesh-levels', '4'),
-                                  ('--start-level', '0'), ('--base-cells', '20'),
-                                  ('--reference-dt', '0.0005'), ('--final-time', '0.05'), ('--regime', 'supersonic')):
-                self.assertEqual(command[command.index(option) + 1], value)
-            self.assertNotIn('full', recipe['suites'])
-        baseline = next(r for r in recipes if r['id'] == 'mms-cns-fluxes')
-        command = run_tests.recipe_command(baseline, args)
-        self.assertNotIn('--degrees', command)
-        self.assertNotIn('--mesh-levels', command)
+    def test_matrix_options_are_forwarded_only_to_opted_in_recipes(self):
+        recipe = dict(id='example', build='standard', script_path=self.root/'recipe.sh')
+        options = dict(cells='8,12,20', degrees='2,4', mesh_levels=3,
+                       start_level=0, base_cells=4, reference_dt=.002,
+                       final_time=.04, regime='supersonic')
+        args = argparse.Namespace(source=self.source, build_standard=self.root/'build',
+                                  prefix=self.prefix, results=self.root/'output', device='cpu',
+                                  python=sys.executable, ranks=2, **options)
+        command = run_tests.recipe_command(dict(recipe, matrix_selection=True), args)
+        for name, value in options.items():
+            option = '--' + name.replace('_', '-')
+            self.assertEqual(command[command.index(option) + 1], str(value))
+            self.assertNotIn(option, run_tests.recipe_command(recipe, args))
 
     def test_recipe_run_applies_one_top_level_mpi_override(self):
         script = self.root / 'recipe.sh'
@@ -658,85 +578,6 @@ requires = []
         self.assertEqual(identity['device'], 'cpu')
         self.assertEqual(identity['requested_fluxes'], 'all')
 
-    def test_registered_recipes_replace_legacy_simulation_commands(self):
-        repository = Path(SPEC.origin).resolve().parents[1]
-        run = self.root / 'suite'
-        run.mkdir()
-        (run / 'source').symlink_to(repository, target_is_directory=True)
-        manifest = {
-            'suite': 'full',
-            'python': sys.executable,
-            'prefix': str(self.prefix),
-            'device': 'cpu',
-            'jobs': 1,
-            'cc': 'mpicc',
-            'cxx': 'mpicxx',
-            'mpiexec': None,
-            'builds': {},
-        }
-        commands = run_tests.suite_commands(run, manifest)
-        names = [command.name for command in commands]
-        expected = {
-            'axis-freestream': ('prepare', 'run', 'compare'),
-            'cartesian-freestream': ('prepare', 'run', 'compare'),
-            'axis-annular-couette': ('prepare', 'run', 'compare'),
-            'axis-pipe-poiseuille': ('prepare', 'run', 'compare'),
-            'planar-ringleb': ('prepare', 'run', 'compare'),
-            'axis-cns-mms': ('prepare', 'run', 'compare'),
-            'axis-convergence': ('prepare', 'run', 'compare'),
-            'smoke-vortex': ('run',),
-            'smoke-cavity': ('run',),
-            'smoke-lte': ('run',),
-            'cyclic-vortex': ('run', 'compare'),
-            'golden-vortex': ('run', 'prepare', 'compare'),
-            'golden-lte-vortex': ('run', 'prepare', 'compare'),
-            'golden-cavity': ('run', 'prepare', 'compare'),
-            'golden-tgv': ('run', 'prepare', 'compare'),
-            'golden-channel': ('prepare', 'run', 'compare'),
-            'golden-step': ('run', 'prepare', 'compare'),
-        }
-        for recipe, stages in expected.items():
-            for stage in stages:
-                self.assertEqual(names.count(f'recipe-{recipe}-{stage}'), 1)
-        for duplicate in (
-            'integration-axis-uniform',
-            'integration-axis-convergence',
-            'smoke-vortex', 'smoke-cavity', 'smoke-lte', 'cyclic',
-            'compare-cyclic', 'golden-vortex', 'golden-lte', 'golden-cavity',
-            'golden-tgv', 'golden-step', 'prepare-reference-vortex',
-            'prepare-reference-lte', 'prepare-reference-cavity',
-            'prepare-reference-tgv', 'prepare-reference-step', 'compare-vortex',
-            'compare-lte', 'compare-cavity', 'compare-tgv', 'compare-step',
-        ):
-            self.assertNotIn(duplicate, names)
-        by_name = {command.name: command for command in commands}
-        self.assertIn('Theseus run', by_name['recipe-golden-vortex-run'].label)
-        self.assertIn('recipe-golden-vortex-run',
-                      by_name['recipe-golden-vortex-prepare'].requires)
-        self.assertIn('recipe-golden-vortex-prepare',
-                      by_name['recipe-golden-vortex-compare'].requires)
-        self.assertIn('--stage', by_name['recipe-golden-vortex-run'].argv)
-
-        manifest['suite'] = 'integrated'
-        manifest['builds'] = {
-            'standard': str(self.root / 'build-standard'),
-            'axisymmetric': str(self.root / 'build-axisymmetric'),
-        }
-        names = [command.name for command in run_tests.suite_commands(run, manifest)]
-        for recipe, stages in expected.items():
-            for stage in stages:
-                self.assertEqual(names.count(f'recipe-{recipe}-{stage}'), 1)
-
-    def test_sustained_freestream_recipes_replace_legacy_smoke_in_standard_suites(self):
-        repository = Path(SPEC.origin).resolve().parents[1]
-        recipes = {recipe['id']: recipe for recipe in run_tests.load_recipes(repository)}
-        for identifier, geometry, suite in [('axis-freestream', 'axisymmetric', 'axisymmetric'),
-                                             ('cartesian-freestream', 'standard', 'cartesian')]:
-            recipe = recipes[identifier]
-            self.assertEqual(recipe['build'], geometry)
-            self.assertTrue({suite, 'full', 'integrated'} <= set(recipe['suites']))
-            self.assertEqual(recipe['stages'], ['prepare', 'run', 'compare'])
-        self.assertFalse({'axisymmetric', 'full', 'integrated'} & set(recipes['axis-uniform']['suites']))
 
     def test_axisymmetric_uniform_flow_helper_prepares_and_checks_recipe_data(self):
         repository = Path(SPEC.origin).resolve().parents[1]

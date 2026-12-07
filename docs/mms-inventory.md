@@ -72,8 +72,19 @@ selects integrated runs through the central runner. Coverage includes:
   roundoff acceptance with wrong-time, missing-step and wrong-step-count rejection.
 - Independent LLF/scalar-dissipation formulas, normal scaling, conservation,
   entropy and kinetic-energy identities in `tests/test_riemann_fluxes.cpp`.
-- Documentation links, Bash example syntax, compact-evidence hashes and portable
-  public metadata in `tests/mms/mms_documentation_tests.py`.
+- Documentation links and Bash example syntax in
+  `tests/mms/mms_documentation_tests.py`.
+
+To check archived study files against their recorded SHA256 hashes, run this
+separate audit from the repository root:
+
+```bash
+python3 tests/mms/mms_documentation_tests.py ArchivedEvidenceTests
+```
+
+This checks the three-regime, mesh-sensitivity and HPC-matrix assets. It does not
+run simulations or require historical pass counts to remain fixed. Routine CTest
+runs only the documentation link and Bash syntax checks from that file.
 
 The new scalar identity tests execute on CPU. Source/gradient CUDA targets are
 registered in eligible builds; the completed GPU matrix supplies the documented

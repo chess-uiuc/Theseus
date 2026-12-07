@@ -477,6 +477,8 @@ add_test(NAME ChannelFlowInitialCondition_CPU COMMAND channel_flow_case_tests)
 add_test(NAME ChannelFlowCheckerTests
   COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/channel_flow_checker_tests.py)
 
+# SourceKernelLanguageTests uses the following comment as its extraction start marker.
+# Keep the marker paired with the source-kernel regression marker below.
 # General physical-source evaluation.
 add_executable(source_terms_tests source_terms_tests.cpp ${PROJECT_SOURCE_DIR}/src/SourceConfiguration.cpp)
 target_include_directories(source_terms_tests PRIVATE ${PROJECT_SOURCE_DIR}/include)
@@ -497,6 +499,7 @@ if(ENABLE_CUDA)
     ${MPIEXEC_NUMPROC_FLAG} 2 ${MPIEXEC_PREFLAGS} $<TARGET_FILE:source_terms_tests> ${MPIEXEC_POSTFLAGS} cuda)
 endif()
 
+# End marker for the source-target block inspected by SourceKernelLanguageTests.
 # Source kernel language regression across CMake directory scopes.
 add_test(NAME SourceKernelLanguageTests
   COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/source_kernel_language_tests.py)
@@ -518,6 +521,8 @@ add_test(NAME LTEPressureAbort_CPU COMMAND ${Python3_EXECUTABLE}
   ${CMAKE_CURRENT_SOURCE_DIR}/lte_pressure_abort_tests.py
   --executable $<TARGET_FILE:lte_pressure_abort_probe> --backend cpu)
 
+# SourceKernelLanguageTests extracts the MMS target definitions between the next
+# marker and "End multidirectional MMS target definitions." Keep both markers.
 # Multidirectional manufactured Euler source, including the actual device adapter.
 add_executable(trigonometric_euler_tests mms/trigonometric_euler_tests.cpp
   ${PROJECT_SOURCE_DIR}/src/SourceConfiguration.cpp)

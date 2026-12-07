@@ -7,6 +7,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from cns_matrix_study import prepare, assess, select_degrees, timestep, plot
+from mms_fluxes import FLUXES
 from unittest.mock import patch
 import numpy as np
 
@@ -102,26 +103,40 @@ class CNSMatrixTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'common Mach regime'):
                 assess(records)
 
-    def test_default_matrix_count_transport_and_exact_time(self):
+    def test_selected_matrix_preserves_transport_and_exact_time(self):
+        degrees = (1, 2, 3, 4, 5)
+        cells = (12, 18, 27, 40, 60, 90)
+        fluxes = FLUXES
         for transport in ('euler', 'constant', 'sutherland'):
             with self.subTest(transport=transport), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
-                cases = self.generate(root, transport)
-                self.assertEqual(len(cases), 210)
-                self.assertEqual({c['order'] for c in cases}, {1, 2, 3, 4, 5})
-                self.assertEqual({c['cells'] for c in cases}, {12, 18, 27, 40, 60, 90})
-                self.assertEqual(sum(c['time_control'] for c in cases), 30)
+                cases = self.generate(root, transport, degrees=degrees, fluxes=fluxes,
+                                      cells_sequence=cells, final_time=.2, reference_dt=.001)
+                self.assertEqual({c['flux'] for c in cases}, set(fluxes))
+                self.assertEqual({c['order'] for c in cases}, set(degrees))
+                self.assertEqual({c['cells'] for c in cases}, set(cells))
                 for case in cases:
                     rt = json.loads((root/case['name']/'config.json').read_text())['runTime']
                     self.assertAlmostEqual(rt['dt']*case['steps'], rt['final_time'], places=14)
                     self.assertEqual(rt['mu0'], .02)
                     self.assertEqual(rt['R_gas'], 1./600. if transport == 'sutherland' else 1.)
+                    self.assertEqual(rt['flow_model'], 'euler' if transport == 'euler' else 'navier-stokes')
                     self.assertEqual(rt['numerical_flux'], case['flux'])
                     self.assertEqual(rt['order'], case['order'])
+                for flux, degree in ((flux, degree) for flux in fluxes for degree in degrees):
+                    group = [c for c in cases if (c['flux'], c['order']) == (flux, degree)]
+                    main = [c for c in group if not c['time_control']]
+                    controls = [c for c in group if c['time_control']]
+                    self.assertEqual({c['cells'] for c in main}, set(cells))
+                    self.assertEqual(len(main), len(cells))
+                    self.assertEqual(len(controls), 1)
+                    finest = max(main, key=lambda c: c['cells'])
+                    self.assertEqual(controls[0]['cells'], finest['cells'])
+                    self.assertEqual(controls[0]['dt'], finest['dt']/2.)
                 plan = json.loads((root/'matrix-plan.json').read_text())
-                self.assertEqual(plan['cases'], 210)
-                self.assertEqual(plan['max_unknowns'], 4*90**2*6**2)
-                self.assertGreater(plan['max_steps'], 40000)
+                self.assertEqual(plan['cases'], len(cases))
+                self.assertEqual(plan['max_unknowns'], max(c['unknowns'] for c in cases))
+                self.assertEqual(plan['max_steps'], max(c['steps'] for c in cases))
 
     def test_nonbinary_rates_in_assessment_and_plot(self):
         import matplotlib.axes
