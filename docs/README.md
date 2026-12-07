@@ -1,34 +1,23 @@
 # Theseus Documentation
 
-- [Manufactured Euler/CNS verification](mms-verification.md): multidirectional 2D/3D
-  cases, complete three-regime spatial evidence, temporal studies and exportable plots.
-- [HPC MMS workflow](mms-hpc.md): builds, job arrays, analysis and data collection.
-- [MMS mesh sensitivity](mms-mesh-sensitivity.md): graded, rotated, sheared and seeded-jitter cells.
-- [MMS capability inventory](mms-inventory.md): implementation, tests and documentation.
+Theseus documentation consists largely of simple text/markdown with embedded
+LaTex-style math. This documentation approach allows the full documentation to be
+viewed directly from GitHub. For local viewing, [mdviewer](https://www.mdviewer.in/)
+is quite nice, and can be installed with:
+
+```bash
+pip install mdviewer
+```
 
 ## Using Theseus
 
 The top-level [README](../README.md) covers dependency installation, building,
-and quick smoke runs. Simulation behavior is controlled by each test case's
-`config.json` input file.
+and quick smoke runs. Simulation behavior and runtime options are controlled
+almost entirely by the `json` input file handed to Theseus on the command line.
 
-### Runtime and input configuration
-
-- [Visualization output](visualization.md): enable visualization, select output
-  fields, and understand the available field names.
-- [Physical states and profiles](physical-state-conversion.md): selected-EOS initial
-  conditions and exterior/profile boundary inputs
-- [Migrating physical inputs](physical-state-migration.md): CPG/LTE compatibility,
-  table coverage and a runnable LTE chamber example
-- [Helmholtz LTE and LTEEC](helmholtz-eos.md): build requirements, configuration,
-  table bounds and transport choices
-- General input-file reference (coming soon)
-- [Checkpoints and restarts](checkpoints.md): save solution state, validate
-  restart compatibility, and resume a run through the standard helper
-- [Axisymmetric formulation](axisymmetry.md): configure swirl-free cylindrical
-  Euler/CNS runs and understand their verification status
-- [Performance comparison](performance-comparison.md): compare timestep and
-  construct-level timings across two or more compatible builds
+A convenience wrapper `run_theseus.sh` is provided to help manage Theseus options
+and configuration. See [Running Theseus](running_theseus.md) for details on using
+the wrapper.
 
 ## Theory
 
@@ -37,18 +26,17 @@ and quick smoke runs. Simulation behavior is controlled by each test case's
 - [Numerical fluxes](numflux.md)
 - [Boundary conditions](boundaryconditions.md)
 
-## Developer guide
+## Developer & Code Guides
 
+- [Adding tests](adding-tests.md): choose a test type, register it, and write an integrated checker
 - [Helmholtz LTE interfaces](helmholtz-development.md): table ownership, thermodynamic
   queries, temperature recovery, discrete means and flux formulas
 - [Bicubic interpolation](helmholtz-interpolation.md): cell views, derivatives and
   stable divided differences
-
-- [Adding tests](adding-tests.md): choose a test type, register it, and write an integrated checker
 - [Shared gas-property evaluation](gas-properties.md): request several properties
   while reusing LTE temperature recovery
 
-## Verification
+## Testing & Verification
 
 [Running tests](test-runner.md): framework diagram, local and HPC commands,
 single-build testing, results and failure diagnosis.
