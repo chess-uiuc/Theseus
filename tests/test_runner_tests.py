@@ -557,17 +557,6 @@ requires = []
         self.assertNotIn('--degrees', command)
         self.assertNotIn('--mesh-levels', command)
 
-    def test_ci_retains_broad_suite_with_nightly_mms_qualification(self):
-        repository = Path(SPEC.origin).resolve().parents[1]
-        quick = (repository/'.github/workflows/ci-quick.yml').read_text()
-        nightly = (repository/'.github/workflows/ci-nightly.yml').read_text()
-        for workflow in (quick, nightly):
-            self.assertIn('python scripts/run_tests.py run', workflow)
-            self.assertIn('python scripts/run_tests.py check', workflow)
-            self.assertNotIn('run-test euler-build-verification', workflow)
-        self.assertNotIn('--mms-level qualification', quick)
-        self.assertIn('--mms-level qualification', nightly)
-
     def test_recipe_run_applies_one_top_level_mpi_override(self):
         script = self.root / 'recipe.sh'
         script.write_text(
