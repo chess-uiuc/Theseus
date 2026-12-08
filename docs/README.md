@@ -9,6 +9,9 @@ is quite nice, and can be installed with:
 pip install mdviewer
 ```
 
+Another viable option which actually renders the pages more reliably is the free
+open source version of VSCode called [vscodium](https://vscodium.com/).
+
 ## Using Theseus
 
 The top-level [README](../README.md) covers dependency installation, building,
