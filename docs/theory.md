@@ -7,21 +7,21 @@ $$
 For a single component fluid, the state vector $\mathbf{Q}$, inviscid flux $\mathbf{F}^I$, and viscous flux $\mathbf{F}^V$ are
 
 $$
-\begin{bmatrix}
-\rho\\
-\rho E\\
+\mathbf{Q} = \begin{bmatrix}
+\rho,\\
+\rho E,\\
 \rho \vec{v}
 \end{bmatrix},
 \quad
-\begin{bmatrix}
-\rho\vec{v}\\
-(\rho E + p)\vec{v}\\
+\mathbf{F}^{I} = \begin{bmatrix}
+\rho\vec{v},\\
+(\rho E + p)\vec{v},\\
 \rho(\vec{v} \otimes \vec{v}) + p\delta_{ij}
 \end{bmatrix},
 \quad
-\begin{bmatrix}
-0\\
-(\boldsymbol{\tau} \cdot \vec{v} - \mathbf{q})\\
+\mathbf{F}^{V} = \begin{bmatrix}
+0,\\
+(\boldsymbol{\tau} \cdot \vec{v} - \mathbf{q}),\\
 \boldsymbol{\tau}
 \end{bmatrix}.
 $$
