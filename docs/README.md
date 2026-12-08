@@ -16,8 +16,14 @@ and quick smoke runs. Simulation behavior and runtime options are controlled
 almost entirely by the `json` input file handed to Theseus on the command line.
 
 A convenience wrapper `run_theseus.sh` is provided to help manage Theseus options
-and configuration. See [Running Theseus](running_theseus.md) for details on using
+and configuration. See [Running Theseus](running-theseus.md) for details on using
 the wrapper.
+
+
+## Building & Installing Theseus
+
+Theseus uses `CMake` for its build infrastructure.  Details on building and installing
+Theseus and its TPLs may be found in [Build & Install](build-install.md).
 
 ## Theory
 
@@ -28,6 +34,7 @@ the wrapper.
 
 ## Developer & Code Guides
 
+- [Developer Guide](developing.md)
 - [Adding tests](adding-tests.md): choose a test type, register it, and write an integrated checker
 - [Helmholtz LTE interfaces](helmholtz-development.md): table ownership, thermodynamic
   queries, temperature recovery, discrete means and flux formulas
@@ -51,6 +58,12 @@ single-build testing, results and failure diagnosis.
   sources and plotted Euler/CNS evidence
 - [Repeating MMS evaluations](mms-evaluations.md): quick, qualification and extended
   testing matrices with CPU/GPU reproduction commands
+- [Manufactured Euler/CNS verification](mms-verification.md): multidirectional 2D/3D
+  cases, complete three-regime spatial evidence, temporal studies and exportable plots.
+- [HPC MMS workflow](mms-hpc.md): builds, job arrays, analysis and data collection.
+- [MMS mesh sensitivity](mms-mesh-sensitivity.md): graded, rotated, sheared and seeded-jitter cells.
+- [MMS capability inventory](mms-inventory.md): implementation, tests and documentation.
+
 
 
 See the [verification and CI matrix](verification.md) for the maintained test
