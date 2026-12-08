@@ -10,7 +10,7 @@ derivatives and their connection to numerical surface fluxes.
 For the conservation law
 
 $$
-\frac{\partial U}{\partial t}+\nabla\!\cdot F(U)=0,
+\frac{\partial U}{\partial t}+\nabla \cdot F(U)=0,
 $$
 
 the semidiscrete residual combines element-volume derivatives with numerical
