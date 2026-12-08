@@ -42,16 +42,14 @@ s = \log p-\gamma\log\rho,
 \beta=\frac{\rho}{p}.
 $$
 
-The entropy state used by the implementation is
+For the conservative state $U=(\rho,\rho\vec{v},\rhoE)$, the entropy state is
 
 $$
 S(U)=
 \begin{bmatrix}
 \displaystyle \frac{\gamma-s}{\gamma-1}
--\frac{\beta}{2}|\mathbf{u}|^2 \\
-\beta u_1 \\
-\vdots \\
-\beta u_d \\
+-\frac{\beta}{2}|\vec{v}|^2, \\
+\beta \vec{v}, \\
 -\beta
 \end{bmatrix}.
 $$
