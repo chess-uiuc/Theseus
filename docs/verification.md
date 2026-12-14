@@ -42,7 +42,9 @@ CTest includes configuration, state layout, gas physics, flux, mesh, geometry,
 checkpoint, table lookup, field evaluation and test-infrastructure checks.
 `AxisymmetryConfigTests` checks the geometry/state contract;
 `AxisymmetricGeometryTests` checks cylindrical measures and source terms, including
-axis limits. `ViscousVolumeTests` compares cached-flux volume differentiation with
+axis limits. `CanonicalFaceGeometryTests` checks bitwise agreement of conforming
+tensor-face reference points and element Jacobians under coordinate reflection,
+including restoration of the transformation integration point. `ViscousVolumeTests` compares cached-flux volume differentiation with
 the element reference kernel for CPG and analytic LTE transport at orders 2, 4,
 and 6 in 1D/2D/3D and axisymmetric geometry (including axis points). It accepts
 `cuda` as a command-line device argument in CUDA builds. `NormalViscousFaces_standard_CPU` and `NormalViscousFaces_sutherland_CPU`

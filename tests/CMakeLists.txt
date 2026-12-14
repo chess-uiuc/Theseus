@@ -476,3 +476,8 @@ target_link_libraries(channel_flow_case_tests PRIVATE ${THESEUS_MFEM_TARGET} MPI
 add_test(NAME ChannelFlowInitialCondition_CPU COMMAND channel_flow_case_tests)
 add_test(NAME ChannelFlowCheckerTests
   COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/channel_flow_checker_tests.py)
+
+add_executable(canonical_face_geometry_tests canonical_face_geometry_tests.cpp)
+target_include_directories(canonical_face_geometry_tests PRIVATE ${PROJECT_SOURCE_DIR}/include)
+target_link_libraries(canonical_face_geometry_tests PRIVATE ${THESEUS_MFEM_TARGET} MPI::MPI_CXX)
+add_test(NAME CanonicalFaceGeometryTests COMMAND canonical_face_geometry_tests)
