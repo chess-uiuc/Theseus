@@ -361,3 +361,30 @@ The freestream controls also include `MMSFreestreamEvolution_CPU`: four short
 P5 periodic moving/resting Euler/CNS cases with every-step native conservative
 DOF checks. See [freestream coverage](axisymmetric-freestream.md#short-periodic-evolution-regression)
 for duration, normalization, acceptance and limitations.
+
+### Exact rank-count and partition invariance
+
+`RankInvariance_cpu` runs the production P5 Roe Euler and constant-transport CNS
+operators on the same 16-by-12 stretched doubly periodic quadrilateral mesh.
+Moving constant, zero-velocity constant, and evolving periodic density-wave
+states each run in separate 1-, 2-, and 4-rank MPI jobs; two- and four-rank runs
+exercise both x- and y-stripe partition cuts. All runs use fixed dt=2^-21 and
+exactly one Forward Euler step. A separate direct RHS evaluation is also saved.
+
+Initial conservative state, complete RHS, and updated state must each agree
+**byte for byte** in original physical-element/reference-node order. The probe
+verifies the element identity against physical cell centers before evaluation,
+checks finite values and complete unique element coverage, and copies stored
+DOFs through MPI gather without floating-point reductions. No visualization
+files, interpolation, quadrature totals, or numerical tolerances are involved.
+The nonconstant state must actually evolve. Native binary payloads and per-job
+logs remain under the build's `tests/rank-invariance-cpu` directory on failure.
+
+Run with `ctest --test-dir /path/to/build -R '^RankInvariance_cpu$' --output-on-failure`.
+CMake's configured MPI launcher and flags are used, as in other MPI operator
+tests; four MPI ranks must be available. The shared full-suite runner discovers
+this CTest automatically. CUDA builds additionally register `RankInvariance_cuda`,
+which compares rank layouts within that backend, not CPU against GPU. This
+regression covers conforming Cartesian 2D CPG DG; it does not qualify arbitrary
+curved/nonconforming/3D meshes, other fluxes, or changes of rank count at restart.
+Freestream preservation remains a separate small-error test.
