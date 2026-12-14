@@ -163,6 +163,8 @@ class RunTheseusHarnessTests(unittest.TestCase):
                 config = json.loads(fixture.config.read_text())
                 config["runTime"]["conditions"] = {"boundary_conditions": {
                     "Inflow": {"type": "characteristic-radial-inlet", "file": "profile.dat"}}}
+                config["runTime"]["conditions"]["initial_conditions"] = {"physical_profile": {
+                    "type": "radial-profile", "file": "profile.dat", "pressure": 10000}}
                 fixture.config.write_text(json.dumps(config))
                 result = fixture.run("-P", "-R", "-k", "-o", str(fixture.root / "relocated"),
                                      hostname=hostname, harness=fixture.scriptsdir / "run_theseus.sh")
@@ -170,6 +172,8 @@ class RunTheseusHarnessTests(unittest.TestCase):
                 runtime = fixture.patched_config()["runTime"]
                 self.assertEqual(runtime["mesh_file"], str((fixture.config.parent / "mesh.file").resolve()))
                 self.assertEqual(runtime["conditions"]["boundary_conditions"]["Inflow"]["file"],
+                                 str((fixture.config.parent / "profile.dat").resolve()))
+                self.assertEqual(runtime["conditions"]["initial_conditions"]["physical_profile"]["file"],
                                  str((fixture.config.parent / "profile.dat").resolve()))
 
     def test_legacy_inputs_are_based_on_launch_directory(self):
