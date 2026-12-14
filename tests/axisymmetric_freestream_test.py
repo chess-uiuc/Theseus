@@ -133,6 +133,30 @@ def field_errors(mesh, axisymmetric=True):
 
 
 
+def growth_diagnostics(history, error_key='linf'):
+    """Describe observed growth without assigning a new numerical acceptance gate."""
+    times = np.array([row['time'] for row in history])
+    errors = np.array([row[error_key] for row in history])
+    duration = times[-1]-times[0]
+    early = (times > times[0]) & (times <= times[0]+.25*duration)
+    late = times >= times[0]+.75*duration
+    if not np.any(early):
+        early[0] = True
+    early_max = np.max(errors[early], axis=0)
+    late_max = np.max(errors[late], axis=0)
+    slope = np.zeros(errors.shape[1])
+    if np.count_nonzero(late) > 1 and np.ptp(times[late]) > 0:
+        centered_time = times[late]-np.mean(times[late])
+        slope = np.sum(centered_time[:,None]*errors[late],axis=0)/np.sum(centered_time**2)
+    return {'early_window_max':early_max.tolist(), 'late_window_max':late_max.tolist(),
+            'late_minus_early_max':(late_max-early_max).tolist(),
+            'late_window_slope_per_time':slope.tolist(),
+            'final_error':errors[-1].tolist(),
+            'maximum_error':np.max(errors,axis=0).tolist(),
+            'maximum_in_reference_epsilons':(np.max(errors,axis=0)/np.finfo(float).eps).tolist(),
+            'acceptance':'diagnostic only; existing amplitude limits remain unchanged'}
+
+
 def check_case(case, axisymmetric=True):
     series = list(case.rglob('ParaView.pvd'))
     if len(series) != 1:
@@ -153,7 +177,8 @@ def check_case(case, axisymmetric=True):
                  row['pressure_linf_relative'] <= LINF_TOLERANCE and
                  abs(row['physical_volume'] - (np.pi/4 if axisymmetric else 0.5)) < 1e-11 for row in history)
     return {'passed': passed, 'saved_states': len(history), 'final_time': times[-1],
-            'flow_through_times': times[-1] * 2, 'history': history}
+            'flow_through_times': times[-1] * 2, 'history': history,
+            'growth': growth_diagnostics(history)}
 
 
 def check(results, axisymmetric=True):

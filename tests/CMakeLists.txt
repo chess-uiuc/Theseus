@@ -684,6 +684,20 @@ if(NOT AXISYMMETRIC)
     endif()
     add_test(NAME MMSMeshSensitivity_${transport_variant}_CPU
       COMMAND ${mesh_target} cpu ${CMAKE_CURRENT_BINARY_DIR}/mms-mesh-${transport_variant}-cpu.json)
+    if(transport_variant STREQUAL "constant")
+      add_test(NAME MMSFreestreamEvolution_CPU
+        COMMAND ${mesh_target} cpu ${CMAKE_CURRENT_BINARY_DIR}/mms-freestream-evolution-cpu.json freestream-evolution)
+      if(ENABLE_CUDA)
+        add_test(NAME MMSFreestreamEvolution_CUDA
+          COMMAND ${mesh_target} cuda ${CMAKE_CURRENT_BINARY_DIR}/mms-freestream-evolution-cuda.json freestream-evolution)
+      endif()
+    endif()
+    add_test(NAME MMSFreestream_${transport_variant}_CPU
+      COMMAND ${mesh_target} cpu ${CMAKE_CURRENT_BINARY_DIR}/mms-freestream-${transport_variant}-cpu.json freestream)
+    if(ENABLE_CUDA)
+      add_test(NAME MMSFreestream_${transport_variant}_CUDA
+        COMMAND ${mesh_target} cuda ${CMAKE_CURRENT_BINARY_DIR}/mms-freestream-${transport_variant}-cuda.json freestream)
+    endif()
   endforeach()
 endif()
 
@@ -723,3 +737,8 @@ add_test(NAME AxisymmetricMMSReferenceTests
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/axisymmetric_mms_checker_tests.py
       --probe $<TARGET_FILE:axisymmetric_mms_probe>
       --audit-output ${CMAKE_CURRENT_BINARY_DIR}/axisymmetric-mms-forcing-audit.json)
+
+add_executable(canonical_face_geometry_tests canonical_face_geometry_tests.cpp)
+target_include_directories(canonical_face_geometry_tests PRIVATE ${PROJECT_SOURCE_DIR}/include)
+target_link_libraries(canonical_face_geometry_tests PRIVATE ${THESEUS_MFEM_TARGET} MPI::MPI_CXX)
+add_test(NAME CanonicalFaceGeometryTests COMMAND canonical_face_geometry_tests)

@@ -272,7 +272,8 @@ Integrate (mfem::ParMesh &mesh, mfem::ParGridFunction &state,
 }
 
 nlohmann::json
-Run (int cells, int degree, const std::string &kind, int physics)
+Run (int cells, int degree, const std::string &kind, int physics, bool preservation_only = false,
+     bool evolution_only = false)
 {
   Frame frame;
   if (kind == "rotated")
@@ -322,6 +323,121 @@ Run (int cells, int degree, const std::string &kind, int physics)
   op->Mult (u, rhs);
   const double freestream = rhs.Normlinf ();
   Require (std::isfinite (freestream) && freestream < 1.e-10, "Free-stream RHS exceeds tolerance");
+
+  if (evolution_only)
+    {
+      // A short time-integration regression, separate from rank invariance and
+      // from the RHS-only controls. No sources or physical boundaries are used.
+      constexpr int steps = 32;
+      constexpr double timestep = 1.e-4;
+      constexpr double tolerance = 1.e-10; // Existing normalized sustained-error screen.
+      nlohmann::json cases = nlohmann::json::array ();
+      for (bool moving : { true, false })
+        {
+          const std::array<double, 4> exact{ 2., moving ? 1.4 : 0.,
+                                           moving ? .6 : 0., moving ? 3.08 : 2.5 };
+          // rho_ref, rho_ref*v_ref, rho_ref*v_ref, E_ref, with chosen v_ref=1.
+          const std::array<double, 4> scales{ 2., 2., 2., exact[3] };
+          mfem::VectorFunctionCoefficient initial (4,
+            [exact] (const mfem::Vector &, mfem::Vector &value) {
+              for (int q = 0; q < 4; ++q)
+                {
+                  value (q) = exact[q];
+                }
+            });
+          state.ProjectCoefficient (initial);
+          state.GetTrueDofs (u);
+          mfem::ForwardEulerSolver solver;
+          solver.Init (*op);
+          op->SetStepSize (timestep);
+          double time = 0.;
+          nlohmann::json history = nlohmann::json::array ();
+          std::array<double, 4> maximum{};
+          for (int step = 0; step <= steps; ++step)
+            {
+              std::array<double, 4> errors{};
+              const auto *values = u.HostRead ();
+              const int nodes = space->GetNDofs ();
+              for (int node = 0; node < nodes; ++node)
+                {
+                  const double rho = values[node];
+                  const double mx = values[nodes + node];
+                  const double my = values[2 * nodes + node];
+                  const double energy = values[3 * nodes + node];
+                  Require (rho > 0. && .4 * (energy - .5 * (mx * mx + my * my) / rho) > 0.,
+                           "Nonphysical freestream evolution state");
+                  for (int q = 0; q < 4; ++q)
+                    {
+                      const double value = values[q * nodes + node];
+                      Require (std::isfinite (value), "Nonfinite freestream evolution state");
+                      errors[q] = std::max (errors[q], std::abs (value - exact[q]) / scales[q]);
+                    }
+                }
+              for (int q = 0; q < 4; ++q)
+                {
+                  maximum[q] = std::max (maximum[q], errors[q]);
+                  Require (errors[q] <= tolerance, "Periodic evolved freestream error exceeds tolerance");
+                }
+              history.push_back ({ { "step", step }, { "time", time },
+                                   { "normalized_component_linf", errors } });
+              if (step < steps)
+                {
+                  double dt = timestep;
+                  solver.Step (u, time, dt);
+                }
+            }
+          cases.push_back ({ { "input_conservative_state", exact },
+                             { "input_velocity", { moving ? .7 : 0., moving ? .3 : 0. } },
+                             { "component_scales", scales }, { "history", history },
+                             { "maximum_normalized_component_linf", maximum } });
+        }
+      return { { "physics", physics == 0 ? "euler" : "constant" },
+               { "mesh", kind }, { "degree", degree }, { "cells", cells },
+               { "integrator", "ForwardEuler" }, { "steps", steps },
+               { "fixed_dt", timestep }, { "normalized_linf_tolerance", tolerance },
+               { "cases", cases } };
+    }
+
+  if (preservation_only)
+    {
+      const auto component_maxima = [&] () {
+        std::array<double, 4> maxima{};
+        const auto *values = rhs.HostRead ();
+        const int nodes = space->GetNDofs ();
+        for (int component = 0; component < 4; ++component)
+          {
+            for (int node = 0; node < nodes; ++node)
+              {
+                maxima[component] = std::max (maxima[component],
+                                             std::abs (values[component * nodes + node]));
+              }
+          }
+        return maxima;
+      };
+      const auto moving = component_maxima ();
+      mfem::VectorFunctionCoefficient resting (4,
+        [] (const mfem::Vector &, mfem::Vector &value) {
+          value (0) = 2.;
+          value (1) = 0.;
+          value (2) = 0.;
+          value (3) = 2.5;
+        });
+      state.ProjectCoefficient (resting);
+      state.GetTrueDofs (u);
+      op->Mult (u, rhs);
+      const auto stationary = component_maxima ();
+      const double stationary_maximum = rhs.Normlinf ();
+      Require (std::isfinite (stationary_maximum) && stationary_maximum < 1.e-10,
+               "Zero-flow RHS exceeds freestream tolerance");
+      return { { "physics", physics == 0 ? "euler" : (physics == 1 ? "constant" : "sutherland") },
+               { "mesh", kind }, { "degree", degree }, { "cells", cells },
+               { "moving_input_velocity", { .7, .3 } },
+               { "stationary_input_velocity", { 0., 0. } },
+               { "moving_rhs_components", moving },
+               { "stationary_rhs_components", stationary },
+               { "free_stream_rhs_linf", std::max (freestream, stationary_maximum) },
+               { "rhs_tolerance", 1.e-10 } };
+    }
 
   mfem::VectorFunctionCoefficient initial (
       4,
@@ -426,9 +542,12 @@ main (int argc, char **argv)
       return 1;
     }
   const std::string profile = argc > 3 ? argv[3] : "quick";
-  Require (profile == "quick" || profile == "extended", "Profile must be quick or extended");
+  Require (profile == "quick" || profile == "extended" || profile == "freestream" || profile == "freestream-evolution",
+           "Profile must be quick, extended, freestream or freestream-evolution");
   const std::vector<int> degrees
-      = profile == "extended" ? std::vector<int>{ 2, 3 } : std::vector<int>{ 2 };
+      = profile == "freestream-evolution" ? std::vector<int>{ 5 } :
+        profile == "freestream" ? std::vector<int>{ 2, 5 } :
+        (profile == "extended" ? std::vector<int>{ 2, 3 } : std::vector<int>{ 2 });
   const std::vector<int> resolutions
       = profile == "extended" ? std::vector<int>{ 12, 18, 27 } : std::vector<int>{ 12 };
   int ranks;
@@ -442,7 +561,9 @@ main (int argc, char **argv)
                             { "issues", nlohmann::json::array () } };
   report["profile"] = profile;
   report["checks"]
-      = profile == "quick"
+      = profile == "freestream-evolution" ? "Short periodic P5 moving/zero-flow evolution" :
+        profile == "freestream" ? "Moving and zero-flow P2/P5 constant-state RHS on periodic meshes" :
+        profile == "quick"
             ? "Geometry, free stream, physical evolution, quadrature and rotation covariance; no "
               "order qualification"
             : "Three-mesh solution/gradient refinement plus geometry and rotation checks";
@@ -454,7 +575,8 @@ main (int argc, char **argv)
   for (int physics : models)
     {
       for (const std::string kind :
-           { "uniform", "graded", "rotated", "sheared", "jitter17", "jitter91" })
+           (profile == "freestream-evolution" ? std::vector<std::string>{ "jitter17" } :
+            std::vector<std::string>{ "uniform", "graded", "rotated", "sheared", "jitter17", "jitter91" }))
         {
           for (int degree : degrees)
             {
@@ -463,7 +585,8 @@ main (int argc, char **argv)
                 {
                   try
                     {
-                      auto record = Run (cells, degree, kind, physics);
+                      auto record = Run (cells, degree, kind, physics, profile == "freestream",
+                                         profile == "freestream-evolution");
                       report["records"].push_back (record);
                       group.push_back (record);
                     }
@@ -518,7 +641,9 @@ main (int argc, char **argv)
             }
         }
     }
-  // Rotation covariance is stronger than simply observing convergence.
+  // Rotation covariance applies only to evolved nonconstant MMS errors.
+  if (profile != "freestream" && profile != "freestream-evolution")
+  {
   for (const auto &record : report["records"])
     {
       if (record["mesh"] != "rotated")
@@ -547,6 +672,7 @@ main (int argc, char **argv)
             }
         }
     }
+  }
   report["passed"] = report["issues"].empty ();
   if (argc > 2)
     {
