@@ -59,6 +59,12 @@ using the command in [Test runner](test-runner.md#integrated-tests-with-prepared
 
 ## Unit and helper tests
 
+`MMSFreestream_constant_CPU` and `MMSFreestream_sutherland_CPU` run the
+one-rank P2/P5 moving/zero-flow RHS profile on six periodic mesh families;
+CUDA builds register corresponding device entries. Existing sustained
+Cartesian/axisymmetric and MMS assertions remain in force.
+
+
 CTest includes configuration, state layout, gas physics, flux, mesh, geometry,
 checkpoint, table lookup, field evaluation and test-infrastructure checks.
 `AxisymmetryConfigTests` checks the geometry/state contract;
@@ -347,6 +353,17 @@ The extended `mms-euler-matrix` stays opt-in for all/subsets of production fluxe
 and the requested CPU/CUDA backend and rank count. No test edits solver source
 or rebuilds to switch flux or dissipation. See the manufactured-verification guide
 for exact entry points and coverage.
+
+`CanonicalFaceGeometryTests` checks bitwise agreement of conforming tensor-face
+reference points and element Jacobians under coordinate reflection. Freestream
+history reports include diagnostic early/late errors and slopes, in addition
+to their established amplitude gates; a threshold pass alone is not a claim of
+zero error growth.
+
+The freestream controls also include `MMSFreestreamEvolution_CPU`: four short
+P5 periodic moving/resting Euler/CNS cases with every-step native conservative
+DOF checks. See [freestream coverage](axisymmetric-freestream.md#short-periodic-evolution-regression)
+for duration, normalization, acceptance and limitations.
 
 ### Exact rank-count and partition invariance
 

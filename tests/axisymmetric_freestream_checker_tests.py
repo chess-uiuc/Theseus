@@ -20,6 +20,16 @@ class FreestreamCheckerTests(unittest.TestCase):
         mesh['Specific Total Energy'] = np.full(4, preservation.EXACT_STATE[3])
         return mesh
 
+    def test_growth_report_distinguishes_noise_floor_from_accumulation(self):
+        constant = [{'time':t, 'linf':[1e-14]*4} for t in np.linspace(0.,5.,11)]
+        growing = [{'time':t, 'linf':[t*1e-13]*4} for t in np.linspace(0.,5.,11)]
+        floor = preservation.growth_diagnostics(constant)
+        drift = preservation.growth_diagnostics(growing)
+        np.testing.assert_allclose(floor['late_window_slope_per_time'],0.,atol=1e-28)
+        np.testing.assert_allclose(drift['late_window_slope_per_time'],1e-13,rtol=1e-12)
+        self.assertTrue(all(x>0 for x in drift['late_minus_early_max']))
+        self.assertLess(max(drift['maximum_error']),preservation.LINF_TOLERANCE)
+
     def test_exact_state_and_cylindrical_volume(self):
         errors = preservation.field_errors(self.uniform_mesh())
         np.testing.assert_array_equal(errors['linf'], np.zeros(4))

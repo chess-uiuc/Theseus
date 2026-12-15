@@ -60,3 +60,59 @@ duration and fixed tolerances, area measure dA (domain area0.5), and slip
 conditions on both transverse boundaries. Its assessment labels transverse
 velocity rather than axis velocity. Both recipes accept a chosen rank count
 without comparing different decompositions.
+
+## Direct periodic RHS controls
+
+The existing mesh-sensitivity operator fixture also provides a `freestream`
+profile, registered as `MMSFreestream_constant_CPU` and
+`MMSFreestream_sutherland_CPU` (and corresponding CUDA entries in CUDA builds).
+It evaluates production RHS operators directly, without time stepping or forcing,
+for moving and zero-flow states at P2/P5 on uniform, graded, rotated, sheared
+and two reproducible jittered periodic meshes. The constant target covers Euler
+and constant CNS; the Sutherland target covers Sutherland CNS. Each fixture is
+one rank. It retains the existing dimensionless-state absolute RHS bound 1e-10;
+this is a small-residual requirement, not exact zero. Per-component RHS maxima
+and input velocities are retained in JSON in the CTest build directory.
+
+These controls supplement the existing `mms-euler-rhs` six-flux P3 constant-state
+checks and CNS constant-gradient/RHS checks. They do not replace their assertions
+or extend the scope to LTE, three-dimensional preservation or general curved
+high-order geometry.
+
+## Magnitude versus observed growth
+
+The amplitude limits above are regression screens, not a requirement for zero
+RHS or a proof of arbitrarily long-time stability. Assessment JSON also reports
+per-component early/late-window maxima, final errors and late-window slopes.
+Those diagnostics distinguish a nearly flat noise floor from accumulated
+error while retaining the original acceptance criteria. No new slope threshold
+is silently imposed. The reference-epsilon count uses machine epsilon times the
+nonzero component reference scale; it is not relative error against zero momentum.
+
+A small initial RHS and a sustained error below its limit answer different
+questions. Neither alone establishes a flat error history. Compare the actual
+history, its physical duration, polynomial order and geometry before interpreting
+a threshold pass as freestream qualification. Instantaneous operator controls
+here do not measure the production RHS at every stage of the sustained runs.
+
+## Short periodic evolution regression
+
+`MMSFreestreamEvolution_CPU` (and `_CUDA` in CUDA builds) reuses the production
+operator fixture on a 12-by-12 reproducibly jittered periodic quadrilateral mesh.
+Four cases cover P5 Euler and constant-transport CNS, each moving and at rest,
+on one rank. No sources or physical boundaries are present. Each case takes
+32 Forward Euler steps with fixed dt=1e-4 (T=0.0032).
+
+Every conservative DOF is compared against the prescribed constant state at
+initialization and after every step; no visualization output is used. Density
+and pressure must remain positive and all components finite. Component error
+scales are rho_ref=2, momentum_ref=2 (reference velocity scale 1), and the
+initial total energy density (3.08 moving, 2.5 resting). The normalized Linf
+limit is the existing sustained-test regression screen 1e-10; it is not a
+roundoff estimate or a relative error against zero momentum. JSON records the
+input state, scales, timestep, every-step component errors and their maxima.
+
+This inexpensive check exercises state updates and repeated RHS evaluation.
+It does not qualify long-time stability or enforce a flat error history.
+Use the retained sustained tests and archived longer-study evidence for those
+observations. Rank-count invariance remains a separate question.
