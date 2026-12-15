@@ -9,7 +9,7 @@ if [[ "$THESEUS_RECIPE_STAGE" == all || "$THESEUS_RECIPE_STAGE" == prepare ]]; t
   # THESEUS_SHOW prepare
   "$THESEUS_PYTHON" "$THESEUS_SOURCE/tests/channel_flow_regression.py" prepare \
     --source "$THESEUS_SOURCE" --build "$THESEUS_BUILD_STANDARD" \
-    --database "$THESEUS_PREFIX/database" --results "$CASES"
+    --database "$THESEUS_DATABASE" --results "$CASES"
   # THESEUS_SHOW_END
 fi
 

@@ -71,6 +71,13 @@ Examples and their meshes are in [`TestCases/`](https://github.com/chess-uiuc/Th
 [`tests/`](https://github.com/chess-uiuc/Theseus/tree/7eedfe60dbcf009e78ce8ac4f6d9e8d8fcfbf874/tests) contains component tests, simulation checkers,
 and recipes; [`scripts/`](https://github.com/chess-uiuc/Theseus/tree/7eedfe60dbcf009e78ce8ac4f6d9e8d8fcfbf874/scripts) contains build, execution, and analysis tools.
 
+## Following and extending the code
+
+- [One RHS evaluation](rhs-evaluation.md): inviscid and viscous assembly, including caches.
+- [Add a numerical flux](adding-numerical-flux.md).
+- [Add a visualization quantity](adding-visualization-field.md).
+- [Add an equation of state](adding-eos.md).
+
 ## Contributors and comments
 
 New developers should add their name, contact information, and a unique comment

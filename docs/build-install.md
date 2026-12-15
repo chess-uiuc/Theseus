@@ -103,7 +103,29 @@ ROOT_DIR=/path/to/Theseus JOBS=4 DEVICE=cuda CUDA_ARCH=80 \
   bash /path/to/Theseus/scripts/install-deps.sh
 ```
 
-PLATO and the thermodynamic database require CHESS repository access.
+The default selection installs GKlib, METIS, hypre, and MFEM. Each package can
+be selected independently with `INSTALL_<PACKAGE>=YES` or `NO`:
+
+| Selection | Default |
+| --- | --- |
+| `INSTALL_GKLIB`, `INSTALL_METIS`, `INSTALL_HYPRE`, `INSTALL_MFEM` | `YES` |
+| `INSTALL_PLATO`, `INSTALL_DATABASE` | `NO` |
+
+For example, install hypre alongside an existing MFEM and METIS installation:
+
+```bash
+INSTALL_GKLIB=NO INSTALL_METIS=NO INSTALL_MFEM=NO \
+  PREFIX=/path/to/additional-dependencies \
+  bash /path/to/Theseus/scripts/install-deps.sh
+```
+
+When building METIS with an external GKlib, `GKLIB_PREFIX` identifies its
+installation. When building MFEM with external dependencies, `METIS_DIR` and
+`HYPRE_DIR` identify their installations; `CMAKE_PREFIX_PATH` supplies additional
+CMake search prefixes. Disabled packages are neither fetched nor built.
+
+PLATO and the thermodynamic database require CHESS repository access. Both are
+opt-in; [LTE support](lte-support.md) covers their installation and Theseus configuration.
 
 | Setting | Meaning | Default |
 | --- | --- | --- |

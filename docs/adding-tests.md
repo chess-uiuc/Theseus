@@ -360,3 +360,12 @@ The runner's main responsibilities are grouped into these functions:
 
 Adding a checker normally changes the integrated registry, the checker script and
 the inventory. It does not require changes to the execution or logging machinery.
+
+### Recipes requiring PLATO
+
+A recipe that uses PLATO or the thermodynamic database declares `"plato"` in
+its `requires` list in `tests/recipes/recipes.toml`. This lets the runner select
+it automatically for PLATO-enabled builds and report its exclusion for public
+builds. Recipes receive the resolved database directory as `THESEUS_DATABASE`;
+`recipe_config_with_database` writes that location into a generated case input.
+Existing builds supply the path through `PLATO_DB_PATH` in their CMake cache.

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 
 recipe_usage() {
-  echo "Usage: $1 --source DIR --build-standard DIR --prefix DIR --output DIR" >&2
-  echo "          [--build-axisymmetric DIR]" >&2
+  echo "Usage: $1 --source DIR --build-standard DIR --output DIR" >&2
+  echo "          [--build-axisymmetric DIR] [--prefix DIR] [--database DIR]" >&2
   echo "          [--device cpu|cuda] [--python PYTHON] [--ranks N]" >&2
   echo "          [--stage all|run|prepare|compare] [--fluxes all|LLF,Roe,...]" >&2
   echo "          Matrix: [--cells 12,18,27,40,60,90] [--degrees 1,2,3,4,5] [--mesh-levels 5] [--start-level 1]" >&2
@@ -14,6 +14,7 @@ recipe_parse_arguments() {
   THESEUS_BUILD_STANDARD=""
   THESEUS_BUILD_AXISYMMETRIC=""
   THESEUS_PREFIX=""
+  THESEUS_DATABASE=""
   THESEUS_TEST_OUTPUT=""
   THESEUS_DEVICE="cpu"
   THESEUS_PYTHON="python3"
@@ -35,6 +36,7 @@ recipe_parse_arguments() {
       --build-standard) THESEUS_BUILD_STANDARD="$2"; shift 2 ;;
       --build-axisymmetric) THESEUS_BUILD_AXISYMMETRIC="$2"; shift 2 ;;
       --prefix) THESEUS_PREFIX="$2"; shift 2 ;;
+      --database) THESEUS_DATABASE="$2"; shift 2 ;;
       --output) THESEUS_TEST_OUTPUT="$2"; shift 2 ;;
       --device) THESEUS_DEVICE="$2"; shift 2 ;;
       --python) THESEUS_PYTHON="$2"; shift 2 ;;
@@ -55,7 +57,7 @@ recipe_parse_arguments() {
 
   if [[ -z "$THESEUS_SOURCE" ||
         ( -z "$THESEUS_BUILD_STANDARD" && -z "$THESEUS_BUILD_AXISYMMETRIC" ) ||
-        -z "$THESEUS_PREFIX" || -z "$THESEUS_TEST_OUTPUT" ]]; then
+        -z "$THESEUS_TEST_OUTPUT" ]]; then
     recipe_usage "$0"
     exit 2
   fi
@@ -66,7 +68,28 @@ recipe_parse_arguments() {
   if [[ -n "$THESEUS_BUILD_AXISYMMETRIC" ]]; then
     THESEUS_BUILD_AXISYMMETRIC="$(cd "$THESEUS_BUILD_AXISYMMETRIC" && pwd)"
   fi
-  THESEUS_PREFIX="$(cd "$THESEUS_PREFIX" && pwd)"
+  if [[ -n "$THESEUS_PREFIX" ]]; then
+    THESEUS_PREFIX="$(cd "$THESEUS_PREFIX" && pwd)"
+    if [[ -z "$THESEUS_DATABASE" ]]; then
+      THESEUS_DATABASE="$THESEUS_PREFIX/database"
+    fi
+  elif [[ -z "$THESEUS_DATABASE" ]]; then
+    THESEUS_DATABASE="$("$THESEUS_PYTHON" - "${THESEUS_BUILD_STANDARD:-$THESEUS_BUILD_AXISYMMETRIC}" <<'PY_DATABASE'
+from pathlib import Path
+import re
+import sys
+build = Path(sys.argv[1])
+cache = build / 'CMakeCache.txt'
+if cache.is_file():
+    text = cache.read_text()
+    if re.search(r'^THESEUS_WITH_PLATO:BOOL=(ON|YES|TRUE|1)$', text, re.M | re.I):
+        match = re.search(r'^PLATO_DB_PATH:[^=]*=(.*)$', text, re.M)
+        if match and match[1]:
+            path = Path(match[1])
+            print(path if path.is_absolute() else (build / path).resolve())
+PY_DATABASE
+)"
+  fi
   for build in "$THESEUS_BUILD_STANDARD" "$THESEUS_BUILD_AXISYMMETRIC"; do
     if [[ -n "$build" && ! -x "$build/theseus" ]]; then
       echo "Missing executable: $build/theseus" >&2
@@ -89,8 +112,10 @@ PY
 )"
   recipe_create_output() {
     mkdir -p "$THESEUS_TEST_OUTPUT"
-    mkdir -p "$THESEUS_TEST_OUTPUT/tpl"
-    ln -s "$THESEUS_PREFIX" "$THESEUS_TEST_OUTPUT/tpl/install"
+    if [[ -n "$THESEUS_PREFIX" ]]; then
+      mkdir -p "$THESEUS_TEST_OUTPUT/tpl"
+      ln -s "$THESEUS_PREFIX" "$THESEUS_TEST_OUTPUT/tpl/install"
+    fi
     "$THESEUS_PYTHON" - "$THESEUS_TEST_OUTPUT" "$THESEUS_SOURCE" \
       "$THESEUS_BUILD_STANDARD" "$THESEUS_BUILD_AXISYMMETRIC" "$THESEUS_PREFIX" \
       "$THESEUS_DEVICE" "$THESEUS_RANKS" "$THESEUS_FLUXES" <<'PY_IDENTITY'
@@ -155,4 +180,20 @@ import os
 import sys
 print(os.path.relpath(sys.argv[2], sys.argv[1]))
 PY
+}
+
+recipe_config_with_database() {
+  if [[ -z "$THESEUS_DATABASE" ]]; then
+    echo "LTE recipe requires PLATO_DB_PATH in the build cache or --database DIR" >&2
+    return 2
+  fi
+  "$THESEUS_PYTHON" - "$1" "$2" "$THESEUS_DATABASE" <<'PY_CONFIG'
+import json
+from pathlib import Path
+import sys
+source, output, database = map(Path, sys.argv[1:])
+config = json.loads(source.read_text())
+config['runTime']['database_path'] = str(database.resolve())
+Path(output).write_text(json.dumps(config, indent=2) + '\n')
+PY_CONFIG
 }

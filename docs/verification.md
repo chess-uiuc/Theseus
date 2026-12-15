@@ -429,3 +429,11 @@ which compares rank layouts within that backend, not CPU against GPU. This
 regression covers conforming Cartesian 2D CPG DG; it does not qualify arbitrary
 curved/nonconforming/3D meshes, other fluxes, or changes of rank count at restart.
 Freestream preservation remains a separate small-error test.
+
+## Optional PLATO coverage
+
+The runner discovers PLATO support from existing builds, or from the dependency
+prefix for fresh builds. LTE recipes and integrated checks run automatically when
+that support is available. Public installations run the supported checks and list
+excluded PLATO checks in the summary. Enabled checks that fail or lack required
+runtime data report failure. See [Running tests](test-runner.md).

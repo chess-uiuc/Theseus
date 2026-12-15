@@ -4,6 +4,8 @@ set -euo pipefail
 RECIPE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$RECIPE_DIR/recipe-environment.bash"
 recipe_parse_arguments "$@"
+LTE_CONFIG="$THESEUS_TEST_OUTPUT/lte-vortex.json"
+recipe_config_with_database "$THESEUS_SOURCE/TestCases/LTE/Euler/LTEVortex/config.json" "$LTE_CONFIG"
 
 RUN_OUTPUT="$THESEUS_TEST_OUTPUT/run"
 REFERENCE_OUTPUT="$THESEUS_TEST_OUTPUT/reference"
@@ -18,7 +20,7 @@ if [[ "$THESEUS_RECIPE_STAGE" == "all" || "$THESEUS_RECIPE_STAGE" == "run" ]]; t
       -b "$THESEUS_BUILD_STANDARD" \
       -p "$THESEUS_RANKS" \
       -r "$THESEUS_DEVICE" \
-      -c TestCases/LTE/Euler/LTEVortex/config.json \
+      -c "$LTE_CONFIG" \
       -m "$THESEUS_SOURCE/TestCases/LTE/Euler/LTEVortex/LTEVortex.mesh" \
       -t 1e-5 \
       -n 200 \

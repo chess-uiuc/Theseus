@@ -23,6 +23,9 @@ find_package(Python3 REQUIRED COMPONENTS Interpreter)
 add_test(NAME NumericalFluxRegressionCheckerTests
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/numflux_regression_checker_tests.py)
 
+add_test(NAME DependencyInstallTests
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/dependency_install_tests.py)
+
 add_test(NAME TestRunnerTests
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_runner_tests.py)
 
@@ -717,6 +720,12 @@ add_test(NAME AnnularCouetteCheckerTests
 add_executable(pipe_poiseuille_tests unit_test_main.cpp pipe_poiseuille_tests.cpp)
 target_include_directories(pipe_poiseuille_tests PRIVATE ${PROJECT_SOURCE_DIR}/include)
 target_link_libraries(pipe_poiseuille_tests PRIVATE ${THESEUS_MFEM_TARGET} MPI::MPI_CXX)
+if(ENABLE_CUDA)
+  set_source_files_properties(pipe_poiseuille_tests.cpp PROPERTIES LANGUAGE CUDA)
+  target_include_directories(pipe_poiseuille_tests PRIVATE ${MPI_CXX_INCLUDE_DIRS})
+  target_compile_options(pipe_poiseuille_tests PRIVATE
+    $<$<COMPILE_LANGUAGE:CUDA>:--expt-extended-lambda --expt-relaxed-constexpr>)
+endif()
 add_test(NAME PipePoiseuilleTests COMMAND pipe_poiseuille_tests)
 add_test(NAME PipePoiseuilleCheckerTests
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/pipe_poiseuille_checker_tests.py)
@@ -734,6 +743,12 @@ target_link_libraries(axisymmetric_mms_probe PRIVATE ${THESEUS_MFEM_TARGET} MPI:
 add_executable(axisymmetric_mms_tests unit_test_main.cpp axisymmetric_mms_tests.cpp)
 target_include_directories(axisymmetric_mms_tests PRIVATE ${PROJECT_SOURCE_DIR}/include)
 target_link_libraries(axisymmetric_mms_tests PRIVATE ${THESEUS_MFEM_TARGET} MPI::MPI_CXX)
+if(ENABLE_CUDA)
+  set_source_files_properties(axisymmetric_mms_tests.cpp PROPERTIES LANGUAGE CUDA)
+  target_include_directories(axisymmetric_mms_tests PRIVATE ${MPI_CXX_INCLUDE_DIRS})
+  target_compile_options(axisymmetric_mms_tests PRIVATE
+    $<$<COMPILE_LANGUAGE:CUDA>:--expt-extended-lambda --expt-relaxed-constexpr>)
+endif()
 add_test(NAME AxisymmetricMMSTests COMMAND axisymmetric_mms_tests)
 add_test(NAME AxisymmetricMMSReferenceTests
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/axisymmetric_mms_checker_tests.py

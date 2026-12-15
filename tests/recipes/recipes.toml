@@ -66,7 +66,7 @@ title = "Inviscid LTE Vortex smoke test"
 script = "tests/recipes/smoke/lte-vortex.sh"
 suites = ["cartesian", "smoke", "full", "integrated"]
 build = "standard"
-requires = []
+requires = ["plato"]
 stages = ["run"]
 order = 120
 
@@ -96,7 +96,7 @@ title = "LTE Vortex golden regression"
 script = "tests/recipes/regression/golden-lte-vortex.sh"
 suites = ["cartesian", "regression", "full", "integrated"]
 build = "standard"
-requires = ["python", "pyvista"]
+requires = ["python", "pyvista", "plato"]
 stages = ["run", "prepare", "compare"]
 order = 310
 
@@ -136,7 +136,7 @@ title = "HLL/Roe CPU-main field regression"
 script = "tests/recipes/regression/golden-numflux.sh"
 suites = ["cartesian", "regression", "full", "integrated"]
 build = "standard"
-requires = ["python", "pyvista"]
+requires = ["python", "pyvista", "plato"]
 stages = ["prepare", "run", "compare"]
 order = 350
 
@@ -146,7 +146,7 @@ title = "Unforced LTEEC Channel Flow"
 script = "tests/recipes/regression/golden-channel.sh"
 suites = ["cartesian", "regression", "full", "integrated"]
 build = "standard"
-requires = ["python", "pyvista"]
+requires = ["python", "pyvista", "plato"]
 stages = ["prepare", "run", "compare"]
 order = 350
 

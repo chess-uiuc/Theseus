@@ -223,8 +223,9 @@ requires = []
         self.assertIn('WARNING: Unregistered', process.stderr)
         self.assertFalse((results / 'source').exists())
         self.assertTrue((work / 'TestCases').is_symlink())
-        # Missing table_lookup_tests and PLATO do not prevent unrelated tests.
-        self.assertIn('Missing build executable', process.stderr)
+        # Public builds have no dependency on the PLATO reference executable.
+        self.assertNotIn('table_lookup_tests', process.stderr)
+        self.assertTrue(saved['excluded_checks'])
 
     def test_invalid_recipe_manifest_reports_failure_but_schedules_other_checks(self):
         repository = Path(SPEC.origin).resolve().parents[1]
@@ -700,6 +701,164 @@ requires = []
         self.assertEqual(run_tests.check(self.run, self.source), 0)
         self.assertEqual(len(results['steps']), len(run_tests.suite_commands(self.run,
             json.loads((self.run / 'manifest.json').read_text()))))
+
+
+    def plato_fixture(self, prefix):
+        for name in ('include/plato_Cpp_library_interface.h', 'lib/libplato.a',
+                     'database/thermo/fixture', 'database/mixture/fixture'):
+            path = prefix / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text('fixture')
+
+
+    def test_full_suite_discovers_installed_plato_without_test_option(self):
+        self.plato_fixture(self.prefix)
+        self.assertEqual(run_tests.discover_plato(self.prefix), 'ON')
+        self.prepare()
+        manifest = json.loads((self.run / 'manifest.json').read_text())
+        self.assertEqual(manifest['with_plato'], 'ON')
+        configure = [c for c in run_tests.suite_commands(self.run, manifest)
+                     if c.name.startswith('configure-')]
+        self.assertTrue(all('-DTHESEUS_WITH_PLATO=ON' in c.argv for c in configure))
+
+
+    def test_full_suite_defaults_to_public_without_installed_plato(self):
+        shutil.rmtree(self.prefix)
+        self.prefix.mkdir()
+        self.assertEqual(run_tests.discover_plato(self.prefix), 'OFF')
+        self.prepare()
+        manifest = json.loads((self.run / 'manifest.json').read_text())
+        self.assertEqual(manifest['with_plato'], 'OFF')
+        self.assertTrue(manifest['excluded_checks'])
+
+
+    def test_partial_plato_installation_is_an_error(self):
+        self.plato_fixture(self.prefix)
+        for name in ('include/plato_Cpp_library_interface.h', 'lib/libplato.a',
+                     'database/thermo/fixture', 'database/mixture/fixture'):
+            with self.subTest(missing=name):
+                path = self.prefix / name
+                path.unlink()
+                with self.assertRaisesRegex(ValueError, 'Incomplete PLATO installation'):
+                    run_tests.discover_plato(self.prefix)
+                self.plato_fixture(self.prefix)
+
+
+    def test_existing_public_build_capability_is_read_from_cache(self):
+        build = self.root / 'public-build'
+        build.mkdir()
+        (build / 'CMakeCache.txt').write_text('AXISYMMETRIC:BOOL=OFF\nTHESEUS_WITH_PLATO:BOOL=OFF\n')
+        (build / 'theseus').write_text('fixture')
+        args = argparse.Namespace(build=build, build_standard=None,
+                                  build_axisymmetric=None, device='cpu')
+        builds, evidence = run_tests.prepared_builds(args)
+        self.assertEqual(args.build_capabilities, {'standard': {'plato': False}})
+        self.assertEqual(set(evidence), {str(build / 'CMakeCache.txt'), str(build / 'theseus')})
+        repository = Path(SPEC.origin).resolve().parents[1]
+        manifest = dict(source=str(repository), live_source=True, suite='prepared',
+                        python=sys.executable, prefix=str(self.prefix), builds=builds,
+                        build_capabilities=args.build_capabilities)
+        names = {command.name for command in run_tests.suite_commands(self.run, manifest)}
+        self.assertIn('ctest-standard', names)
+        self.assertIn('integration-euler-mms', names)
+        self.assertNotIn('integration-lte-tgv-device', names)
+
+
+    def test_enabled_plato_checks_remain_required_without_database(self):
+        shutil.rmtree(self.prefix / 'database', ignore_errors=True)
+        repository = Path(SPEC.origin).resolve().parents[1]
+        manifest = dict(source=str(repository), live_source=True, suite='prepared',
+                        python=sys.executable, prefix=str(self.prefix),
+                        builds={'standard': str(self.root / 'build')},
+                        build_capabilities={'standard': {'plato': True}})
+        names = {command.name for command in run_tests.suite_commands(self.run, manifest)}
+        self.assertIn('integration-helmholtz-lteec', names)
+        self.assertIn('recipe-golden-channel-run', names)
+        self.assertFalse(manifest.get('excluded_checks'))
+
+
+    def test_explicit_lte_recipe_rejects_public_build(self):
+        repository = Path(SPEC.origin).resolve().parents[1]
+        recipe = {'id': 'needs-data', 'requires': ['plato'], 'build': 'standard'}
+        build = self.root / 'build'
+        build.mkdir()
+        (build / 'CMakeCache.txt').write_text('THESEUS_WITH_PLATO:BOOL=OFF\n')
+        args = argparse.Namespace(build_standard=build)
+        with self.assertRaisesRegex(ValueError, 'requires a PLATO-enabled build'):
+            run_tests.recipe_command(recipe, args)
+
+
+    def test_prepared_public_build_needs_no_prefix_or_database(self):
+        build = self.root / 'public-no-prefix'
+        build.mkdir()
+        (build / 'CMakeCache.txt').write_text('AXISYMMETRIC:BOOL=OFF\nTHESEUS_WITH_PLATO:BOOL=OFF\n')
+        (build / 'theseus').write_text('fixture')
+        args = argparse.Namespace(source=self.source, results=self.run, prefix=None,
+            suite='prepared', build=build, build_standard=None, build_axisymmetric=None,
+            device='cpu', python=sys.executable, mpiexec=None, mpi_arg=[], jobs=1, timeout=5)
+        run_tests.prepare(args)
+        manifest = json.loads((self.run / 'manifest.json').read_text())
+        self.assertIsNone(manifest['prefix'])
+        self.assertIsNone(manifest['build_databases']['standard'])
+        self.assertFalse((self.run / 'tpl').exists())
+
+
+    def test_lte_database_comes_from_build_not_dependency_prefix(self):
+        build = self.root / 'lte-build'
+        build.mkdir()
+        database = self.root / 'separate data location'
+        database.mkdir()
+        (build / 'CMakeCache.txt').write_text(
+            'AXISYMMETRIC:BOOL=OFF\nTHESEUS_WITH_PLATO:BOOL=ON\n'
+            f'PLATO_DB_PATH:PATH={database}\n')
+        (build / 'theseus').write_text('fixture')
+        args = argparse.Namespace(source=self.source, results=self.run, prefix=None,
+            suite='prepared', build=build, build_standard=None, build_axisymmetric=None,
+            device='cpu', python=sys.executable, mpiexec=None, mpi_arg=[], jobs=1, timeout=5)
+        run_tests.prepare(args)
+        manifest = json.loads((self.run / 'manifest.json').read_text())
+        self.assertEqual(manifest['build_databases']['standard'], str(database))
+        command = next(c for c in run_tests.suite_commands(self.run, manifest)
+                       if c.name == 'integration-lte-tgv-device')
+        self.assertEqual(command.argv[command.argv.index('--database') + 1], str(database))
+        self.assertEqual(run_tests.build_database(build, self.prefix), str(self.prefix / 'database'))
+
+
+    def test_recipe_without_prefix_uses_cached_database_and_prepares_lte_input(self):
+        repository = Path(SPEC.origin).resolve().parents[1]
+        build = self.root / 'recipe-build'
+        build.mkdir()
+        executable = build / 'theseus'
+        executable.write_text('#!/bin/sh\nexit 0\n')
+        executable.chmod(0o755)
+        database = self.root / 'external database'
+        database.mkdir()
+        (build / 'CMakeCache.txt').write_text(
+            f'THESEUS_WITH_PLATO:BOOL=ON\nPLATO_DB_PATH:PATH={database}\n')
+        output = self.root / 'recipe-output'
+        config = self.root / 'input.json'
+        config.write_text(json.dumps({'runTime': {'database_path': 'wrong', 'order': 3}}))
+        helper = repository / 'tests/recipes/recipe-environment.bash'
+        subprocess.run(['bash', '-c',
+            'source "$1"; shift; recipe_parse_arguments "$@"; '
+            'recipe_config_with_database "$THESEUS_SOURCE/input.json" "$THESEUS_TEST_OUTPUT/config.json"',
+            'fixture', str(helper), '--source', str(self.root), '--build-standard', str(build),
+            '--output', str(output), '--python', sys.executable], check=True)
+        generated = json.loads((output / 'config.json').read_text())
+        self.assertEqual(generated['runTime']['database_path'], str(database))
+        self.assertEqual(generated['runTime']['order'], 3)
+        self.assertFalse((output / 'tpl').exists())
+
+
+    def test_public_recipe_command_does_not_require_prefix(self):
+        repository = Path(SPEC.origin).resolve().parents[1]
+        recipe = next(r for r in run_tests.load_recipes(repository) if r['id'] == 'smoke-vortex')
+        args = argparse.Namespace(source=repository, build_standard=self.root / 'build',
+            prefix=None, results=self.root / 'recipe-output', device='cpu', python=sys.executable, ranks=2)
+        command = run_tests.recipe_command(recipe, args)
+        self.assertNotIn('--prefix', command)
+        self.assertNotIn('--database', command)
+
 
 
 if __name__ == '__main__':

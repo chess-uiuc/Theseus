@@ -28,6 +28,8 @@ the wrapper.
 Theseus uses `CMake` for its build infrastructure.  Details on building and installing
 Theseus and its TPLs may be found in [Build & Install](build-install.md).
 
+For a complete batch-job example, see [Run an example on HPC](hpc-example.md).
+
 ## Theory
 
 - [Governing equations](theory.md)
@@ -38,6 +40,8 @@ Theseus and its TPLs may be found in [Build & Install](build-install.md).
 ## Developer & Code Guides
 
 - [Developer Guide](developing.md)
+- [RHS evaluation](rhs-evaluation.md): cache lifetime and assembly flowcharts
+- [Developer walkthroughs](developing.md#following-and-extending-the-code)
 - [Adding tests](adding-tests.md): choose a test type, register it, and write an integrated checker
 - [Helmholtz LTE interfaces](helmholtz-development.md): table ownership, thermodynamic
   queries, temperature recovery, discrete means and flux formulas

@@ -92,6 +92,47 @@ set_source_files_properties(
                                     stderr=subprocess.STDOUT, timeout=60)
             self.assertEqual(result.returncode, 0, result.stdout)
 
+    def test_inline_source_registration_tests_use_device_compiler(self):
+        source = Path(__file__).resolve().parents[1]
+        definitions = (source / 'tests/CMakeLists.txt').read_text()
+        block = ''
+        for target, test in (('pipe_poiseuille_tests', 'PipePoiseuilleTests'),
+                             ('axisymmetric_mms_tests', 'AxisymmetricMMSTests')):
+            start = definitions.index('add_executable(' + target + ' ')
+            end = definitions.index('add_test(NAME ' + test + ' ', start)
+            block += definitions[start:end]
+        for path in (source / 'tests').glob('*.cpp'):
+            block = block.replace(path.name, '"' + path.as_posix() + '"')
+        for cuda in (False, True):
+            with self.subTest(cuda=cuda):
+                with tempfile.TemporaryDirectory(prefix='inline-source-language-', dir=Path.cwd()) as directory:
+                    root = Path(directory)
+                    (root / 'child').mkdir()
+                    (root / 'CMakeLists.txt').write_text(
+                        'cmake_minimum_required(VERSION 3.18)\n'
+                        'project(InlineSourceLanguage LANGUAGES CXX)\n'
+                        'enable_testing()\n'
+                        'set(PROJECT_SOURCE_DIR "' + source.as_posix() + '")\n'
+                        'set(ENABLE_CUDA ' + ('ON' if cuda else 'OFF') + ')\n'
+                        'add_library(test_mfem INTERFACE)\n'
+                        'add_library(MPI::MPI_CXX INTERFACE IMPORTED)\n'
+                        'set(THESEUS_MFEM_TARGET test_mfem)\n'
+                        'add_subdirectory(child)\n')
+                    verification = ''
+                    for name in ('pipe_poiseuille_tests.cpp', 'axisymmetric_mms_tests.cpp'):
+                        path = (source / 'tests' / name).as_posix()
+                        expected = 'CUDA' if cuda else 'CXX'
+                        verification += (
+                            'get_source_file_property(language "' + path + '" LANGUAGE)\n'
+                            'if(NOT language STREQUAL "' + expected + '")\n'
+                            '  message(FATAL_ERROR "Wrong compiler language for ' + name + ': ${language}")\n'
+                            'endif()\n'
+                            'set_source_files_properties("' + path + '" PROPERTIES LANGUAGE CXX)\n')
+                    (root / 'child/CMakeLists.txt').write_text(block + verification)
+                    result = subprocess.run(['cmake', '-S', str(root), '-B', str(root / 'build')],
+                                            text=True, capture_output=True, timeout=60)
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
 
 if __name__ == '__main__':
     unittest.main()

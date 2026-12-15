@@ -15,6 +15,8 @@ jobs:
     runs-on: ubuntu-22.04
     env:
       CMAKE_BUILD_TYPE: Debug
+      INSTALL_PLATO: "YES"
+      INSTALL_DATABASE: "YES"
       INSTALL_PREFIX: ${{ github.workspace }}/deps
       PYVISTA_OFF_SCREEN: "true"
       QT_QPA_PLATFORM: "offscreen"
