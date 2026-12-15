@@ -479,6 +479,7 @@ add_test(NAME ChannelFlowCheckerTests
 
 # SourceKernelLanguageTests uses the following comment as its extraction start marker.
 # Keep the marker paired with the source-kernel regression marker below.
+
 # General physical-source evaluation.
 add_executable(source_terms_tests source_terms_tests.cpp ${PROJECT_SOURCE_DIR}/src/SourceConfiguration.cpp)
 target_include_directories(source_terms_tests PRIVATE ${PROJECT_SOURCE_DIR}/include)
@@ -501,6 +502,7 @@ endif()
 
 # End marker for the source-target block inspected by SourceKernelLanguageTests.
 # Source kernel language regression across CMake directory scopes.
+
 add_test(NAME SourceKernelLanguageTests
   COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/source_kernel_language_tests.py)
 
@@ -723,3 +725,43 @@ add_test(NAME AxisymmetricMMSReferenceTests
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/axisymmetric_mms_checker_tests.py
       --probe $<TARGET_FILE:axisymmetric_mms_probe>
       --audit-output ${CMAKE_CURRENT_BINARY_DIR}/axisymmetric-mms-forcing-audit.json)
+
+add_executable(canonical_face_geometry_tests canonical_face_geometry_tests.cpp)
+target_include_directories(canonical_face_geometry_tests PRIVATE ${PROJECT_SOURCE_DIR}/include)
+target_link_libraries(canonical_face_geometry_tests PRIVATE ${THESEUS_MFEM_TARGET} MPI::MPI_CXX)
+add_test(NAME CanonicalFaceGeometryTests COMMAND canonical_face_geometry_tests)
+
+if(NOT AXISYMMETRIC)
+  add_executable(rank_invariance_probe rank_invariance_probe.cpp)
+  target_include_directories(rank_invariance_probe PRIVATE ${PROJECT_SOURCE_DIR}/include)
+  target_link_libraries(rank_invariance_probe PRIVATE ${THESEUS_MFEM_TARGET} MPI::MPI_CXX)
+  if(ENABLE_POINT_PARALLEL_VOLUME)
+    target_compile_definitions(rank_invariance_probe PRIVATE POINT_PARALLEL_VOLUME)
+  endif()
+  if(ENABLE_POINT_PARALLEL_INTERIOR_FACES)
+    target_compile_definitions(rank_invariance_probe PRIVATE POINT_PARALLEL_INTERIOR_FACES)
+  endif()
+  if(ENABLE_CUDA)
+    set_source_files_properties(rank_invariance_probe.cpp PROPERTIES LANGUAGE CUDA)
+    target_include_directories(rank_invariance_probe PRIVATE ${MPI_CXX_INCLUDE_DIRS})
+    target_compile_options(rank_invariance_probe PRIVATE
+      $<$<COMPILE_LANGUAGE:CUDA>:--expt-extended-lambda --expt-relaxed-constexpr>)
+  endif()
+  set(rank_backends cpu)
+  if(ENABLE_CUDA)
+    list(APPEND rank_backends cuda)
+  endif()
+  foreach(backend IN LISTS rank_backends)
+    add_test(NAME RankInvariance_${backend}
+      COMMAND ${CMAKE_COMMAND}
+        "-DPROBE=$<TARGET_FILE:rank_invariance_probe>"
+        "-DMPIEXEC_EXECUTABLE=${MPIEXEC_EXECUTABLE}"
+        "-DMPIEXEC_NUMPROC_FLAG=${MPIEXEC_NUMPROC_FLAG}"
+        "-DMPIEXEC_PREFLAGS=${MPIEXEC_PREFLAGS}"
+        "-DMPIEXEC_POSTFLAGS=${MPIEXEC_POSTFLAGS}"
+        "-DBACKEND=${backend}"
+        "-DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/rank-invariance-${backend}"
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/rank_invariance_test.cmake)
+    set_tests_properties(RankInvariance_${backend} PROPERTIES PROCESSORS 4 TIMEOUT 600 LABELS "unit;mpi")
+  endforeach()
+endif()

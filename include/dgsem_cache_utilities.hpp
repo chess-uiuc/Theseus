@@ -5,6 +5,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 #pragma once
 #include "mfem.hpp"
+#include "CanonicalFaceGeometry.hpp"
 #include "StabilityEstimate.hpp"
 #include "AxisymmetricGeometry.hpp"
 #include "dgsem_cache.hpp"
@@ -581,6 +582,7 @@ namespace Theseus {
     for (int fslot = 0; fslot < ninterior_faces; ++fslot)
       {
         const int face_id = int_faces[fslot];
+        const bool conforming = pmesh->GetFaceInformation(face_id).IsConforming();
         // bool face_is_flipped = false;
         // for (int fp_restr = 0; fp_restr < nfp; ++fp_restr)
         //   {
@@ -598,8 +600,14 @@ namespace Theseus {
               const mfem::IntegrationPoint &ip = cache->ir_face->IntPoint(fp_geom);
               tr->SetAllIntPoints(&ip);
 
-              const mfem::real_t J1 = tr->GetElement1Transformation().Weight();
-              const mfem::real_t J2 = tr->GetElement2Transformation().Weight();
+              const mfem::real_t J1 = conforming ?
+                CanonicalElementFaceJacobian(tr->GetElement1Transformation(),
+                    tr->GetElement1IntPoint(), *cache->ir, dim) :
+                tr->GetElement1Transformation().Weight();
+              const mfem::real_t J2 = conforming ?
+                CanonicalElementFaceJacobian(tr->GetElement2Transformation(),
+                    tr->GetElement2IntPoint(), *cache->ir, dim) :
+                tr->GetElement2Transformation().Weight();
 
               if (dim == 1) { nor(0) = (tr->GetElement1IntPoint().x - 0.5)*2.0; }
               else          { mfem::CalcOrtho(tr->Jacobian(), nor); }
@@ -621,8 +629,14 @@ namespace Theseus {
               const mfem::IntegrationPoint &ip = cache->ir_face->IntPoint(fp_geom);
               sh_tr->SetAllIntPoints(&ip);
 
-              const mfem::real_t J1 = sh_tr->GetElement1Transformation().Weight();
-              const mfem::real_t J2 = sh_tr->GetElement2Transformation().Weight();
+              const mfem::real_t J1 = conforming ?
+                CanonicalElementFaceJacobian(sh_tr->GetElement1Transformation(),
+                    sh_tr->GetElement1IntPoint(), *cache->ir, dim) :
+                sh_tr->GetElement1Transformation().Weight();
+              const mfem::real_t J2 = conforming ?
+                CanonicalElementFaceJacobian(sh_tr->GetElement2Transformation(),
+                    sh_tr->GetElement2IntPoint(), *cache->ir, dim) :
+                sh_tr->GetElement2Transformation().Weight();
 
               if (dim == 1) { nor(0) = (sh_tr->GetElement1IntPoint().x - 0.5)*2.0; }
               else          { mfem::CalcOrtho(sh_tr->Jacobian(), nor); }
