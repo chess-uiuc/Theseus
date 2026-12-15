@@ -1,13 +1,62 @@
-# Test inventory
+# Theseus Testing
 
-The full suite combines unit/helper tests, integrated simulations, smoke runs and
-numerical regression comparisons. [Running tests](test-runner.md) explains
-how to execute it locally or on an HPC system. [Adding tests](adding-tests.md)
-explains registration and checker structure.
+Testing in Theseus includes several levels / tiers of tests that are intended to
+demonstrate that components are implemented as intended, working, and qualified
+for the work that we intend to do with it.
 
+In short, Theseus full system CFD is verified with extensive MMS testing. This
+testing ensures that Theseus solves the Euler and CNS equations at the correct
+order using the intended implementation.  Both the Cartesian and axisymmetric
+solvers are verified working through automated CI tests which run daily, and
+upon any change to the code.
+
+### Limitations
+
+Currently, MMS testing is limited to periodic domains, and CPG gas. We have
+testing coverage for boundaries and LTE; but no proper MMS tests for those
+configurations currently.
+
+The full testing suite combines unit/helper tests, integrated tests, and full
+system simulation tests including smoke runs and numerical regression comparisons.
+[Running tests](test-runner.md) explains how to execute the tests locally or on an
+HPC system. [Adding tests](adding-tests.md), and explains test registrations,
+and checker structure.
+
+Much of the testing suite is automated - and runs in *github* CI.
 Quick and Nightly CI use Cartesian and axisymmetric CPU builds. CTest runs the
 unit/helper tests. The central runner executes the integrated checks below and
-records their results individually.
+records their results individually. Full system tests typically use running
+"Recipes", which are explained below.
+
+Some tests simply exercise examples to demonstrate how to run the code, and that the
+example works.   The viscous sphere test, for example, exercises the axisymmetric CNS
+body-flow execution path. It is not (yet) a quantitative validation of wake separation
+distance (although such is evaluated). Such long-running tests often require steady-state
+and mesh-convergence studies, and automated separation-point extraction - which are
+not part of the automated testing suite.
+
+Typically, once long-running tests have been conducted and pass, they are developed into
+golden standard tests which ensure that the early evolution of those cases do not change
+appreciably (to fixed tolerance) through code changes.
+
+## Testing a pre-built / prepared build
+
+Often, a developer would like to just test their current build to ensure that nothing has
+been broken by their developments, or that the build works on a given platform.  Theseus
+testing runner supports that mode of testing, and will examine the build to understand what
+tests should actually be run.
+
+Developers can run the complete integrated suite against prepared Cartesian and axisymmetric builds
+using the command in [Test runner](test-runner.md#integrated-tests-with-prepared-builds-hpc-or-workstation).
+The integrated runner passes the selected MFEM device to all integrated simulations. For example, to test
+a prepared GPU builds, the runner can be invoked with `--suite integrated --device cuda`.
+
+# Test inventories
+
+The remaining sections are a (dirty) laundry list of many of the unformentioned tests of
+their various types and levels. The best way to understand what is tested for your given
+build is to review the CI logs, and the output of your local testing runs.
+
 
 ## Integrated tests
 
@@ -45,17 +94,6 @@ Unweighted nodal RMS, component L1 estimates and sampled maxima remain diagnosti
 | **Axisymmetric Entropy-Wave Convergence** | Exact Euler entropy wave over three mesh levels | Cylindrical L2 errors decrease and both observed convergence rates are at least `1.7`. |
 | **Axisymmetric Inviscid Sphere** | Mach 2 Euler sphere, one and two MPI ranks | Both runs complete with finite positive density and pressure, develop nonuniform density and pressure ranges, and agree in their final reported ranges within `1e-5` absolute tolerance. |
 | **Axisymmetric Viscous Sphere** | Mach 0.3, `Re_D=100`, order-3 CNS sphere, one and two MPI ranks | The same positivity, body-flow-response, and serial/MPI agreement requirements as the inviscid sphere case. |
-
-The integrated runner passes the selected MFEM device to all integrated simulations.
-CI uses CPU; prepared GPU builds can be exercised with `--suite integrated --device cuda`.
-
-The viscous sphere test exercises the axisymmetric CNS body-flow path. It is not
-yet a quantitative validation of wake separation distance; that requires
-suitable subsonic characteristic boundaries, steady-state and mesh-convergence
-studies, and automated separation-point extraction.
-
-Run the complete integrated suite against prepared Cartesian and axisymmetric builds
-using the command in [Test runner](test-runner.md#integrated-tests-with-prepared-builds-hpc-or-workstation).
 
 ## Unit and helper tests
 
