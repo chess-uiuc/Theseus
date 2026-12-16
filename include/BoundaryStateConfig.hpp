@@ -5,6 +5,7 @@
 #include "GasModel.hpp"
 #include "PhysicalStateConfig.hpp"
 #include "RadialProfile.hpp"
+#include "PointBoundaryState.hpp"
 #include "bc_cache_utilities.hpp"
 
 namespace Theseus
@@ -19,6 +20,10 @@ namespace Theseus
                                                  const GasModelInterface &gas)
   {
     const auto type = config.at("type").get<std::string>();
+    if (type == "point-exterior-state")
+      {
+        return {BCDataKind::PointPhysical, ReadPointBoundaryStates(config, gas)};
+      }
     const bool radial = type == "radial-profile";
     if (!radial && type != "exterior-state")
       {

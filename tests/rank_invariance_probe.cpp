@@ -176,6 +176,7 @@ int main(int argc, char **argv)
   state.GetTrueDofs(u);
   const std::string prefix = argv[5];
   Save(prefix + ".initial", *space, local_ids, u);
+  op->SetStepSize(timestep);
   op->Mult(u, rhs);
   Save(prefix + ".rhs", *space, local_ids, rhs);
   mfem::ForwardEulerSolver solver;

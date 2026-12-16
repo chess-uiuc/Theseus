@@ -401,3 +401,26 @@ TEST(IsothermalWall_UsesSelectedEntropyScaling)
   EXPECT_EQ(check(lte, 1), 0);
   return 0;
 }
+
+TEST(PhysicalState_RiemannTwoPhysicalStates)
+{
+  auto model = std::make_shared<IdealGasModel>(PhysicsConstants(1.4,.73,1.,.001),StateLayout(2,1));
+  GasModelInterfaceT<IdealGasModel> gas(model);
+  nlohmann::json config = {{"riemann", {{"coordinate",0},{"position",.5},
+    {"left",{{"density",120.},{"pressure",120./1.4},{"velocity",{0.,0.}}}},
+    {"right",{{"density",1.2},{"pressure",1.2/1.4},{"velocity",{0.,0.}}}}}}};
+  auto initial = MakeInitialCondition(config, nlohmann::json::object(), gas);
+  mfem::IntegrationPoint ip;
+  mfem::IsoparametricTransformation transform;
+  transform.SetIdentityTransformation(mfem::Geometry::SQUARE);
+  mfem::Vector state(4);
+  ip.Set2(.25,.1); initial->Eval(state,transform,ip);
+  EXPECT_CLOSE(state[0],120.,1e-12); EXPECT_CLOSE(state[3],(120./1.4)/.4,1e-12);
+  ip.Set2(.5,.1); initial->Eval(state,transform,ip);
+  EXPECT_CLOSE(state[0],1.2,1e-12); EXPECT_CLOSE(state[1],0.,1e-12);
+  config["riemann"]["coordinate"]=2;
+  EXPECT_TRUE(rejects([&]{MakeInitialCondition(config,nlohmann::json::object(),gas);}));
+  config["riemann"]["coordinate"]=0;config["riemann"]["left"]["pressure"]=-1.;
+  EXPECT_TRUE(rejects([&]{MakeInitialCondition(config,nlohmann::json::object(),gas);}));
+  return 0;
+}

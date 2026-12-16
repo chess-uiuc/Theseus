@@ -759,7 +759,7 @@ namespace Theseus
                   rhsOp->AddBdrFaceMarker(bdr_marker_vector.back());
                 }
               }
-            else if (type == "exterior-state" || type == "radial-profile")
+            else if (type == "exterior-state" || type == "radial-profile" || type == "point-exterior-state")
               {
                 try
                   {

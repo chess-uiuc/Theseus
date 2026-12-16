@@ -30,7 +30,8 @@ namespace Theseus
       VectorAndScalarConstant = 3,
       RadialCPG = 4,
       RadialPhysical = 5, // Host profile; resolved to VectorConstant before device use.
-      NumBCDataKinds = 6
+      PointPhysical = 6, // Host point table; resolved before device use.
+      NumBCDataKinds = 7
     };
 
   struct BCDescriptor
