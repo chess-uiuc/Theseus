@@ -194,6 +194,7 @@ import sys
 source, output, database = map(Path, sys.argv[1:])
 config = json.loads(source.read_text())
 config['runTime']['database_path'] = str(database.resolve())
-Path(output).write_text(json.dumps(config, indent=2) + '\n')
+output.parent.mkdir(parents=True, exist_ok=True)
+output.write_text(json.dumps(config, indent=2) + '\n')
 PY_CONFIG
 }

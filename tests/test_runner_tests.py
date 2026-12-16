@@ -841,10 +841,10 @@ requires = []
         helper = repository / 'tests/recipes/recipe-environment.bash'
         subprocess.run(['bash', '-c',
             'source "$1"; shift; recipe_parse_arguments "$@"; '
-            'recipe_config_with_database "$THESEUS_SOURCE/input.json" "$THESEUS_TEST_OUTPUT/config.json"',
+            'recipe_config_with_database "$THESEUS_SOURCE/input.json" "$THESEUS_TEST_OUTPUT/LTEVortex/config.json"',
             'fixture', str(helper), '--source', str(self.root), '--build-standard', str(build),
             '--output', str(output), '--python', sys.executable], check=True)
-        generated = json.loads((output / 'config.json').read_text())
+        generated = json.loads((output / 'LTEVortex/config.json').read_text())
         self.assertEqual(generated['runTime']['database_path'], str(database))
         self.assertEqual(generated['runTime']['order'], 3)
         self.assertFalse((output / 'tpl').exists())

@@ -4,7 +4,7 @@ set -euo pipefail
 RECIPE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$RECIPE_DIR/recipe-environment.bash"
 recipe_parse_arguments "$@"
-LTE_CONFIG="$THESEUS_TEST_OUTPUT/lte-vortex.json"
+LTE_CONFIG="$THESEUS_TEST_OUTPUT/LTEVortex/config.json"
 recipe_config_with_database "$THESEUS_SOURCE/TestCases/LTE/Euler/LTEVortex/config.json" "$LTE_CONFIG"
 
 RUN_OUTPUT="$THESEUS_TEST_OUTPUT/run"
