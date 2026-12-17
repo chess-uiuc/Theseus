@@ -82,6 +82,45 @@ def compare_collections(expected: Path, actual: Path) -> None:
                            f"{entries(expected)} != {entries(actual)}")
 
 
+def check_periodic_mesh_refinement(base: dict, root: Path,
+                                   executable: Path, device: str) -> None:
+    # The vortex mesh has nine quads and no physical boundary elements.
+    # Exercise NC conversion without serial refinement, then refine after
+    # distribution. Keep the conforming opt-out covered as well.
+    for name, use_nc_mesh, parallel_levels in (
+        ("periodic-nc", True, 0),
+        ("periodic-nc-parallel-refinement", True, 1),
+        ("periodic-conforming", False, 0),
+    ):
+        output = root / name
+        output.mkdir()
+        config_path = root / f"{name}.json"
+        write_config(base, config_path, output, load=False)
+        config = json.loads(config_path.read_text())
+        config["runTime"].update(
+            periodic=True,
+            use_nc_mesh=use_nc_mesh,
+            ser_ref_levels=0,
+            par_ref_levels=parallel_levels,
+            nsteps_max=1,
+        )
+        config_path.write_text(json.dumps(config, indent=2) + "\n")
+        run(executable, config_path, device)
+
+        checkpoint = output / "Checkpoints/Cycle1"
+        metadata = json.loads((checkpoint / "checkpoint_cycle_1.json").read_text())
+        expected_elements = 9 * 4 ** parallel_levels
+        if metadata["global_elements"] != expected_elements:
+            raise RuntimeError(
+                f"{name} has {metadata['global_elements']} elements, "
+                f"expected {expected_elements}"
+            )
+        for rank in range(2):
+            state = checkpoint / f"checkpoint_cycle_1.{rank:08d}.chk"
+            if state.stat().st_size == 0:
+                raise RuntimeError(f"Empty checkpoint for {name}, rank {rank}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--executable", required=True, type=Path)
@@ -231,6 +270,9 @@ def main() -> None:
                 actual = selected_output / "Checkpoints/Cycle3" / filename
                 if expected.read_bytes() != actual.read_bytes():
                     raise RuntimeError(f"Repeated {name} restart differs for rank {rank}")
+
+        if not args.axisymmetric:
+            check_periodic_mesh_refinement(base, root, args.executable.resolve(), args.device)
 
 
 if __name__ == "__main__":

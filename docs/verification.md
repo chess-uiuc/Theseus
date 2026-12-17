@@ -37,7 +37,7 @@ Unweighted nodal RMS, component L1 estimates and sampled maxima remain diagnosti
 | **Physical Initial States** | Cartesian CPG/LTE, one and two MPI ranks | Physical constant/profile initialization, thermodynamic pairs, rejection and conservative restart. |
 | **Physical Boundary States** | Axisymmetric CPG/LTE CNS, one and two MPI ranks | Uniform-state preservation, heated radial inflow response, selected-EOS energy, primitive interpolation, legacy CPG parity and coordinated rejection. |
 | **3D LTE TGV evolution and device parity** | Periodic compressible AIR11 CNS vortex, p=2, 64 hexahedra, one rank, 20 RK3 steps, fixed DT and fixed CFL=0.3 | Positive finite evolving density/pressure/temperature and finite velocity; initial/intermediate/final fields agree at matching physical times with rtol=atol=1e-10. CPU suite checks repeatability; CUDA selection runs CPU and CUDA from the same binary and requires the reported CUDA backend. CPU execution does not count as CUDA parity coverage. |
-| **Cartesian Checkpoint Restart** | Cartesian vortex, two MPI ranks, two cycles | Explicit JSON, latest-complete and prescribed-cycle restarts match uninterrupted conservative state and final visualization byte for byte; the ParaView collection retains prior timesteps without duplicates; incomplete newer checkpoints are skipped; checkpoint metadata identifies Cartesian geometry. |
+| **Cartesian Checkpoint Restart** | Cartesian vortex, two MPI ranks, two cycles; additional one-step periodic mesh cases | Explicit JSON, latest-complete and prescribed-cycle restarts match uninterrupted conservative state and final visualization byte for byte; the ParaView collection retains prior timesteps without duplicates; incomplete newer checkpoints are skipped; checkpoint metadata identifies Cartesian geometry. Unrefined periodic NC and conforming meshes complete, including NC refinement after distribution; checkpoint element counts match the prescribed refinement. |
 | **Axisymmetric Checkpoint Restart** | Axisymmetric Euler uniform flow, two MPI ranks, two cycles | Explicit JSON, latest-complete and prescribed-cycle restarts produce byte-identical per-rank checkpoint state and ParaView output to an uninterrupted run; the collection retains prior timesteps without duplicates; incomplete newer checkpoints are skipped. Metadata must contain the required format, state, geometry, MPI, and discretization fields and identify axisymmetric geometry. |
 | **Axisymmetric Uniform Flow** | Exact Euler and CNS uniform axial flow, one and two MPI ranks | Density and pressure remain at the exact values, conserved-integral changes remain negligible, and serial/MPI results agree. |
 | **Axisymmetric Entropy-Wave Convergence** | Exact Euler entropy wave over three mesh levels | Cylindrical L2 errors decrease and both observed convergence rates are at least `1.7`. |
@@ -61,7 +61,9 @@ CTest includes configuration, state layout, gas physics, flux, mesh, geometry,
 checkpoint, table lookup, field evaluation and test-infrastructure checks.
 `AxisymmetryConfigTests` checks the geometry/state contract;
 `AxisymmetricGeometryTests` checks cylindrical measures and source terms, including
-axis limits. `ViscousVolumeTests` compares cached-flux volume differentiation with
+axis limits. `CanonicalFaceGeometryTests` checks bitwise agreement of conforming
+tensor-face reference points and element Jacobians under coordinate reflection,
+including restoration of the transformation integration point. `ViscousVolumeTests` compares cached-flux volume differentiation with
 the element reference kernel for CPG and analytic LTE transport at orders 2, 4,
 and 6 in 1D/2D/3D and axisymmetric geometry (including axis points). It accepts
 `cuda` as a command-line device argument in CUDA builds. `NormalViscousFaces_standard_CPU` and `NormalViscousFaces_sutherland_CPU`
@@ -367,3 +369,30 @@ pressure perturbation, and real-LTE heated/reverse chamber cases exercise solver
 assembly and one/two-rank agreement. Actual-air11 cold/hot target conversion checks
 run in ThermoTableTestingSuite. This is equation/assembly verification, not proof
 of inward top flow or quantitative HEGEL chamber agreement.
+
+### Exact rank-count and partition invariance
+
+`RankInvariance_cpu` runs the production P5 Roe Euler and constant-transport CNS
+operators on the same 16-by-12 stretched doubly periodic quadrilateral mesh.
+Moving constant, zero-velocity constant, and evolving periodic density-wave
+states each run in separate 1-, 2-, and 4-rank MPI jobs; two- and four-rank runs
+exercise both x- and y-stripe partition cuts. All runs use fixed dt=2^-21 and
+exactly one Forward Euler step. A separate direct RHS evaluation is also saved.
+
+Initial conservative state, complete RHS, and updated state must each agree
+**byte for byte** in original physical-element/reference-node order. The probe
+verifies the element identity against physical cell centers before evaluation,
+checks finite values and complete unique element coverage, and copies stored
+DOFs through MPI gather without floating-point reductions. No visualization
+files, interpolation, quadrature totals, or numerical tolerances are involved.
+The nonconstant state must actually evolve. Native binary payloads and per-job
+logs remain under the build's `tests/rank-invariance-cpu` directory on failure.
+
+Run with `ctest --test-dir /path/to/build -R '^RankInvariance_cpu$' --output-on-failure`.
+CMake's configured MPI launcher and flags are used, as in other MPI operator
+tests; four MPI ranks must be available. The shared full-suite runner discovers
+this CTest automatically. CUDA builds additionally register `RankInvariance_cuda`,
+which compares rank layouts within that backend, not CPU against GPU. This
+regression covers conforming Cartesian 2D CPG DG; it does not qualify arbitrary
+curved/nonconforming/3D meshes, other fluxes, or changes of rank count at restart.
+Freestream preservation remains a separate small-error test.
