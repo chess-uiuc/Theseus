@@ -285,6 +285,46 @@ class RunTheseusHarnessTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout)
             self.assertTrue(fixture.patched_config()["runTime"]["checkpoint_load"])
 
+    def test_latest_starts_fresh_when_checkpoints_do_not_exist(self):
+        for empty_directory in (False, True):
+            for preserve in (False, True):
+                with self.subTest(empty_directory=empty_directory, preserve=preserve), tempfile.TemporaryDirectory() as temporary:
+                    fixture = HarnessFixture(temporary)
+                    folder = fixture.root / "RunTheseus/Case/Checkpoints"
+                    if empty_directory:
+                        folder.mkdir(parents=True)
+                    config = json.loads(fixture.config.read_text())
+                    config["runTime"].update(checkpoint_load=True, checkpoint_cycle=75,
+                                             checkpoint_save=True, checkpoint_dt=0.0005)
+                    if preserve:
+                        config["runTime"]["output_file_path"] = "."
+                    fixture.config.write_text(json.dumps(config))
+                    original = fixture.config.read_bytes()
+                    options = ("-L", "-P", "-k") if preserve else ("-L", "-k")
+                    result = fixture.run(*options)
+                    self.assertEqual(result.returncode, 0, result.stdout)
+                    runtime = fixture.patched_config()["runTime"]
+                    self.assertFalse(runtime["checkpoint_load"])
+                    self.assertEqual(runtime["checkpoint_cycle"], 0)
+                    self.assertTrue(runtime["checkpoint_save"])
+                    self.assertEqual(runtime["checkpoint_dt"], 0.0005)
+                    self.assertIn("starting fresh from initial conditions (cycle 0)", result.stdout)
+                    self.assertIn("mpiexec", fixture.launcher_log())
+                    self.assertEqual(fixture.config.read_bytes(), original)
+
+    def test_latest_missing_custom_checkpoint_folder_starts_fresh_with_P(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            fixture = HarnessFixture(temporary)
+            config = json.loads(fixture.config.read_text())
+            config["runTime"].update(output_file_path="results", checkpoints_folder="saved-states",
+                                     checkpoint_load=True, checkpoint_cycle=12)
+            fixture.config.write_text(json.dumps(config))
+            result = fixture.run("-L", "-P", "-k")
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertIn("results/saved-states", result.stdout)
+            self.assertFalse(fixture.patched_config()["runTime"]["checkpoint_load"])
+            self.assertEqual(fixture.patched_config()["runTime"]["checkpoint_cycle"], 0)
+
     def test_latest_selects_numeric_highest_complete_checkpoint(self):
         with tempfile.TemporaryDirectory() as temporary:
             fixture = HarnessFixture(temporary)

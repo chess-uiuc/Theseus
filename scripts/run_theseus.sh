@@ -116,7 +116,7 @@ Usage: $0 [-n STEPS] [-b BUILDDIR] [-e EXECUTABLE] [-H NUMHOSTS] [-o RUNDIR] [-p
   -z            Disable visualization output
   -P            Preserve input settings except explicit overrides; use -k for custom output checks
   -R            Preserve checkpoint_load from the input configuration
-  -L            Restart from the latest complete checkpoint in the run output
+  -L            Restart from the latest complete checkpoint, or start fresh if none exist
   -C CYCLE      Restart from the specified complete checkpoint cycle
                 -L and -C enable restart; neither may be combined with -w
 Examples:
@@ -389,16 +389,21 @@ if restart_selection:
                 selected = cycle
                 break
             print(f"Skipping checkpoint cycle {cycle}: {reason}", flush=True)
-        if selected is None:
+        if selected is None and candidates:
             raise SystemExit(f"ERROR: no complete matching checkpoint found in {checkpoints}")
     else:
         selected = int(restart_selection)
         reason = reject_reason(selected)
         if reason is not None:
             raise SystemExit(f"ERROR: checkpoint cycle {selected} cannot be selected: {reason}")
-    rt["checkpoint_load"] = True
-    rt["checkpoint_cycle"] = selected
-    print(f"Restart selected: cycle {selected} from {checkpoints / f'Cycle{selected}'}", flush=True)
+    if selected is None:
+        rt["checkpoint_load"] = False
+        rt["checkpoint_cycle"] = 0
+        print(f"No checkpoints found in {checkpoints}; starting fresh from initial conditions (cycle 0).", flush=True)
+    else:
+        rt["checkpoint_load"] = True
+        rt["checkpoint_cycle"] = selected
+        print(f"Restart selected: cycle {selected} from {checkpoints / f'Cycle{selected}'}", flush=True)
 
 with open(dst, "w", encoding="utf-8") as f:
     json.dump(cfg, f, indent=2)

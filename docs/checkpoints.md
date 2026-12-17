@@ -41,7 +41,12 @@ Use `-C 200` to select a specific cycle:
 scripts/run_theseus.sh -C 200 -b build -c path/to/Case/config.json -o ExistingRun -p 2
 ```
 
-Both options enable loading and set `checkpoint_cycle` in the patched input file.
+When a checkpoint is selected, both options enable loading and set
+`checkpoint_cycle` in the patched input file. If `-L` finds no checkpoint cycle
+directories (including a missing or empty checkpoint folder), it prints a message
+and starts from the configured initial conditions at cycle zero. This overrides
+`checkpoint_load` and `checkpoint_cycle` even with `-P`; checkpoint saving remains
+configured as before. The original input JSON is not changed.
 The checkpoint location is normally `ExistingRun/Case/Checkpoints`, where `Case`
 is the directory containing the input configuration. With `-P`, path resolution
 uses the preserved `output_file_path`. Relative output paths are resolved from
@@ -51,8 +56,10 @@ Selection requires readable cycle metadata and all expected nonempty rank files.
 Recorded rank count, polynomial order, dimension and equation count must match
 when available. `-L` checks candidates in descending cycle order and skips those
 that do not qualify. It uses cycle numbers, not file modification times. `-C`
-fails if the requested cycle does not qualify. If selection fails, Theseus is not
-launched. `-L` and `-C` cannot be combined with each other or with `-w`.
+fails if the requested cycle does not qualify, including a missing cycle. If
+checkpoint cycles exist but none are complete and compatible, `-L` still fails
+rather than silently discarding saved-state problems. Theseus is not launched
+for those selection failures. `-L` and `-C` cannot be combined with each other or with `-w`.
 
 To select a cycle in JSON, set `checkpoint_load=true` and `checkpoint_cycle=N`,
 then pass `-R` to the launcher. `-R` preserves the configured loading flag.
