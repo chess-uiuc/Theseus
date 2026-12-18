@@ -12,9 +12,13 @@ class SourceKernelLanguageTests(unittest.TestCase):
         definitions = (source/'tests/CMakeLists.txt').read_text()
         block = definitions.split('# Multidirectional manufactured Euler source, including the actual device adapter.\n', 1)[1]
         sources = sorted((source/'tests/mms').glob('*.cpp'))
-        for path in sources:
-            block = block.replace('mms/' + path.name,
-                                  '"${REPOSITORY_SOURCE_DIR}/tests/mms/' + path.name + '"')
+        # The extracted section can also contain subsequently appended targets.
+        # Resolve their sources against the repository before relocating it.
+        test_sources = sorted((source/'tests').rglob('*.cpp'))
+        for path in test_sources:
+            relative = path.relative_to(source/'tests').as_posix()
+            block = block.replace(relative,
+                                  '"${REPOSITORY_SOURCE_DIR}/tests/' + relative + '"')
         with tempfile.TemporaryDirectory(prefix='mms-language-', dir=Path.cwd()) as directory:
             root = Path(directory)
             (root/'child').mkdir()
@@ -37,6 +41,12 @@ class SourceKernelLanguageTests(unittest.TestCase):
                     '  message(FATAL_ERROR "MMS CUDA language lost: ' + name + '")\n'
                     'endif()\n'
                     'set_source_files_properties("' + name + '" PROPERTIES LANGUAGE CXX)\n')
+            # This probe checks CUDA properties without enabling a CUDA compiler.
+            # Generate all additional extracted targets with the CPU compiler too.
+            for path in test_sources:
+                if path not in sources:
+                    verification += ('set_source_files_properties("' + path.as_posix()
+                                     + '" PROPERTIES LANGUAGE CXX)\n')
             (root/'child/CMakeLists.txt').write_text(block + verification)
             result = subprocess.run(['cmake', '-S', str(root), '-B', str(root/'build')],
                                     text=True, capture_output=True)
