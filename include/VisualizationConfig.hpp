@@ -6,6 +6,7 @@
 #pragma once
 
 #include "json.hpp"
+#include "OutputSchedule.hpp"
 
 #include <algorithm>
 #include <array>
@@ -60,6 +61,10 @@ namespace Theseus
   class VisualizationConfig
   {
   private:
+    bool enabled_ = false;
+    std::string directory_ = "ParaView";
+    std::string format_ = "paraview";
+    OutputIntervals intervals_;
     std::vector<VisualizationField> fields_;
     VisualizationMeshMode mesh_mode_ = VisualizationMeshMode::gll_subcells;
 
@@ -144,6 +149,11 @@ namespace Theseus
         {
           throw std::invalid_argument("runTime.visualization must be an object");
         }
+      result.enabled_ = visualization.value("enabled", false);
+      result.format_ = visualization.value("format", std::string("paraview"));
+      result.directory_ = visualization.value("directory",
+        result.format_ == "visit" ? std::string("VisIt") : std::string("ParaView"));
+      result.intervals_ = OutputIntervals::FromJson(visualization, "runTime.visualization", false);
       if (!visualization.contains("fields"))
         {
           // Continue parsing other visualization options.
@@ -213,6 +223,11 @@ namespace Theseus
         }
       return result;
     }
+
+    bool Enabled() const { return enabled_; }
+    const std::string &Directory() const { return directory_; }
+    const std::string &Format() const { return format_; }
+    const OutputIntervals &Intervals() const { return intervals_; }
 
     bool Has(VisualizationField field) const
     {

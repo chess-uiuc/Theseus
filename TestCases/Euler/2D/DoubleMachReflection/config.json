@@ -14,22 +14,22 @@
 
         "precision": 15,
 
-        "visualize": true,
-        "paraview": true,
-        "visit": false,
-        "vis_steps": 100,
-        "initial_save_dt": 5e-3,
-        "refined_save_dt": 5e-3,
-        "refined_trigger_t": 0.5,
+        "visualization": {
+            "enabled": true,
+            "time_interval": 0.005,
+            "step_interval": 100,
+            "format": "paraview",
+            "directory": "ParaView"
+        },
         "print_interval": 10,
         "output_file_path" : "../../TestCases/Euler/2D/DoubleMachReflection",
-        "paraview_folder" : "ParaView",
 
-        "checkpoint_dt": 0.02,
-        "checkpoints_folder": "Checkpoints",
-        "checkpoint_cycle": 200,
-        "checkpoint_save": false,
-        "checkpoint_load": true,
+        "checkpoint": {
+            "enabled": false,
+            "time_interval": 0.02,
+            "directory": "Checkpoints",
+            "restart_cycle": 200
+        },
 
         "nancheck": true,
         "nancheck_steps": 100,

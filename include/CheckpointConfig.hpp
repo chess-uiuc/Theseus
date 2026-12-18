@@ -6,6 +6,7 @@
 #pragma once
 
 #include "json.hpp"
+#include "OutputSchedule.hpp"
 
 #include <filesystem>
 #include <iomanip>
@@ -34,7 +35,7 @@ namespace Theseus
     bool load_ = false;
     bool save_ = false;
     int cycle_ = 0;
-    double interval_ = 0.01;
+    OutputIntervals intervals_;
     std::filesystem::path directory_;
 
   public:
@@ -42,34 +43,36 @@ namespace Theseus
                                         const std::filesystem::path &output_directory)
     {
       CheckpointConfig result;
-      result.load_ = runtime.value("checkpoint_load", false);
-      result.save_ = runtime.value("checkpoint_save", false);
-      result.cycle_ = runtime.value("checkpoint_cycle", 0);
-      result.interval_ = runtime.value("checkpoint_dt", 0.01);
-
-      const auto folder = runtime.value("checkpoints_folder", std::string("Checkpoints"));
+      const auto &checkpoint = runtime.value("checkpoint", nlohmann::json::object());
+      if (!checkpoint.is_object())
+        {
+          throw std::invalid_argument("runTime.checkpoint must be an object");
+        }
+      result.save_ = checkpoint.value("enabled", false);
+      result.load_ = checkpoint.contains("restart_cycle");
+      if (result.load_)
+        {
+          const auto &cycle = checkpoint.at("restart_cycle");
+          if (!cycle.is_number_integer() || cycle < 0 || cycle > std::numeric_limits<int>::max())
+            {
+              throw std::invalid_argument("runTime.checkpoint.restart_cycle must be a nonnegative integer within the cycle range");
+            }
+          result.cycle_ = cycle.get<int>();
+        }
+      result.intervals_ = OutputIntervals::FromJson(checkpoint, "runTime.checkpoint", true);
+      const auto folder = checkpoint.value("directory", std::string("Checkpoints"));
       if (folder.empty())
         {
-          throw std::invalid_argument("runTime.checkpoints_folder must not be empty");
+          throw std::invalid_argument("runTime.checkpoint.directory must not be empty");
         }
       result.directory_ = output_directory / folder;
-
-      if ((result.load_ || result.save_) && result.interval_ <= 0.0)
-        {
-          throw std::invalid_argument("runTime.checkpoint_dt must be greater than zero");
-        }
-      if (result.load_ && result.cycle_ <= 0)
-        {
-          throw std::invalid_argument(
-            "runTime.checkpoint_cycle must be greater than zero when checkpoint_load is true");
-        }
       return result;
     }
 
     bool LoadEnabled() const { return load_; }
     bool SaveEnabled() const { return save_; }
     int Cycle() const { return cycle_; }
-    double Interval() const { return interval_; }
+    const OutputIntervals &Intervals() const { return intervals_; }
     const std::filesystem::path &Directory() const { return directory_; }
 
     std::filesystem::path CycleDirectory(int cycle) const

@@ -13,6 +13,7 @@
 #include "BoundaryStateConfig.hpp"
 #include "json.hpp"
 #include <cstdint>
+#include <chrono>
 #include <filesystem>
 #include <limits>
 #include <mpi.h>
@@ -114,6 +115,25 @@ namespace Theseus
     nlohmann::json config;
     config_file >> config;
     auto runtime = config["runTime"];
+    try
+      {
+        const auto warnings = NormalizeOutputConfiguration(runtime);
+        if (mfem::Mpi::Root())
+          {
+            for (const auto &warning : warnings)
+              {
+                std::cerr << "Warning: " << warning << std::endl;
+              }
+          }
+      }
+    catch (const std::exception &error)
+      {
+        if (mfem::Mpi::Root())
+          {
+            std::cerr << "Invalid output configuration: " << error.what() << std::endl;
+          }
+        return 1;
+      }
 
 #ifdef AXISYMMETRIC
     constexpr bool axisymmetric_build = true;
@@ -156,7 +176,6 @@ namespace Theseus
         return 1;
       }
     output_file_path = runtime["output_file_path"].get<std::string>();
-    paraview_folder = runtime.value("paraview_folder", "ParaView");
     try
       {
         checkpoint_config = CheckpointConfig::FromRuntime(runtime, output_file_path);
@@ -184,7 +203,7 @@ namespace Theseus
           }
       }
 
-    visualize = runtime["visualize"].get<bool>();
+    visualize = runtime.at("visualization").at("enabled").get<bool>();
     if (visualize)
       {
 #ifdef SUBCELL_FV_BLENDING
@@ -205,14 +224,9 @@ namespace Theseus
             return 1;
           }
 
-        save_dt1 = runtime.value("initial_save_dt", 0.01);
-        save_dt2 = runtime.value("refined_save_dt", save_dt1);
-        trigger_t = runtime.value("refined_trigger", 2.0);
-        save_dt = save_dt1;
-        vis_steps = runtime.value("vis_steps", 100);
-        paraview = runtime["paraview"].get<bool>();
-        visit = runtime["visit"].get<bool>();
-        paraview = !visit; // default to paraview
+        paraview_folder = visualization_config.Directory();
+        paraview = visualization_config.Format() == "paraview";
+        visit = !paraview;
       }
 
     nancheck = runtime["nancheck"].get<bool>();
@@ -1058,7 +1072,7 @@ namespace Theseus
           }
         else if (visit)
           {
-            vd = std::make_unique<mfem::VisItDataCollection>("VisIt", pmesh.get());
+            vd = std::make_unique<mfem::VisItDataCollection>(paraview_folder, pmesh.get());
             vd->SetPrefixPath(output_file_path);
             vd->SetPrecision(precision);
             vd->SetFormat(mfem::DataCollection::PARALLEL_FORMAT);
@@ -1067,8 +1081,6 @@ namespace Theseus
           }
       }
 
-    next_checkpoint_t = t + checkpoint_config.Interval();
-    if (visualize) { next_save_t = t + save_dt; }
 
     return 0;
   }
@@ -1116,7 +1128,51 @@ namespace Theseus
                   << "Theseus::Simulation Running " << std::endl
                   << "================================================" << std::endl;
       }
-    const auto &gasModel = rhsOp->GetGasModelInterface();
+    const auto execution_start = std::chrono::steady_clock::now();
+    const auto elapsed_wallclock = [&execution_start]()
+    {
+      return std::chrono::duration<double>(
+        std::chrono::steady_clock::now() - execution_start).count();
+    };
+    OutputSchedule visualization_schedule(visualization_config.Intervals(), t, ti, 0.0);
+    OutputSchedule checkpoint_schedule(checkpoint_config.Intervals(), t, ti, 0.0);
+    if (mfem::Mpi::Root())
+      {
+        const auto print_schedule = [](const char *name, bool enabled,
+                                       const std::filesystem::path &directory,
+                                       const OutputIntervals &intervals, double next_time)
+        {
+          std::cout << name << ": " << (enabled ? "enabled" : "disabled");
+          if (enabled)
+            {
+              std::cout << ", directory " << directory;
+              if (intervals.simulation_time)
+                {
+                  std::cout << ", simulation-time interval " << *intervals.simulation_time
+                            << ", next time " << next_time;
+                }
+              if (intervals.steps)
+                {
+                  std::cout << ", step interval " << *intervals.steps << " (global cycle multiples)";
+                }
+              if (intervals.wallclock_seconds)
+                {
+                  std::cout << ", wallclock interval " << *intervals.wallclock_seconds << " seconds";
+                }
+              if (!intervals.simulation_time && !intervals.steps && !intervals.wallclock_seconds)
+                {
+                  std::cout << ", no periodic writes";
+                }
+              std::cout << "; fresh initial state and clean completion after new steps";
+            }
+          std::cout << std::endl;
+        };
+        print_schedule("Visualization", visualize,
+                       std::filesystem::path(output_file_path) / paraview_folder,
+                       visualization_config.Intervals(), visualization_schedule.NextTime());
+        print_schedule("Checkpoint", checkpoint_config.SaveEnabled(), checkpoint_config.Directory(),
+                       checkpoint_config.Intervals(), checkpoint_schedule.NextTime());
+      }
 
     IntegralMeasures diag;
     diag.mass = 0.0;
@@ -1175,30 +1231,19 @@ namespace Theseus
 
     if (mfem::Mpi::Root())
       {
-        int i = 0;
-        const mfem::real_t *sol_state = sol->HostRead();
-        Theseus::DofStateView dofState{sol_state, i};
-        mfem::real_t rhoi = gasModel.density(dofState);
-        mfem::real_t ui = gasModel.velocity(dofState, 0);
-        mfem::real_t vi = dim > 1 ? gasModel.velocity(dofState, 1) : 0.0;
-        mfem::real_t wi = dim > 2 ? gasModel.velocity(dofState, 2) : 0.0;
-        mfem::real_t pi = gasModel.pressure(dofState);
-        std::cout << "***  initial at dof #" << i << ":  "
-                  << "rho = " << std::round(rhoi*10000)/10000 << ",  velocity = <"
-                  << std::round(ui*100)/100;
-        if(dim > 1){
-          std::cout << ", " << std::round(vi*100)/100;
-          if(dim > 2){
-            std::cout << ", " << std::round(wi*100)/100;
-          }
-        }
-        std::cout << ">, p = " << std::round(pi*100)/100 << std::endl
-                  << "Total Mass:           " << diag0.mass << std::endl
+        std::cout << "Total Mass:           " << diag0.mass << std::endl
                   << "Total Energy:         " << diag0.en << std::endl
                   << "Total Kinetic Energy: " << diag0.ke << std::endl;
       }
-    // Visualize the initial condition?
-    if (visualize)
+    // Rank zero selects both outputs before any rank starts writing.
+    int initial_output[2] = {0, 0};
+    if (mfem::Mpi::Root() && !checkpoint_config.LoadEnabled())
+      {
+        initial_output[0] = visualize;
+        initial_output[1] = checkpoint_config.SaveEnabled();
+      }
+    MPI_Bcast(initial_output, 2, MPI_INT, 0, pmesh->GetComm());
+    if (initial_output[0])
       {
         if(mfem::Mpi::Root()){
           std::cout << "Writing initial soln..." << std::endl;
@@ -1209,6 +1254,7 @@ namespace Theseus
           UpdateVisualizationFields();
 
           SaveVisualization();
+          visualization_schedule.RecordWrite(t, ti, elapsed_wallclock());
         }
         if(mfem::Mpi::Root()){
           std::cout << "Done writing initial soln." << std::endl;
@@ -1216,12 +1262,21 @@ namespace Theseus
       }
 
 
+    if (initial_output[1])
+      {
+        SaveCheckpoint();
+        checkpoint_schedule.RecordWrite(t, ti, elapsed_wallclock());
+      }
+    done = TimeEventReached(t, t_final) || StepLimitReached(ti, nsteps_max);
+
     if(mfem::Mpi::Root()){
       std::cout << "Timestepping ..." << std::endl;
     }
     {
       TimestepTimer timestep_timer;
       ScopedTimer timestepping_timer("Timestepping");
+      auto last_report_time = std::chrono::steady_clock::now();
+      int last_report_cycle = ti;
       while (!done)
         {
 
@@ -1240,9 +1295,10 @@ namespace Theseus
 
           // Preserve the nominal fixed/variable step.  Only dt_real is shortened
           // to land exactly on time-based output and checkpoint events.
-          const mfem::real_t next_visualization = visualize ? next_save_t : mfem::infinity();
+          const mfem::real_t next_visualization = visualize
+            ? visualization_schedule.NextTime() : mfem::infinity();
           const mfem::real_t next_checkpoint = checkpoint_config.SaveEnabled()
-            ? next_checkpoint_t : mfem::infinity();
+            ? checkpoint_schedule.NextTime() : mfem::infinity();
           dt_real = LimitTimeStepToEvents(dt, t,
                                           {t_final, next_visualization, next_checkpoint});
 
@@ -1301,7 +1357,7 @@ namespace Theseus
             }
 
           // Check for completion
-          done = ((t >= t_final - 1e-8 * dt) || StepLimitReached(ti, nsteps_max));
+          done = TimeEventReached(t, t_final) || StepLimitReached(ti, nsteps_max);
 
           // Check for NaN/Inf values?
           rho.HostRead();
@@ -1317,27 +1373,31 @@ namespace Theseus
                     }
                 }
             }
-          // Visualize the solution?
-          if (visualize && (done || TimeEventReached(t, next_save_t)
-                            || ti % vis_steps == 0))
+          if (visualize || checkpoint_config.SaveEnabled())
             {
+              int output_due[2] = {0, 0};
+              if (mfem::Mpi::Root())
+                {
+                  const double wallclock = elapsed_wallclock();
+                  output_due[0] = visualize && visualization_schedule.StepsSinceWrite(ti)
+                    && (done || visualization_schedule.Due(t, ti, wallclock));
+                  output_due[1] = checkpoint_config.SaveEnabled()
+                    && checkpoint_schedule.StepsSinceWrite(ti)
+                    && (done || checkpoint_schedule.Due(t, ti, wallclock));
+                }
+              MPI_Bcast(output_due, 2, MPI_INT, 0, pmesh->GetComm());
 
-              UpdateVisualizationFields();
-
-              SaveVisualization();
-
-
-              save_dt = (t < trigger_t) ? save_dt1 : save_dt2;
-              next_save_t += save_dt;
-
-            }
-
-
-          if (checkpoint_config.SaveEnabled()
-              && (done || TimeEventReached(t, next_checkpoint_t)))
-            {
-              SaveCheckpoint();
-              next_checkpoint_t += checkpoint_config.Interval();
+              if (output_due[0])
+                {
+                  UpdateVisualizationFields();
+                  SaveVisualization();
+                  visualization_schedule.RecordWrite(t, ti, elapsed_wallclock());
+                }
+              if (output_due[1])
+                {
+                  SaveCheckpoint();
+                  checkpoint_schedule.RecordWrite(t, ti, elapsed_wallclock());
+                }
             }
 
           if (ti % print_interval == 0 || debug_simulation)
@@ -1346,6 +1406,10 @@ namespace Theseus
               if(ke0 == 0.0){ ke0 = 1.0; };
               if (mfem::Mpi::Root())
                 {
+                  const auto report_time = std::chrono::steady_clock::now();
+                  const double elapsed_seconds =
+                    std::chrono::duration<double>(report_time - last_report_time).count();
+                  const int completed_steps = ti - last_report_cycle;
                   std::ostringstream Ostr;
                   const auto diagnostic_precision = Ostr.precision();
                   Ostr.precision(std::numeric_limits<mfem::real_t>::max_digits10);
@@ -1361,7 +1425,9 @@ namespace Theseus
                        << "TotalChange: Mass: " << (diag.mass - diag0.mass) / diag0.mass
                        << ", Energy: " <<  (diag.en - diag0.en) / diag0.en
                        << ", K.E.: " << (diag.ke - diag0.ke) / ke0 << std::endl;
-                  std::cout << Ostr.str();
+                  WriteProgressReport(std::cout, Ostr.str(), completed_steps, elapsed_seconds);
+                  last_report_time = report_time;
+                  last_report_cycle = ti;
                 }
             }
         }

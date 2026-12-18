@@ -90,6 +90,35 @@ target_link_libraries(state_tests PRIVATE ${THESEUS_MFEM_TARGET} MPI::MPI_CXX)
 add_test(NAME StateTestingSuite COMMAND state_tests)
 
 # Visualization configuration tests
+add_executable(progress_report_tests unit_test_main.cpp progress_report_tests.cpp)
+target_include_directories(progress_report_tests PRIVATE ${PROJECT_SOURCE_DIR}/include)
+target_link_libraries(progress_report_tests PRIVATE MPI::MPI_CXX)
+add_test(NAME ProgressReportTests COMMAND progress_report_tests)
+
+add_executable(output_intervals_tests
+   unit_test_main.cpp
+   output_intervals_tests.cpp
+   output_config_tests.cpp
+   ${PROJECT_SOURCE_DIR}/src/OutputConfig.cpp
+)
+
+target_include_directories(output_intervals_tests
+    PRIVATE ${PROJECT_SOURCE_DIR}/include
+)
+
+add_test(NAME OutputIntervalsTests COMMAND output_intervals_tests)
+
+add_executable(output_schedule_tests
+   unit_test_main.cpp
+   output_schedule_tests.cpp
+)
+
+target_include_directories(output_schedule_tests
+    PRIVATE ${PROJECT_SOURCE_DIR}/include
+)
+
+add_test(NAME OutputScheduleTests COMMAND output_schedule_tests)
+
 add_executable(visualization_config_tests
    unit_test_main.cpp
    visualization_config_tests.cpp

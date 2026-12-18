@@ -8,6 +8,8 @@ and quick smoke runs. Simulation behavior is controlled by each test case's
 
 ### Runtime and input configuration
 
+- [Timestepping and status reports](timestepping.md): timestep/CFL selection,
+  progress intervals and elapsed-time/steps-per-second reporting.
 - [Visualization output](visualization.md): enable visualization, select output
   fields, and understand the available field names.
 - [Physical states and profiles](physical-state-conversion.md): selected-EOS initial

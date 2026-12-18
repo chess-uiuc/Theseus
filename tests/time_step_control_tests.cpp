@@ -31,6 +31,15 @@ TEST(event_detection_tolerates_roundoff_at_the_target_time)
   return 0;
 }
 
+TEST(small_output_intervals_limit_the_step_without_a_unit_scale_tolerance)
+{
+  EXPECT_EQ(LimitTimeStepToEvents(1e-12, 0.0, {1e-16}), 1e-16);
+  EXPECT_TRUE(!TimeEventReached(0.5e-16, 1e-16));
+  EXPECT_TRUE(TimeEventReached(1e-16, 1e-16));
+  EXPECT_TRUE(!TimeEventReached(1.0, mfem::infinity()));
+  return 0;
+}
+
 TEST(stability_estimate_reports_nominal_and_shortened_step_cfl)
 {
   StabilityEstimate estimate{2.0, 3.0, 2.0};

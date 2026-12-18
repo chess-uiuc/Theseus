@@ -1,5 +1,24 @@
 # Timestep and CFL estimation
 
+## Status reports
+
+`runTime.print_interval` controls the number of simulation steps between status
+reports. Each report includes simulation cycle/time, physical ranges, changes in
+domain integrals, and performance over the interval since the previous report:
+
+```text
+Interval: 1000 steps, 2.5 s, 400 steps/s
+```
+
+Elapsed seconds measure wallclock time on rank zero, including intervening
+computation, diagnostics and output. The rate is completed simulation steps divided
+by those seconds. The first interval begins at timestepping entry, after startup
+output. On restart, its step count begins at the loaded cycle; for example, loading
+cycle 1490 and reporting at cycle 1500 measures ten new steps. Each complete status
+block is flushed to standard output when it is written.
+
+## Timestep selection
+
 For fixed timestep, the configured `runTime.dt` is constant.  The actual DT
 sent to the ODE solver may be shortened in order to fall exactly on an
 upcoming configured event (e.g. I/O, or final time).  An estimated CFL is

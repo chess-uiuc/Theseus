@@ -283,6 +283,7 @@ target_sources(theseus
     PRIVATE src/Indicator.cpp
     PRIVATE src/PerssonPeraireIndicator.cpp
     PRIVATE src/Simulation.cpp
+    PRIVATE src/OutputConfig.cpp
 )
 
 target_include_directories(theseus
