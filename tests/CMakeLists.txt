@@ -692,6 +692,9 @@ if(NOT AXISYMMETRIC)
     add_test(NAME MMSMeshSensitivity_${transport_variant}_CPU
       COMMAND ${mesh_target} cpu ${CMAKE_CURRENT_BINARY_DIR}/mms-mesh-${transport_variant}-cpu.json)
 
+  endforeach()
+endif()
+
 add_executable(canonical_face_geometry_tests canonical_face_geometry_tests.cpp)
 target_include_directories(canonical_face_geometry_tests PRIVATE ${PROJECT_SOURCE_DIR}/include)
 target_link_libraries(canonical_face_geometry_tests PRIVATE ${THESEUS_MFEM_TARGET} MPI::MPI_CXX)
