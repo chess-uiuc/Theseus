@@ -104,12 +104,13 @@ def main():
     runtime.update(mesh_file=str(case / "LTEVortex.mesh"), database_path=args.database,
                    order=2, ser_ref_levels=0, N_rho=25, N_T=25,
                    rho_min=0.05, rho_max=1.1, T_min=250.0, T_max=3000.0,
-                   visualize=True, paraview=True, visit=False, variable_dt=False,
-                   dt=1e-8, final_time=1.0, nsteps_max=2, vis_steps=1,
-                   checkpoint_save=True, checkpoint_dt=1e-8, clock_simulation=False)
+                   variable_dt=False,
+                   dt=1e-8, final_time=1.0, nsteps_max=2,
+                   checkpoint={"enabled": True, "time_interval": 1e-8}, clock_simulation=False)
     runtime["conditions"] = {"initial_conditions": {"state": {
         "pressure": 60000, "temperature": 1200, "velocity": [10, -2]}}}
-    runtime["visualization"] = {"fields": list(FIELDS), "mesh_mode": "gll_subcells"}
+    runtime["visualization"] = {"enabled": True, "format": "paraview", "step_interval": 1,
+                                "fields": list(FIELDS), "mesh_mode": "gll_subcells"}
 
     with work_directory(prefix="theseus-derived-output-") as temporary:
         root = Path(temporary)
@@ -139,7 +140,7 @@ def main():
                 assert len(datasets) == 3, len(datasets)
                 if mode == "gll_subcells":
                     restart = copy.deepcopy(config)
-                    restart["runTime"].update(checkpoint_load=True, checkpoint_cycle=1)
+                    restart["runTime"]["checkpoint"]["restart_cycle"] = 1
                     restart["runTime"]["conditions"]["initial_conditions"] = {"state": {"temperature": -1}}
                     resumed = run(f"{model}-restart", restart, ranks=2, restart_from=output)
                     resumed_data = check_vtk(resumed, reference, FIELDS)
@@ -154,12 +155,12 @@ def main():
             check_vtk(output, reference, ["temperature", "mach_number"])
 
             visit = copy.deepcopy(config)
-            visit["runTime"].update(paraview=False, visit=True)
+            visit["runTime"]["visualization"]["format"] = "visit"
             output = run(f"{model}-visit", visit)
             check_visit(output, reference)
 
             disabled = copy.deepcopy(config)
-            disabled["runTime"]["visualize"] = False
+            disabled["runTime"]["visualization"]["enabled"] = False
             output = run(f"{model}-disabled", disabled)
             assert not list(output.glob("**/*.vtu"))
             assert not list(output.glob("*.mfem_root"))

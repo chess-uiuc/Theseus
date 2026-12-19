@@ -22,6 +22,10 @@ cell-local geometry. Field tolerances are rtol=1e-10 and atol=1e-12. A trace is
 identified by both its cell center and node coordinates, preserving discontinuous
 face values while allowing rank and output ordering to differ.
 
+Saved output times must match the reference sampling times. Archived input
+configurations provide provenance; changes to configuration spelling, output
+scheduling or status reporting are assessed through the resulting numerical data.
+
 Read the executable recipe with:
 
 ```bash

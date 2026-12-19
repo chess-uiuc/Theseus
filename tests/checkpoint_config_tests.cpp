@@ -19,7 +19,9 @@ TEST(checkpoints_default_to_disabled)
 
   EXPECT_TRUE(!config.LoadEnabled());
   EXPECT_TRUE(!config.SaveEnabled());
-  EXPECT_CLOSE(config.Interval(), 0.01, 1e-15);
+  EXPECT_TRUE(!config.Intervals().simulation_time);
+  EXPECT_TRUE(!config.Intervals().steps);
+  EXPECT_TRUE(!config.Intervals().wallclock_seconds);
   EXPECT_TRUE(config.Directory() == std::filesystem::path("output/Checkpoints"));
   return 0;
 }
@@ -27,11 +29,12 @@ TEST(checkpoints_default_to_disabled)
 TEST(checkpoint_paths_are_constructed_consistently)
 {
   const auto runtime = nlohmann::json::parse(R"({
-    "checkpoint_load": true,
-    "checkpoint_save": true,
-    "checkpoint_cycle": 12,
-    "checkpoint_dt": 0.25,
-    "checkpoints_folder": "restart-data"
+    "checkpoint": {
+      "enabled": true,
+      "restart_cycle": 12,
+      "time_interval": 0.25,
+      "directory": "restart-data"
+    }
   })");
   const auto config = CheckpointConfig::FromRuntime(runtime, "results");
 
@@ -46,16 +49,16 @@ TEST(checkpoint_paths_are_constructed_consistently)
   return 0;
 }
 
-TEST(checkpoint_loading_requires_a_positive_cycle)
+TEST(checkpoint_loading_rejects_a_negative_cycle)
 {
   bool rejected = false;
   try
     {
-      CheckpointConfig::FromRuntime({{"checkpoint_load", true}}, ".");
+      CheckpointConfig::FromRuntime({{"checkpoint", {{"restart_cycle", -1}}}}, ".");
     }
   catch (const std::invalid_argument &error)
     {
-      rejected = std::string(error.what()).find("checkpoint_cycle") != std::string::npos;
+      rejected = std::string(error.what()).find("restart_cycle") != std::string::npos;
     }
   EXPECT_TRUE(rejected);
   return 0;
@@ -67,11 +70,11 @@ TEST(enabled_checkpoints_require_a_positive_interval)
   try
     {
       CheckpointConfig::FromRuntime(
-        {{"checkpoint_save", true}, {"checkpoint_dt", 0.0}}, ".");
+        {{"checkpoint", {{"enabled", true}, {"time_interval", 0.0}}}}, ".");
     }
   catch (const std::invalid_argument &error)
     {
-      rejected = std::string(error.what()).find("checkpoint_dt") != std::string::npos;
+      rejected = std::string(error.what()).find("time_interval") != std::string::npos;
     }
   EXPECT_TRUE(rejected);
   return 0;
@@ -173,5 +176,16 @@ TEST(step_limit_is_disabled_by_a_negative_sentinel)
   EXPECT_TRUE(!Theseus::StepLimitReached(199, 200));
   EXPECT_TRUE(Theseus::StepLimitReached(200, 200));
   EXPECT_TRUE(Theseus::StepLimitReached(201, 200));
+  return 0;
+}
+
+TEST(checkpoint_loading_accepts_cycle_zero_without_enabling_output)
+{
+  const auto config = CheckpointConfig::FromRuntime(
+    {{"checkpoint", {{"restart_cycle", 0}}}}, "output");
+  EXPECT_TRUE(config.LoadEnabled());
+  EXPECT_EQ(config.Cycle(), 0);
+  EXPECT_TRUE(!config.SaveEnabled());
+  EXPECT_TRUE(!config.Intervals().simulation_time);
   return 0;
 }

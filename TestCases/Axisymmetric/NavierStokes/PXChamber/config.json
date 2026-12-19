@@ -11,7 +11,11 @@
     "dim": 2,
     "num_equations": 4,
     "precision": 15,
-    "visualize": true,
+    "visualization": {
+      "enabled": true,
+      "step_interval": 100,
+      "format": "paraview"
+    },
     "output_file_path": ".",
     "nancheck": true,
     "nancheck_steps": 1,
@@ -70,9 +74,6 @@
     "numerical_flux": "LLF",
     "ode_solver": "RK3SSP",
     "gas_model": "cpg",
-    "paraview": true,
-    "visit": false,
-    "vis_steps": 100,
     "alpha_max": 0.5
   }
 }

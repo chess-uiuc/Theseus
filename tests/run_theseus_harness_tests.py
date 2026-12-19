@@ -84,21 +84,23 @@ class HarnessFixture:
             "config = json.loads(config_path.read_text())\n"
             "pathlib.Path(os.environ['PATCHED_CONFIG_COPY']).write_text(json.dumps(config))\n"
             "mode = os.environ.get('FAKE_OUTPUT_MODE', 'none')\n"
-            "pv = pathlib.Path('ParaView')\n"
+            "pv = pathlib.Path(config['runTime'].get('visualization', {}).get('directory', 'ParaView'))\n"
             "if mode != 'none':\n"
             "    pv.mkdir()\n"
-            "    cycle0 = pv / 'Cycle000000'\n"
-            "    cycle0.mkdir()\n"
-            "    (cycle0 / 'data.pvtu').touch()\n"
-            "    datasets = ['Cycle000000/data.pvtu']\n"
-            "    if mode == 'complete':\n"
+            "    datasets = []\n"
+            "    if mode != 'restart':\n"
+            "        cycle0 = pv / 'Cycle000000'\n"
+            "        cycle0.mkdir()\n"
+            "        (cycle0 / 'data.pvtu').touch()\n"
+            "        datasets.append('Cycle000000/data.pvtu')\n"
+            "    if mode in ('complete', 'restart'):\n"
             "        final_step = config['runTime'].get('nsteps_max', 7)\n"
             "        final = pv / f'Cycle{final_step:06d}'\n"
             "        final.mkdir(exist_ok=True)\n"
             "        (final / 'data.pvtu').touch()\n"
             "        datasets.append(f'Cycle{final_step:06d}/data.pvtu')\n"
             "    body = ''.join(f'<DataSet file=\\\"{item}\\\"/>' for item in datasets)\n"
-            "    (pv / 'ParaView.pvd').write_text(f'<VTKFile><Collection>{body}</Collection></VTKFile>')\n",
+            "    (pv / (pv.name + '.pvd')).write_text(f'<VTKFile><Collection>{body}</Collection></VTKFile>')\n",
             encoding="utf-8",
         )
         executable.chmod(0o755)
@@ -245,6 +247,93 @@ class RunTheseusHarnessTests(unittest.TestCase):
             result = fixture.run("-k", hostname="gh001")
             self.assertEqual(result.returncode, 0, result.stdout)
             self.assertTrue(fixture.launcher_log().startswith("srun"))
+    def test_canonical_visualization_overrides_do_not_insert_legacy_flags(self):
+        for arguments, enabled in ((("-k",), True), (("-z",), False)):
+            with self.subTest(arguments=arguments), tempfile.TemporaryDirectory() as temporary:
+                fixture = HarnessFixture(temporary)
+                config = json.loads(fixture.config.read_text())
+                runtime = config["runTime"]
+                for key in ("visualize", "paraview", "visit"):
+                    runtime.pop(key)
+                runtime["visualization"] = {"enabled": True, "time_interval": 1e-6}
+                fixture.config.write_text(json.dumps(config))
+                result = fixture.run(*arguments)
+                self.assertEqual(result.returncode, 0, result.stdout)
+                patched = fixture.patched_config()["runTime"]
+                self.assertEqual(patched["visualization"]["enabled"], enabled)
+                self.assertEqual(patched["visualization"]["time_interval"], 1e-6)
+                self.assertNotIn("visualize", patched)
+                self.assertNotIn("visit", patched)
+                self.assertNotIn("paraview", patched)
+
+    def test_zero_checkpoint_selection_supports_legacy_and_canonical_directories(self):
+        for modern in (False, True):
+            for selector in (("-L",), ("-C", "0")):
+                with self.subTest(modern=modern, selector=selector), tempfile.TemporaryDirectory() as temporary:
+                    fixture = HarnessFixture(temporary)
+                    config = json.loads(fixture.config.read_text())
+                    runtime = config["runTime"]
+                    folder = "Restart" if modern else "Checkpoints"
+                    if modern:
+                        runtime.pop("checkpoint_load")
+                        runtime["checkpoint"] = {"enabled": True, "directory": folder}
+                    fixture.config.write_text(json.dumps(config))
+                    fixture.checkpoint(0, folder=folder)
+                    result = fixture.run(*selector, "-k")
+                    self.assertEqual(result.returncode, 0, result.stdout)
+                    patched = fixture.patched_config()["runTime"]
+                    if modern:
+                        self.assertEqual(patched["checkpoint"]["restart_cycle"], 0)
+                        self.assertNotIn("checkpoint_load", patched)
+                        self.assertNotIn("checkpoint_cycle", patched)
+                    else:
+                        self.assertEqual(patched["checkpoint_cycle"], 0)
+                        self.assertTrue(patched["checkpoint_load"])
+
+    def test_canonical_restart_is_disabled_by_default_and_preserved_with_R(self):
+        for arguments, loading in ((("-k",), False), (("-R", "-k"), True)):
+            with self.subTest(arguments=arguments), tempfile.TemporaryDirectory() as temporary:
+                fixture = HarnessFixture(temporary)
+                config = json.loads(fixture.config.read_text())
+                config["runTime"].pop("checkpoint_load")
+                config["runTime"]["checkpoint"] = {"restart_cycle": 0}
+                fixture.config.write_text(json.dumps(config))
+                result = fixture.run(*arguments)
+                self.assertEqual(result.returncode, 0, result.stdout)
+                runtime = fixture.patched_config()["runTime"]
+                self.assertEqual("restart_cycle" in runtime["checkpoint"], loading)
+                self.assertNotIn("checkpoint_load", runtime)
+
+    def test_restart_output_check_accepts_new_output_without_cycle_zero(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            fixture = HarnessFixture(temporary)
+            fixture.checkpoint(3)
+            result = fixture.run("-C", "3", "-n", "7", output="restart")
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertFalse((fixture.root / "RunTheseus/Case/ParaView/Cycle000000").exists())
+
+    def test_zero_step_restart_output_check_requires_no_new_files(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            fixture = HarnessFixture(temporary)
+            fixture.checkpoint(0)
+            config = json.loads(fixture.config.read_text())
+            config["runTime"]["final_time"] = 0.0
+            fixture.config.write_text(json.dumps(config))
+            result = fixture.run("-C", "0", output="none")
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertFalse((fixture.root / "RunTheseus/Case/ParaView").exists())
+
+    def test_output_check_uses_canonical_visualization_directory(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            fixture = HarnessFixture(temporary)
+            config = json.loads(fixture.config.read_text())
+            for key in ("visualize", "visit", "paraview"):
+                config["runTime"].pop(key)
+            config["runTime"]["visualization"] = {"enabled": True, "directory": "Viz"}
+            fixture.config.write_text(json.dumps(config))
+            result = fixture.run(output="complete")
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertTrue((fixture.root / "RunTheseus/Case/Viz/Viz.pvd").is_file())
 
     def test_k_disables_check_without_disabling_visualization(self):
         with tempfile.TemporaryDirectory() as tempdir:
@@ -310,6 +399,37 @@ class RunTheseusHarnessTests(unittest.TestCase):
                     self.assertEqual(runtime["checkpoint_dt"], 0.0005)
                     self.assertIn("starting fresh from initial conditions (cycle 0)", result.stdout)
                     self.assertIn("mpiexec", fixture.launcher_log())
+                    self.assertEqual(fixture.config.read_bytes(), original)
+
+    def test_canonical_latest_starts_fresh_when_checkpoints_do_not_exist(self):
+        for empty_directory in (False, True):
+            for preserve in (False, True):
+                with self.subTest(empty_directory=empty_directory, preserve=preserve), tempfile.TemporaryDirectory() as temporary:
+                    fixture = HarnessFixture(temporary)
+                    folder = fixture.root / "RunTheseus/Case/saved-states"
+                    if empty_directory:
+                        folder.mkdir(parents=True)
+                    config = json.loads(fixture.config.read_text())
+                    runtime = config["runTime"]
+                    runtime.pop("checkpoint_load")
+                    runtime["checkpoint"] = {
+                        "enabled": True, "directory": "saved-states",
+                        "restart_cycle": 75, "step_interval": 1000,
+                    }
+                    if preserve:
+                        runtime["output_file_path"] = "."
+                    fixture.config.write_text(json.dumps(config))
+                    original = fixture.config.read_bytes()
+                    options = ("-L", "-P", "-k") if preserve else ("-L", "-k")
+                    result = fixture.run(*options)
+                    self.assertEqual(result.returncode, 0, result.stdout)
+                    patched = fixture.patched_config()["runTime"]
+                    self.assertEqual(patched["checkpoint"], {
+                        "enabled": True, "directory": "saved-states", "step_interval": 1000,
+                    })
+                    self.assertNotIn("checkpoint_load", patched)
+                    self.assertNotIn("checkpoint_cycle", patched)
+                    self.assertIn("starting fresh from initial conditions (cycle 0)", result.stdout)
                     self.assertEqual(fixture.config.read_bytes(), original)
 
     def test_latest_missing_custom_checkpoint_folder_starts_fresh_with_P(self):
@@ -404,7 +524,7 @@ class RunTheseusHarnessTests(unittest.TestCase):
                 self.assertFalse((fixture.root / "launcher.log").exists())
 
     def test_invalid_or_conflicting_selectors_are_rejected(self):
-        for selection in (("-C", "0"), ("-C", "-1"), ("-C", "abc"),
+        for selection in (("-C", "-1"), ("-C", "abc"),
                           ("-L", "-C", "10"), ("-C", "10", "-L")):
             with self.subTest(selection=selection), tempfile.TemporaryDirectory() as temporary:
                 fixture = HarnessFixture(temporary)

@@ -23,7 +23,6 @@ namespace Theseus
     int dim;
     int num_equations;
     int ref_levels;
-    int vis_steps;
     int nancheck_steps;
     int precision;
     int num_dofs_scalar;
@@ -51,12 +50,6 @@ namespace Theseus
     mfem::real_t cfl;
     mfem::real_t max_dt_growth;
     mfem::real_t Re, Ma;
-    mfem::real_t next_save_t;
-    mfem::real_t save_dt1;
-    mfem::real_t save_dt2;
-    mfem::real_t trigger_t;
-    mfem::real_t save_dt;
-    mfem::real_t next_checkpoint_t;
 
     mfem::real_t V_sq;
 

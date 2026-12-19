@@ -37,6 +37,7 @@ Unweighted nodal RMS, component L1 estimates and sampled maxima remain diagnosti
 | **Physical Initial States** | Cartesian CPG/LTE, one and two MPI ranks | Physical constant/profile initialization, thermodynamic pairs, rejection and conservative restart. |
 | **Physical Boundary States** | Axisymmetric CPG/LTE CNS, one and two MPI ranks | Uniform-state preservation, heated radial inflow response, selected-EOS energy, primitive interpolation, legacy CPG parity and coordinated rejection. |
 | **3D LTE TGV evolution and device parity** | Periodic compressible AIR11 CNS vortex, p=2, 64 hexahedra, one rank, 20 RK3 steps, fixed DT and fixed CFL=0.3 | Positive finite evolving density/pressure/temperature and finite velocity; initial/intermediate/final fields agree at matching physical times with rtol=atol=1e-10. CPU suite checks repeatability; CUDA selection runs CPU and CUDA from the same binary and requires the reported CUDA backend. CPU execution does not count as CUDA parity coverage. |
+| **Explicit output schedules** | Cartesian CPG, two MPI ranks | Global time/cycle grids, independent overlapping triggers, exact time-event stepping, initial/completion writes, absent periodic frequencies, restart from off-grid and cycle-zero states, zero-step restart suppression and collective wallclock checkpoint writes. |
 | **Cartesian Checkpoint Restart** | Cartesian vortex, two MPI ranks, two cycles; additional one-step periodic mesh cases | Explicit JSON, latest-complete and prescribed-cycle restarts match uninterrupted conservative state and final visualization byte for byte; the ParaView collection retains prior timesteps without duplicates; incomplete newer checkpoints are skipped; checkpoint metadata identifies Cartesian geometry. Unrefined periodic NC and conforming meshes complete, including NC refinement after distribution; checkpoint element counts match the prescribed refinement. |
 | **Axisymmetric Checkpoint Restart** | Axisymmetric Euler uniform flow, two MPI ranks, two cycles | Explicit JSON, latest-complete and prescribed-cycle restarts produce byte-identical per-rank checkpoint state and ParaView output to an uninterrupted run; the collection retains prior timesteps without duplicates; incomplete newer checkpoints are skipped. Metadata must contain the required format, state, geometry, MPI, and discretization fields and identify axisymmetric geometry. |
 | **Axisymmetric Uniform Flow** | Exact Euler and CNS uniform axial flow, one and two MPI ranks | Density and pressure remain at the exact values, conserved-integral changes remain negligible, and serial/MPI results agree. |
@@ -59,6 +60,17 @@ using the command in [Test runner](test-runner.md#integrated-tests-with-prepared
 
 CTest includes configuration, state layout, gas physics, flux, mesh, geometry,
 checkpoint, table lookup, field evaluation and test-infrastructure checks.
+`ProgressReportTests` checks complete-block delivery through the destination
+stream's flush operation, fractional-second rates and zero-duration handling.
+The **Explicit output schedules** integration check also verifies interval step
+counts and rates with whole-run timing disabled, including a partial first report
+interval after restart, and preservation of startup domain totals.
+`OutputIntervalsTests` checks explicit optional output intervals, independent
+trigger selection, deprecated-key normalization, migration/conflict errors,
+cycle-zero restart selection and rejection of invalid interval values. `OutputScheduleTests`
+checks global simulation-time and cycle alignment after restart, independent
+step/time/wallclock triggers, duplicate suppression, completion-write eligibility,
+small-time boundary comparisons and multiplication-based time targets.
 `AxisymmetryConfigTests` checks the geometry/state contract;
 `AxisymmetricGeometryTests` checks cylindrical measures and source terms, including
 axis limits. `CanonicalFaceGeometryTests` checks bitwise agreement of conforming

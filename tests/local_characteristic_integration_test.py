@@ -61,7 +61,8 @@ def prepare(source, results, database):
             rt = config["runTime"]
             rt.update(mesh_file=str(directory / "coarse.msh"), database_path=str(database),
                       output_file_path=str(directory), dt=1e-8, final_time=1e-6,
-                      initial_save_dt=1e-7, vis_steps=10, print_interval=10)
+                      print_interval=10)
+            rt["visualization"].update(time_interval=1e-7, step_interval=10)
             rt["conditions"]["boundary_conditions"]["Inflow"]["file"] = str(case / "Tuvw_jet_inlet_profile.dat")
             if scenario.startswith("frozen-"):
                 rt["conditions"]["boundary_conditions"]["Top"]["type"] = "frozen-total-inlet"

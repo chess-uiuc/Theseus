@@ -11,7 +11,6 @@
     "dim": 2,
     "num_equations": 4,
     "precision": 15,
-    "visualize": true,
     "output_file_path": ".",
     "nancheck": true,
     "nancheck_steps": 1,
@@ -84,9 +83,6 @@
     "numerical_flux": "LLF",
     "ode_solver": "RK3SSP",
     "gas_model": "lte",
-    "paraview": true,
-    "visit": false,
-    "vis_steps": 100,
     "alpha_max": 0.5,
     "gas_mixture": "air11",
     "plato_solver": "LTE_table_rhoT_(air11)",
@@ -110,7 +106,10 @@
         "viscosity",
         "thermal_conductivity"
       ],
-      "mesh_mode": "gll_subcells"
+      "mesh_mode": "gll_subcells",
+      "enabled": true,
+      "format": "paraview",
+      "step_interval": 100
     }
   }
 }

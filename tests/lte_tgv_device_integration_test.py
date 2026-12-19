@@ -112,14 +112,14 @@ def main():
             N_rho=31, N_T=41, rho_min=0.5, rho_max=2.0,
             T_min=200.0, T_max=2000.0, rho_dist="log", T_dist="log",
             flow_model="cns", numerical_flux=args.numerical_flux, nsteps_max=20, final_time=1.0,
-            visualize=True, paraview=True, visit=False, vis_steps=10,
             print_interval=1, check_cfl=True, nancheck=True, clock_simulation=False,
         )
         runtime["conditions"] = {"initial_conditions": {
             "signature": 1, "function": "CompressibleTaylorGreenVortexIC",
             "params": {"x1": 0.2},
         }}
-        runtime["visualization"] = {"fields": ["density", "velocity", "pressure", "temperature"],
+        runtime["visualization"] = {"enabled": True, "format": "paraview", "step_interval": 10,
+                                    "fields": ["density", "velocity", "pressure", "temperature"],
                                     "mesh_mode": "gll_subcells"}
         for mode in ("fixed-dt", "fixed-cfl"):
             config = copy.deepcopy(base)

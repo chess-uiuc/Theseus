@@ -24,9 +24,8 @@ def main():
     rt.update(mesh_file=str(args.source/'TestCases/LTE/Euler/LTEVortex/LTEVortex.mesh'),
               database_path=args.database, order=2, ser_ref_levels=0, N_rho=25, N_T=25,
               rho_min=0.05, rho_max=1.1, T_min=250., T_max=3000.,
-              visualize=False, variable_dt=False, dt=1e-8, final_time=1.,
-              nsteps_max=2, print_interval=1, checkpoint_save=True,
-              checkpoint_dt=1e-8, clock_simulation=False)
+              visualization={"enabled": False}, variable_dt=False, dt=1e-8, final_time=1.,
+              nsteps_max=2, print_interval=1, checkpoint={"enabled": True, "time_interval": 1e-8}, clock_simulation=False)
     rt['conditions']={'initial_conditions':{'state':{'pressure':60000.,'temperature':1200.,'velocity':[10.,-2.]}}}
     with work_directory(prefix='theseus-physical-ic-') as tmp:
         root=Path(tmp)
@@ -85,7 +84,7 @@ def main():
                 assert abs(other_state[3*other_n]/energies[model]-1)<1e-9
             # Invalid unused state proves restart neither parses nor converts IC.
             restart=copy.deepcopy(config)
-            restart['runTime'].update(checkpoint_load=True,checkpoint_cycle=1)
+            restart['runTime']['checkpoint']['restart_cycle'] = 1
             restart['runTime']['conditions']['initial_conditions']={'state':{'temperature':-10}}
             dest=root/(model+'-restart'); dest.mkdir()
             shutil.copytree(output/'Checkpoints/Cycle1',dest/'Checkpoints/Cycle1')

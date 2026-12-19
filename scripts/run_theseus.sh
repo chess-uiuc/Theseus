@@ -17,42 +17,60 @@ fmt_cycle() {
   printf "%06d" "${1:-0}"
 }
 
-# Verify expected ParaView outputs under out/ParaView. Explicit step-count
-# runs require Cycle00NNNN. Final-time runs require distinct first and last
-# datasets referenced by ParaView.pvd.
+# Check configured ParaView output without requiring a startup write on restart.
+# -k disables this check, for example when using another output format.
 check_outputs() {
-  local outdir="$1" ; local nsteps_override="$2" ; local nsteps="$3"
-  local pv="${outdir}/ParaView/ParaView.pvd"
-  local c0="${outdir}/ParaView/Cycle$(fmt_cycle 0)"
-
-  [[ -f "${pv}" && -d "${c0}" ]] || return 1
-
-  if [[ "${nsteps_override}" -eq 1 ]]; then
-    [[ -d "${outdir}/ParaView/Cycle$(fmt_cycle "${nsteps}")" ]]
-    return
-  fi
-
-  "${PYTHON}" - "${pv}" <<'PY'
-import os
+  local outdir="$1" ; local nsteps_override="$2" ; local nsteps="$3" ; local config="$4"
+  "${PYTHON}" - "${outdir}" "${nsteps_override}" "${nsteps}" "${config}" <<'CHECK_PY'
+import json
+from pathlib import Path
+import re
 import sys
 import xml.etree.ElementTree as ET
 
-pvd = sys.argv[1]
-datasets = ET.parse(pvd).getroot().findall(".//DataSet")
-if len(datasets) < 2:
-    raise SystemExit(1)
+work, override, requested_steps, config = sys.argv[1:]
+rt = json.loads(Path(config).read_text())["runTime"]
+viz = rt.get("visualization", {})
+if not viz.get("enabled", rt.get("visualize", False)):
+    raise SystemExit(0)
 
-first = datasets[0].attrib.get("file")
-last = datasets[-1].attrib.get("file")
-if not first or not last or first == last:
-    raise SystemExit(1)
+output = Path(work) / rt.get("output_file_path", ".")
+checkpoint = rt.get("checkpoint", {})
+restart = "restart_cycle" in checkpoint or rt.get("checkpoint_load", False)
+if restart:
+    cycle = checkpoint.get("restart_cycle", rt.get("checkpoint_cycle", 0))
+    directory = output / checkpoint.get("directory", rt.get("checkpoints_folder", "Checkpoints"))
+    metadata = json.loads((directory / f"Cycle{cycle}" / f"checkpoint_cycle_{cycle}.json").read_text())
+    maximum = rt.get("nsteps_max", 0)
+    if (maximum > 0 and cycle >= maximum) or metadata["time"] >= rt.get("final_time", float("inf")):
+        raise SystemExit(0)  # No new state, so no new visualization is required.
 
-base = os.path.dirname(pvd)
-if not os.path.exists(os.path.join(base, first)):
-    raise SystemExit(1)
-if not os.path.exists(os.path.join(base, last)):
-    raise SystemExit(1)
-PY
+folder = viz.get("directory", rt.get("paraview_folder", "ParaView"))
+collection = output / folder
+pvd = collection / (collection.name + ".pvd")
+if not pvd.is_file():
+    raise SystemExit(f"Missing visualization collection: {pvd}")
+datasets = ET.parse(pvd).findall(".//DataSet")
+if not datasets:
+    raise SystemExit(f"Empty visualization collection: {pvd}")
+for entry in datasets:
+    filename = entry.attrib.get("file")
+    if not filename or not (collection / filename).is_file():
+        raise SystemExit(f"Missing referenced visualization dataset: {filename}")
+
+if not restart:
+    if not (collection / "Cycle000000").is_dir():
+        raise SystemExit("Fresh visualization is missing Cycle000000")
+    if rt.get("final_time", float("inf")) > 0:
+        if len(datasets) < 2 or datasets[0].attrib["file"] == datasets[-1].attrib["file"]:
+            raise SystemExit("ParaView.pvd must reference distinct first and last datasets that exist")
+
+if int(override):
+    match = re.search(r"Cycle(\d+)", datasets[-1].attrib["file"])
+    last_time = float(datasets[-1].attrib.get("timestep", "-inf"))
+    if (match is None or int(match[1]) != int(requested_steps)) and last_time < rt.get("final_time", float("inf")):
+        raise SystemExit(f"Visualization did not reach requested cycle {requested_steps} or final_time")
+CHECK_PY
 }
 
 
@@ -150,9 +168,8 @@ while getopts ":PdRLzkwC:x:y:m:n:t:s:b:e:o:p:r:c:l:H:h" opt; do
           RESTART_SELECTION="latest"
           ALLOW_RESTART=1;;
       C)
-          if [[ -n "${RESTART_SELECTION}" || ! "${OPTARG}" =~ ^[0-9]+$ ||
-                ! "${OPTARG}" =~ [1-9] ]]; then
-              echo "ERROR: -C requires a positive cycle and cannot be combined with -L." >&2
+          if [[ -n "${RESTART_SELECTION}" || ! "${OPTARG}" =~ ^[0-9]+$ ]]; then
+              echo "ERROR: -C requires a nonnegative cycle and cannot be combined with -L." >&2
               exit 2
           fi
           RESTART_SELECTION="${OPTARG}"
@@ -276,21 +293,40 @@ with open(src, "r", encoding="utf-8") as f:
     cfg = json.load(f)
 
 rt = cfg.setdefault("runTime", {})
+viz = rt.get("visualization", {})
+modern_viz = isinstance(viz, dict) and any(
+    key in viz for key in ("enabled", "time_interval", "step_interval", "format", "directory"))
+modern_checkpoint = "checkpoint" in rt
 
 if debug:
     rt["debug"] = True
 
 if not preserve_config:
-    rt["visualize"] = True
-    rt["paraview"] = True
-    rt["visit"] = False
+    if modern_viz:
+        viz["enabled"] = True
+        viz["format"] = "paraview"
+        for key in ("visualize", "paraview", "visit"):
+            rt.pop(key, None)
+    else:
+        rt["visualize"] = True
+        rt["paraview"] = True
+        rt["visit"] = False
     rt["nancheck"] = True
     rt["output_file_path"] = "./"
     if not allow_restart:
-        rt["checkpoint_load"] = False
+        if modern_checkpoint:
+            rt["checkpoint"].pop("restart_cycle", None)
+            rt.pop("checkpoint_load", None)
+            rt.pop("checkpoint_cycle", None)
+        else:
+            rt["checkpoint_load"] = False
 
 if disable_viz:
-    rt["visualize"] = False
+    if modern_viz:
+        viz["enabled"] = False
+        rt.pop("visualize", None)
+    else:
+        rt["visualize"] = False
 
 if order_override:
    order = int(order_s)
@@ -350,7 +386,8 @@ if nsteps_override:
 if restart_selection:
     work = Path(dst).parent
     output = work / rt.get("output_file_path", ".")
-    checkpoints = output / rt.get("checkpoints_folder", "Checkpoints")
+    checkpoints = output / rt.get("checkpoint", {}).get(
+        "directory", rt.get("checkpoints_folder", "Checkpoints"))
     ranks = int(ranks_s)
 
     def reject_reason(cycle):
@@ -379,7 +416,7 @@ if restart_selection:
     if restart_selection == "latest":
         candidates = []
         for directory in checkpoints.glob("Cycle*"):
-            match = re.fullmatch(r"Cycle([1-9][0-9]*)", directory.name)
+            match = re.fullmatch(r"Cycle(0|[1-9][0-9]*)", directory.name)
             if directory.is_dir() and match:
                 candidates.append(int(match.group(1)))
         selected = None
@@ -396,13 +433,19 @@ if restart_selection:
         reason = reject_reason(selected)
         if reason is not None:
             raise SystemExit(f"ERROR: checkpoint cycle {selected} cannot be selected: {reason}")
+    if modern_checkpoint:
+        rt.pop("checkpoint_load", None)
+        rt.pop("checkpoint_cycle", None)
+        if selected is None:
+            rt["checkpoint"].pop("restart_cycle", None)
+        else:
+            rt["checkpoint"]["restart_cycle"] = selected
+    else:
+        rt["checkpoint_load"] = selected is not None
+        rt["checkpoint_cycle"] = selected if selected is not None else 0
     if selected is None:
-        rt["checkpoint_load"] = False
-        rt["checkpoint_cycle"] = 0
         print(f"No checkpoints found in {checkpoints}; starting fresh from initial conditions (cycle 0).", flush=True)
     else:
-        rt["checkpoint_load"] = True
-        rt["checkpoint_cycle"] = selected
         print(f"Restart selected: cycle {selected} from {checkpoints / f'Cycle{selected}'}", flush=True)
 
 with open(dst, "w", encoding="utf-8") as f:
@@ -463,7 +506,7 @@ set -e
 # Basic regression: require ParaView.pvd + Cycle000000 + Cycle00NNNN
 CHECK=1
 if [[ ${CHECKOUT} -eq 1 ]]; then
-    if check_outputs "${outdir}" "${NSTEPS_OVERRIDE}" "${NSTEPS}"; then
+    if check_outputs "${outdir}" "${NSTEPS_OVERRIDE}" "${NSTEPS}" "${patched}"; then
         CHECK=1
     else
         CHECK=0
