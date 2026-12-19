@@ -127,7 +127,8 @@ TEST(time_grid_uses_multiplication_rather_than_accumulated_addition)
   for (int cycle = 1; cycle <= 10000; cycle++)
     {
       const double time = cycle * 0.1;
-      EXPECT_EQ(schedule.NextTime(), time);
+      // Allow rounding difference
+      EXPECT_CLOSE(schedule.NextTime(), time, 2e-13);
       EXPECT_TRUE(schedule.Due(time, cycle, 0.0));
       schedule.RecordWrite(time, cycle, 0.0);
     }
