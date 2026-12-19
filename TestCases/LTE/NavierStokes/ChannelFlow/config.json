@@ -15,8 +15,10 @@
     "T_max": 2000,
     "rho_dist": "log",
     "T_dist": "linear",
-    "visualize": true,
     "visualization": {
+      "enabled": true,
+      "step_interval": 25,
+      "format": "paraview",
       "fields": [
         "density",
         "velocity",
@@ -28,15 +30,12 @@
       ],
       "mesh_mode": "gll_subcells"
     },
-    "paraview": true,
-    "visit": false,
-    "vis_steps": 25,
     "output_file_path": "ChannelFlow",
     "print_interval": 1,
-    "checkpoints_folder": "Checkpoints",
-    "checkpoint_cycle": 1,
-    "checkpoint_save": false,
-    "checkpoint_load": false,
+    "checkpoint": {
+      "enabled": false,
+      "directory": "Checkpoints"
+    },
     "nancheck": true,
     "clock_simulation": false,
     "variable_dt": false,

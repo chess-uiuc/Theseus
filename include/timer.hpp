@@ -15,9 +15,21 @@
 #include <cstdint>
 #include <iomanip>
 #include <iostream>
+#include <limits>
+#include <string>
 
 namespace Theseus
 {
+  inline void WriteProgressReport(std::ostream &output, const std::string &diagnostics,
+                                  int completed_steps, double elapsed_seconds)
+  {
+    const double steps_per_second = elapsed_seconds > 0.0
+      ? completed_steps / elapsed_seconds : 0.0;
+    output << diagnostics
+           << "Interval: " << completed_steps << " steps, " << elapsed_seconds << " s, "
+           << steps_per_second << " steps/s\n" << std::flush;
+  }
+
   class ScopedTimer
   {
   public:

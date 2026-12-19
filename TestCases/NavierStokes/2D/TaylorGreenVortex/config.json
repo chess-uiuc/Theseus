@@ -14,10 +14,11 @@
 
         "precision": 15,
 
-        "visualize": true,
-        "paraview": true,
-        "visit": false,
-        "vis_steps": 100,
+        "visualization": {
+            "enabled": true,
+            "step_interval": 100,
+            "format": "paraview"
+        },
         "output_file_path" : "../../TestCases/NavierStokes/2D/TaylorGreenVortex",
 
         "nancheck": true,

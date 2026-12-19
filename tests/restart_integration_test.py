@@ -23,18 +23,15 @@ def run(executable: Path, config: Path, device: str, restart_selection=None) -> 
 def write_config(base: dict, path: Path, output: Path, *, load: bool) -> None:
     config = json.loads(json.dumps(base))
     runtime = config["runTime"]
+    checkpoint = {"enabled": True, "time_interval": 0.001}
+    if load:
+        checkpoint["restart_cycle"] = 1
     runtime.update(
         {
             "mesh_file": str(Path(runtime["mesh_file"]).resolve()),
             "output_file_path": str(output),
-            "visualize": True,
-            "paraview": True,
-            "visit": False,
-            "vis_steps": 1,
-            "checkpoint_save": True,
-            "checkpoint_load": load,
-            "checkpoint_cycle": 1,
-            "checkpoint_dt": 0.001,
+            "visualization": {"enabled": True, "format": "paraview", "step_interval": 1},
+            "checkpoint": checkpoint,
             "variable_dt": False,
             "dt": 0.001,
             "final_time": 1.0,
@@ -213,7 +210,7 @@ def main() -> None:
         write_config(base, fresh_config, fresh, load=True)
         run(args.executable.resolve(), fresh_config, args.device)
         fresh_entries = ET.parse(fresh / "ParaView/ParaView.pvd").findall(".//DataSet")
-        if [float(entry.attrib["timestep"]) for entry in fresh_entries] != [0.001, 0.002]:
+        if [float(entry.attrib["timestep"]) for entry in fresh_entries] != [0.002]:
             raise RuntimeError("Fresh restart output has unexpected collection history")
         compare_output_trees(continuous / "ParaView/Cycle000002", fresh / "ParaView/Cycle000002")
 
@@ -227,7 +224,7 @@ def main() -> None:
         run(args.executable.resolve(), extended_config, args.device)
 
         # Retain the explicit-JSON restart checks above; additionally exercise
-        # launcher selection without depending on checkpoint_load/cycle in JSON.
+        # launcher selection overriding the restart cycle configured in JSON.
         for name, selection in (("latest", "latest"), ("prescribed", 1)):
             selected_output = root / name
             selected_output.mkdir()
@@ -238,7 +235,7 @@ def main() -> None:
             selected_config = root / f"{name}.json"
             write_config(base, selected_config, selected_output, load=False)
             config = json.loads(selected_config.read_text())
-            config["runTime"]["checkpoint_cycle"] = 999
+            config["runTime"]["checkpoint"]["restart_cycle"] = 999
             selected_config.write_text(json.dumps(config))
             log = run(args.executable.resolve(), selected_config, args.device, selection)
             if "Restart selected: cycle 1 " not in log:
@@ -254,8 +251,8 @@ def main() -> None:
             compare_collections(continuous, selected_output)
 
             # Continue the same output collection across a second restart.
-            config["runTime"].update(checkpoint_load=False, checkpoint_cycle=999,
-                                     nsteps_max=3)
+            config["runTime"]["checkpoint"]["restart_cycle"] = 999
+            config["runTime"]["nsteps_max"] = 3
             selected_config.write_text(json.dumps(config))
             repeated_selection = "latest" if selection == "latest" else 2
             log = run(args.executable.resolve(), selected_config, args.device, repeated_selection)

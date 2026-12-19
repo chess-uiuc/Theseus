@@ -62,8 +62,8 @@ def main():
         physical={'pressure':60000.,'temperature':1200.,'velocity':[0.,0.]}
         runtime=base['runTime']
         runtime.update(mesh_file=str(mesh),order=2,ser_ref_levels=0,
-                       visualize=False,variable_dt=False,dt=1e-7,final_time=1.,nsteps_max=3,
-                       print_interval=1,checkpoint_save=True,checkpoint_dt=1e-7,
+                       visualization={"enabled": False},variable_dt=False,dt=1e-7,final_time=1.,nsteps_max=3,
+                       print_interval=1,checkpoint={"enabled": True, "time_interval": 1e-7},
                        database_path=args.database,gas_mixture='air5',solver='LTE_table_rhoT_(air5)',
                        N_rho=25,N_T=25,rho_min=.05,rho_max=1.1,T_min=250.,T_max=3000.,
                        rho_dist='log',T_dist='log')

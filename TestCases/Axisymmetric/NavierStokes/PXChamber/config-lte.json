@@ -11,7 +11,23 @@
     "dim": 2,
     "num_equations": 4,
     "precision": 15,
-    "visualize": true,
+    "visualization": {
+      "enabled": true,
+      "step_interval": 100,
+      "format": "paraview",
+      "fields": [
+        "density",
+        "velocity",
+        "pressure",
+        "temperature",
+        "sound_speed",
+        "mach_number",
+        "specific_internal_energy",
+        "viscosity",
+        "thermal_conductivity"
+      ],
+      "mesh_mode": "gll_subcells"
+    },
     "output_file_path": ".",
     "nancheck": true,
     "nancheck_steps": 1,
@@ -78,9 +94,6 @@
     "numerical_flux": "LLF",
     "ode_solver": "RK3SSP",
     "gas_model": "lte",
-    "paraview": true,
-    "visit": false,
-    "vis_steps": 100,
     "alpha_max": 0.5,
     "gas_mixture": "air11",
     "plato_solver": "LTE_table_rhoT_(air11)",
@@ -91,20 +104,6 @@
     "T_min": 250.0,
     "T_max": 15000.0,
     "rho_dist": "log",
-    "T_dist": "log",
-    "visualization": {
-      "fields": [
-        "density",
-        "velocity",
-        "pressure",
-        "temperature",
-        "sound_speed",
-        "mach_number",
-        "specific_internal_energy",
-        "viscosity",
-        "thermal_conductivity"
-      ],
-      "mesh_mode": "gll_subcells"
-    }
+    "T_dist": "log"
   }
 }
