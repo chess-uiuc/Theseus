@@ -10,7 +10,7 @@ if [[ "$THESEUS_RECIPE_STAGE" == "all" || "$THESEUS_RECIPE_STAGE" == "prepare" ]
   echo "==> Prepare HLL/Roe numerical-flux inputs"
   # THESEUS_SHOW prepare
   "$THESEUS_PYTHON" "$THESEUS_SOURCE/tests/numflux_regression_test.py" prepare \
-    --source "$THESEUS_SOURCE" --results "$CASES" --database "$THESEUS_PREFIX/database" \
+    --source "$THESEUS_SOURCE" --results "$CASES" --database "$THESEUS_DATABASE" \
     --build "$THESEUS_BUILD_STANDARD"
   # THESEUS_SHOW_END
 fi

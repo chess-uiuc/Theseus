@@ -1,3 +1,4 @@
+#include "SourceConfiguration.hpp"
 // Copyright (c) 2025-2026 Board of Trustees of the University of Illinois
 //
 // This file is part of Theseus.
@@ -772,7 +773,27 @@ namespace Theseus
                   rhsOp->AddBdrFaceMarker(bdr_marker_vector.back());
                 }
               }
-            else if (type == "exterior-state" || type == "radial-profile")
+            else if (type == "characteristic-inlet" || type == "characteristic-radial-inlet" ||
+                     type == "characteristic-pressure-outlet" || type == "characteristic-total-inlet" ||
+                     type == "frozen-total-inlet")
+              {
+                try
+                  {
+                    const auto payload = ParseLocalCharacteristicBoundary(bc_props, gasModel);
+                    bc_descr.type = int(type == "characteristic-pressure-outlet" ? BCType::CharacteristicPressure :
+                        (type == "characteristic-total-inlet" ? BCType::CharacteristicTotal :
+                         (type == "frozen-total-inlet" ? BCType::FrozenTotal : BCType::CharacteristicReference)));
+                    bc_descr.data_kind = int(payload.kind);
+                    bc_descr.data_index = AppendBCVectorPayload(bc_vector_data, payload.values);
+                    rhsOp->AddBdrFaceMarker(bdr_marker_vector.back());
+                  }
+                catch (const std::exception &error)
+                  {
+                    std::cerr << "Boundary '" << boundaryName << "': " << error.what() << std::endl;
+                    boundary_failed = 1;
+                  }
+              }
+            else if (type == "exterior-state" || type == "radial-profile" || type == "point-exterior-state")
               {
                 try
                   {
@@ -1008,7 +1029,12 @@ namespace Theseus
 
     // Set up the operator cache
     rhsOp->SetBCDescriptorData(bc_descriptors, bc_scalar_data, bc_vector_data, boundary_names);
-    try { rhsOp->Finalize(t); }
+    try
+      {
+        rhsOp->SetSources(Theseus::Sources::CreateConfigured(
+          runtime, num_equations, dim, AxisymmetricGeometry::enabled));
+        rhsOp->Finalize(t);
+      }
     catch (const std::exception &error)
       {
         std::cerr << error.what() << std::endl;
@@ -1308,6 +1334,7 @@ namespace Theseus
           }
           {
             Theseus::ScopedTimer timer("Timestep");
+            if (rhsOp->HasSources()) { rhsOp->SetStepSize(dt_real); }
             ode_solver->Step(*sol, t, dt_real);
           }
           if(ti > 1){

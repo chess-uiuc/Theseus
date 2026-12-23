@@ -90,7 +90,7 @@ DT_OVERRIDE=0
 NMPIRANKS=2
 DEVICE="cpu"
 NHOSTS="1"
-UTILDIR="${TOP}/scripts"
+UTILDIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOST_SHORT="$(hostname -s)"
 MPI_LAUNCHER_OVERRIDE="${THESEUS_MPI_LAUNCHER:-}"
 MESHNAME="default"
@@ -134,7 +134,7 @@ Usage: $0 [-n STEPS] [-b BUILDDIR] [-e EXECUTABLE] [-H NUMHOSTS] [-o RUNDIR] [-p
   -z            Disable visualization output
   -P            Preserve input settings except explicit overrides; use -k for custom output checks
   -R            Preserve checkpoint_load from the input configuration
-  -L            Restart from the latest complete checkpoint in the run output
+  -L            Restart from the latest complete checkpoint, or start fresh if none exist
   -C CYCLE      Restart from the specified complete checkpoint cycle
                 -L and -C enable restart; neither may be combined with -w
 Examples:
@@ -150,7 +150,7 @@ while getopts ":PdRLzkwC:x:y:m:n:t:s:b:e:o:p:r:c:l:H:h" opt; do
       t) DT="${OPTARG}"; DT_OVERRIDE=1;;
       s) CFL="${OPTARG}"; CFL_OVERRIDE=1;;
       b) BUILDDIR="${OPTARG}"; EXE="${BUILDDIR}/theseus";;
-      d) DEBUG=1;;
+      d) DEBUG=0;;
       e) EXE="${OPTARG}";;
       o) OUTDIR="${OPTARG}";;
       p) NMPIRANKS="${OPTARG}";;
@@ -341,6 +341,33 @@ if mesh_override:
         current_dir = os.path.dirname(rt["mesh_file"])
         rt["mesh_file"] = os.path.join(current_dir, meshname) if current_dir else meshname
 
+# User input paths are relative to the original JSON, not the relocated run.
+# Retain existing-example fallbacks; the config-local file always takes priority.
+def config_input_path(value):
+    path = Path(value)
+    if path.is_absolute():
+        return value
+    config_directory = Path(src).parent
+    candidates = [config_directory / path, Path(launch_dir) / path,
+                  Path(launch_dir) / "RunTheseus" / config_directory.name / path]
+    for candidate in candidates:
+        candidate = candidate.resolve()
+        if candidate.exists():
+            return str(candidate)
+    return str(candidates[0].resolve())
+
+# Explicit -m overrides retain their existing command-line path semantics.
+if not mesh_override:
+    rt["mesh_file"] = config_input_path(rt["mesh_file"])
+for boundary in rt.get("conditions", {}).get("boundary_conditions", {}).values():
+    if boundary.get("type") in ("radial-profile", "characteristic-radial-inlet", "cpg-radial-profile"):
+        boundary["file"] = config_input_path(boundary["file"])
+initial_profile = rt.get("conditions", {}).get("initial_conditions", {}).get("physical_profile", {})
+if initial_profile.get("type") == "radial-profile":
+    initial_profile["file"] = config_input_path(initial_profile["file"])
+if "database_path" in rt:
+    rt["database_path"] = config_input_path(rt["database_path"])
+
 if ref_override:
     ref_lvl = int(reflvl_s)
     rt["par_ref_levels"] = ref_lvl
@@ -399,7 +426,7 @@ if restart_selection:
                 selected = cycle
                 break
             print(f"Skipping checkpoint cycle {cycle}: {reason}", flush=True)
-        if selected is None:
+        if selected is None and candidates:
             raise SystemExit(f"ERROR: no complete matching checkpoint found in {checkpoints}")
     else:
         selected = int(restart_selection)
@@ -407,13 +434,19 @@ if restart_selection:
         if reason is not None:
             raise SystemExit(f"ERROR: checkpoint cycle {selected} cannot be selected: {reason}")
     if modern_checkpoint:
-        rt["checkpoint"]["restart_cycle"] = selected
         rt.pop("checkpoint_load", None)
         rt.pop("checkpoint_cycle", None)
+        if selected is None:
+            rt["checkpoint"].pop("restart_cycle", None)
+        else:
+            rt["checkpoint"]["restart_cycle"] = selected
     else:
-        rt["checkpoint_load"] = True
-        rt["checkpoint_cycle"] = selected
-    print(f"Restart selected: cycle {selected} from {checkpoints / f'Cycle{selected}'}", flush=True)
+        rt["checkpoint_load"] = selected is not None
+        rt["checkpoint_cycle"] = selected if selected is not None else 0
+    if selected is None:
+        print(f"No checkpoints found in {checkpoints}; starting fresh from initial conditions (cycle 0).", flush=True)
+    else:
+        print(f"Restart selected: cycle {selected} from {checkpoints / f'Cycle{selected}'}", flush=True)
 
 with open(dst, "w", encoding="utf-8") as f:
     json.dump(cfg, f, indent=2)

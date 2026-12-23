@@ -6,10 +6,58 @@
 #pragma once
 
 #include "ConditionFactory.hpp"
+#include "AnnularCouetteInitialCondition.hpp"
+#include "PipePoiseuilleInitialCondition.hpp"
+#include "RinglebInitialCondition.hpp"
 #include "ChannelFlowInitialCondition.hpp"
 
 namespace Prandtl
 {
+
+  std::function<void(const mfem::Vector&, mfem::Vector&)>
+  AnnularCouetteIC(mfem::real_t ri, mfem::real_t ro, mfem::real_t ui,
+                   mfem::real_t uo, mfem::real_t wall_temperature)
+  {
+    const Theseus::AnnularCouetteInitialCondition exact(ri, ro, ui, uo, wall_temperature);
+    return [exact](const mfem::Vector &position, mfem::Vector &state)
+    {
+      MFEM_VERIFY(position.Size() == 2 && state.Size() == 4,
+                  "AnnularCouetteIC requires 2D CPG with four equations");
+      const auto values = exact.State(position[1]);
+      for (int component = 0; component < 4; ++component)
+        {
+          state[component] = values[component];
+        }
+    };
+  }
+
+  std::function<void(const mfem::Vector&, mfem::Vector&)> PipePoiseuilleIC()
+  {
+    return [](const mfem::Vector &position, mfem::Vector &state)
+    {
+      MFEM_VERIFY(position.Size() == 2 && state.Size() == 4,
+                  "PipePoiseuilleIC requires 2D CPG with four equations");
+      const auto values = Theseus::PipePoiseuilleState(position[1]);
+      for (int component = 0; component < 4; ++component)
+        {
+          state[component] = values[component];
+        }
+    };
+  }
+
+  std::function<void(const mfem::Vector&, mfem::Vector&)> RinglebIC()
+  {
+    return [](const mfem::Vector &position, mfem::Vector &state)
+    {
+      MFEM_VERIFY(position.Size() == 2 && state.Size() == 4,
+                  "RinglebIC requires 2D CPG with four equations");
+      const auto values = Theseus::RinglebState(position[0], position[1]);
+      for (int component = 0; component < 4; ++component)
+        {
+          state[component] = values[component];
+        }
+    };
+  }
 
   // Isentropic Vortex initial condition
   std::function<void(const mfem::Vector&, mfem::Vector&)> LTEVortexIC(mfem::real_t radius,
@@ -757,6 +805,9 @@ namespace Prandtl
     RegisterRamp()
     {
       // Register initial condition.
+      Prandtl::ConditionFactory::Instance().RegisterInitialCondition5("AnnularCouetteIC", AnnularCouetteIC);
+      Prandtl::ConditionFactory::Instance().RegisterInitialCondition0("PipePoiseuilleIC", PipePoiseuilleIC);
+      Prandtl::ConditionFactory::Instance().RegisterInitialCondition0("RinglebIC", RinglebIC);
       Prandtl::ConditionFactory::Instance().RegisterInitialCondition0("RampIC", RampIC);
       // Register boundary condition.
       Prandtl::ConditionFactory::Instance().RegisterVectorBoundaryCondition("RampInletBCVector", RampInletBCVector);

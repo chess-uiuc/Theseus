@@ -75,6 +75,8 @@ def load_recipes(source, errors=None, selected_builds=None, selected_suite=None)
                 raise ValueError(f'Missing or invalid recipe script for {identifier}: {script}')
             if script in registered_scripts:
                 raise ValueError(f'Recipe script is registered more than once: {script}')
+            if record.get('mms_level') not in (None, 'quick', 'qualification'):
+                raise ValueError(f'Invalid MMS level: {identifier}')
             stages = record.get('stages', [])
             if len(stages) != len(set(stages)) or not set(stages) <= {'run', 'prepare', 'compare'}:
                 raise ValueError(f'Invalid recipe stages for {identifier}: {stages}')
@@ -181,21 +183,51 @@ def show_recipe_suite(suite, recipes):
         show_recipe(by_id[identifier])
 
 
+def build_database(build, prefix=None):
+    if prefix is not None:
+        return str(prefix.resolve() / 'database')
+    cache = build / 'CMakeCache.txt'
+    if cache.is_file():
+        text = cache.read_text()
+        if not re.search(r'^THESEUS_WITH_PLATO:BOOL=(ON|YES|TRUE|1)$', text, re.MULTILINE | re.IGNORECASE):
+            return None
+        match = re.search(r'^PLATO_DB_PATH:[^=]*=(.*)$', cache.read_text(), re.MULTILINE)
+        if match and match[1]:
+            path = Path(match[1])
+            return str(path if path.is_absolute() else (build / path).resolve())
+    return None
+
+
 def recipe_command(recipe, args, stage=None):
     build_option = '--build-' + recipe['build']
     build = getattr(args, 'build_' + recipe['build'])
     if build is None:
         raise ValueError(f'{recipe["id"]} requires {build_option}')
+    cache = build / 'CMakeCache.txt'
+    if 'plato' in recipe.get('requires', []) and cache.is_file():
+        if not re.search(r'^THESEUS_WITH_PLATO:BOOL=(ON|YES|TRUE|1)$', cache.read_text(), re.MULTILINE | re.IGNORECASE):
+            raise ValueError(f"{recipe['id']} requires a PLATO-enabled build and thermodynamic database")
     command = [
         'bash', str(recipe['script_path']),
         '--source', str(args.source.resolve()),
         build_option, str(build.resolve()),
-        '--prefix', str(args.prefix.resolve()),
         '--output', str(args.results.resolve()),
         '--device', args.device,
         '--python', str(Path(args.python).expanduser()),
         '--ranks', str(args.ranks),
     ]
+    if args.prefix is not None:
+        command.extend(['--prefix', str(args.prefix.resolve())])
+    database = build_database(build, args.prefix)
+    if database is not None:
+        command.extend(['--database', database])
+    if recipe.get('flux_selection'):
+        command.extend(['--fluxes', getattr(args, 'fluxes', 'all')])
+    if recipe.get('matrix_selection'):
+        for option, default in (('cells', '12,18,27,40,60,90'), ('degrees', '1,2,3,4,5'), ('mesh_levels', 5),
+                                ('start_level', 1), ('base_cells', 3),
+                                ('reference_dt', .001), ('final_time', .2), ('regime', 'transonic')):
+            command.extend(['--' + option.replace('_', '-'), str(getattr(args, option, default))])
     if stage is not None:
         command.extend(['--stage', stage])
     return command
@@ -207,13 +239,14 @@ def write_mpi_launcher(path, python, helper, mpiexec, mpi_args):
     path.chmod(0o755)
 
 
-def run_recipe(recipe, args):
+def run_recipe(recipe, args, stdout=None):
     command = recipe_command(recipe, args)
     print('Recipe command: ' + shlex.join(command), flush=True)
     env = os.environ.copy()
     if not args.mpiexec:
         return subprocess.run(command, cwd=args.source.resolve(), env=env,
-                              check=False).returncode
+                              check=False, timeout=getattr(args, 'timeout', 3600), stdout=stdout,
+                              stderr=subprocess.STDOUT if stdout is not None else None).returncode
     mpiexec = shutil.which(args.mpiexec)
     if not mpiexec:
         raise ValueError(f'Executable not found: {args.mpiexec}')
@@ -224,8 +257,90 @@ def run_recipe(recipe, args):
                            mpiexec, args.mpi_arg)
         env['THESEUS_MPI_LAUNCHER'] = str(launcher)
         return subprocess.run(command, cwd=args.source.resolve(), env=env,
-                              check=False).returncode
+                              check=False, timeout=getattr(args, 'timeout', 3600), stdout=stdout,
+                              stderr=subprocess.STDOUT if stdout is not None else None).returncode
 
+
+
+def run_recipe_suite(suite, recipes, args):
+    """Evaluate selected existing builds; no configure or compilation commands."""
+    selected = [recipe for recipe in recipes if recipe['id'] in suite['recipes']]
+    builds = {}
+    for recipe in selected:
+        recipe_command(recipe, args)  # Validate required arguments before creating output.
+        kind = recipe['build']
+        if kind in builds:
+            continue
+        build = getattr(args, 'build_' + kind).resolve()
+        executable = build/'theseus'
+        cache = build/'CMakeCache.txt'
+        if not executable.is_file() or not cache.is_file():
+            raise ValueError(f'Prepared build requires theseus and CMakeCache.txt: {build}')
+        axis = bool(re.search(r'^AXISYMMETRIC:BOOL=(ON|YES|TRUE|1)$', cache.read_text(), re.MULTILINE | re.IGNORECASE))
+        if axis != (kind == 'axisymmetric'):
+            raise ValueError(f'Build geometry does not match {kind}: {build}')
+        if args.device == 'cuda' and not re.search(r'^ENABLE_CUDA:BOOL=(ON|YES|TRUE|1)$', cache.read_text(), re.MULTILINE | re.IGNORECASE):
+            raise ValueError(f'CUDA requested but not enabled: {build}')
+        builds[kind] = dict(path=str(build), executable_sha256=digest(executable),
+                            cmake_cache_sha256=digest(cache))
+    output = args.results.resolve()
+    if output.exists():
+        raise ValueError(f'Results path already exists: {output}')
+    output.mkdir(parents=True)
+    for kind, identity in builds.items():
+        shutil.copy2(Path(identity['path'])/'CMakeCache.txt', output/(kind + '-CMakeCache.txt'))
+    checker_files = sorted(set(args.source.resolve().glob('tests/*.py'))
+                           | set(args.source.resolve().glob('tests/mms/*.py'))
+                           | set(args.source.resolve().glob('tests/recipes/**/*.sh'))
+                           | set(args.source.resolve().glob('tests/recipes/*.bash'))
+                           | set(args.source.resolve().glob('tests/recipes/recipes.toml'))
+                           | set(args.source.resolve().glob('scripts/run_tests.py')))
+    checker_identity = {str(p.relative_to(args.source.resolve())): digest(p) for p in checker_files}
+    result = dict(suite=suite['id'], state='running', device=args.device, builds=builds,
+                  fluxes=getattr(args, 'fluxes', 'all'),
+                  source=str(args.source.resolve()), checker_sha256=checker_identity, steps=[],
+                  scope='Selected recipes against supplied executables; not a full-suite commit gate.')
+    write_json(output/'results.json', result)
+    for recipe in selected:
+        child = argparse.Namespace(**vars(args))
+        child.results = output/recipe['id']
+        started = time.monotonic()
+        log = output/(recipe['id'] + '.log')
+        print(f"Running {recipe['id']}; log: {log}", flush=True)
+        with log.open('w') as stream:
+            try:
+                code = run_recipe(recipe, child, stdout=stream)
+                state = 'passed' if code == 0 else 'failed'
+                reason = None
+            except Exception as error:
+                code = None
+                state = 'failed'
+                reason = str(error)
+                stream.write(reason + '\n')
+        result['steps'].append(dict(name=recipe['id'], state=state, returncode=code,
+                                    reason=reason, elapsed_seconds=time.monotonic() - started,
+                                    log=log.name))
+        write_json(output/'results.json', result)
+    result['state'] = 'passed' if all(r['state'] == 'passed' for r in result['steps']) else 'failed'
+    # A changed binary/cache invalidates this run's single-build identity.
+    for kind, identity in builds.items():
+        build = Path(identity['path'])
+        if digest(build/'theseus') != identity['executable_sha256'] or digest(build/'CMakeCache.txt') != identity['cmake_cache_sha256']:
+            result['state'] = 'failed'
+            result['error'] = f'Build changed during evaluation: {kind}'
+    if any(not (args.source.resolve()/name).is_file() or digest(args.source.resolve()/name) != checksum
+           for name, checksum in checker_identity.items()):
+        result['state'] = 'failed'
+        result['error'] = 'Verification inputs changed during evaluation'
+    write_json(output/'results.json', result)
+    lines = [f"{suite['title']}: {result['state'].upper()}", result['scope'], '']
+    lines.extend(f"{r['state'].upper():6} {r['elapsed_seconds']:.2f}s {r['name']} ({r['log']})"
+                 for r in result['steps'])
+    if result.get('error'):
+        lines.append(result['error'])
+    (output/'summary.txt').write_text('\n'.join(lines) + '\n')
+    print('\n'.join(lines), flush=True)
+    return 0 if result['state'] == 'passed' else 1
 
 def git(source, *args):
     return subprocess.check_output(['git', '-C', str(source), *args])
@@ -278,12 +393,17 @@ def write_json(path, value):
 def save_results(run, results):
     write_json(run / 'results.json', results)
     lines = [f"Test suite: {results['state'].upper()}", f"Run: {run}",
-             f"Suite: {results.get('suite', 'full')}; device: {results.get('device', 'cpu')}", '']
+             f"Suite: {results.get('suite', 'full')}; device: {results.get('device', 'cpu')}",
+             f"MMS level: {results.get('mms_level', 'quick')}", '']
+    if results.get('suite', 'full') == 'full' and results.get('with_plato') is not None:
+        lines.append('PLATO in fresh builds: ' + results['with_plato'])
     for step in results['steps']:
         elapsed = f"{step['elapsed_seconds']:.2f} s" if 'elapsed_seconds' in step else '—'
         label = step.get('label', step['name'])
         detail = step.get('reason') or step.get('log', '')
         lines.append(f"{step['state'].upper():8} {elapsed:>10}  {label} — {detail}")
+    for exclusion in results.get('excluded_checks', []):
+        lines.append(f"EXCLUDED {exclusion['name']} — {exclusion['reason']}")
     if results.get('error'):
         lines.extend(['', results['error']])
     if results.get('suite', 'full') == 'full':
@@ -295,39 +415,93 @@ def save_results(run, results):
     temporary.replace(run / 'summary.txt')
 
 
+def discover_plato(prefix):
+    """Select installed LTE support; reject partial installations rather than hiding them."""
+    header = prefix / 'include/plato_Cpp_library_interface.h'
+    libraries = [path for directory in ('lib', 'lib64')
+                 for pattern in ('libplato.a', 'libplato.so*', 'libplato*.dylib',
+                                 'libPlato.a', 'libPlato.so*', 'libPlato*.dylib')
+                 for path in (prefix / directory).glob(pattern) if path.is_file()]
+    database = prefix / 'database'
+    present = header.exists() or bool(libraries) or database.exists()
+    if not present:
+        return 'OFF'
+    missing = []
+    if not header.is_file():
+        missing.append('PLATO C++ header')
+    if not libraries:
+        missing.append('PLATO library')
+    for directory in ('thermo', 'mixture'):
+        path = database / directory
+        if not path.is_dir() or not any(path.iterdir()):
+            missing.append('database/' + directory)
+    if missing:
+        raise ValueError('Incomplete PLATO installation in ' + str(prefix) + ': missing ' + ', '.join(missing))
+    return 'ON'
+
+
+def plato_enabled(manifest, geometry):
+    """Full runs use installed dependencies; existing builds use their CMake cache."""
+    if manifest.get('suite', 'full') == 'full':
+        return manifest.get('with_plato', 'ON') == 'ON'
+    return manifest.get('build_capabilities', {}).get(geometry, {}).get('plato', True)
+
+
+def exclude_plato_check(manifest, name, geometry):
+    if plato_enabled(manifest, geometry):
+        return False
+    exclusion = {'name': name, 'reason': 'PLATO disabled in ' + geometry + ' build'}
+    exclusions = manifest.setdefault('excluded_checks', [])
+    if exclusion not in exclusions:
+        exclusions.append(exclusion)
+    return True
+
+
 def integrated_commands(run, manifest, builds):
     source = execution_source(run, manifest)
     device = manifest.get('device', 'cpu')
     entries = [
         ('cfl', 'Timestep and CFL', 'standard', 'timestep_cfl_integration_test.py',
-         ['--database', manifest['prefix'] + '/database', '--reference', str(builds['standard'] / 'tests/table_lookup_tests')]),
+         ['--database', str(Path(manifest.get('prefix') or '.') / 'database'), '--reference', str(builds['standard'] / 'tests/table_lookup_tests')]),
         ('lte-tgv-device', '3D LTE TGV evolution and device parity', 'standard',
-         'lte_tgv_device_integration_test.py', ['--database', manifest['prefix'] + '/database']),
+         'lte_tgv_device_integration_test.py', ['--database', str(Path(manifest.get('prefix') or '.') / 'database')]),
         ('helmholtz-lteec', 'Helmholtz LTEEC 3D evolution and device parity', 'standard',
-         'lte_tgv_device_integration_test.py', ['--database', manifest['prefix'] + '/database',
+         'lte_tgv_device_integration_test.py', ['--database', str(Path(manifest.get('prefix') or '.') / 'database'),
           '--numerical-flux', 'LTEECFlux', '--mixture', 'air5']),
         ('helmholtz-pirozzoli', 'Helmholtz Pirozzoli 3D control and device parity', 'standard',
-         'lte_tgv_device_integration_test.py', ['--database', manifest['prefix'] + '/database',
+         'lte_tgv_device_integration_test.py', ['--database', str(Path(manifest.get('prefix') or '.') / 'database'),
           '--gas-model', 'lte_helmholtz', '--numerical-flux', 'Pirozzoli', '--mixture', 'air5']),
         ('restart', 'Cartesian Checkpoint Restart', 'standard', 'restart_integration_test.py', []),
         ('output-schedule', 'Explicit output schedules', 'standard', 'output_schedule_integration_test.py', []),
-        ('initial-state', 'Physical Initial States', 'standard', 'physical_initial_state_integration_test.py', ['--database', manifest['prefix'] + '/database']),
+        ('initial-state', 'Physical Initial States', 'standard', 'physical_initial_state_integration_test.py', ['--database', str(Path(manifest.get('prefix') or '.') / 'database')]),
         ('visualization', 'Derived Visualization', 'standard', 'derived_visualization_integration_test.py',
-         ['--database', manifest['prefix'] + '/database', '--reference', str(builds['standard'] / 'tests/table_lookup_tests')]),
+         ['--database', str(Path(manifest.get('prefix') or '.') / 'database'), '--reference', str(builds['standard'] / 'tests/table_lookup_tests')]),
         ('axis-inviscid-sphere', 'Axisymmetric Inviscid Sphere', 'axisymmetric', 'axisymmetric_flow_over_sphere_integration_test.py', ['--case', 'inviscid']),
         ('axis-viscous-sphere', 'Axisymmetric Viscous Sphere', 'axisymmetric', 'axisymmetric_flow_over_sphere_integration_test.py', ['--case', 'viscous']),
         ('axis-restart', 'Axisymmetric Checkpoint Restart', 'axisymmetric', 'restart_integration_test.py', ['--axisymmetric']),
         ('px-chamber', 'CPG PX Chamber', 'axisymmetric', 'px_chamber_integration_test.py', []),
-        ('boundary-state', 'Physical Boundary States', 'axisymmetric', 'physical_boundary_integration_test.py', ['--database', manifest['prefix'] + '/database']),
-        ('lte-px-chamber', 'LTE PX Chamber', 'axisymmetric', 'lte_px_chamber_integration_test.py', ['--database', manifest['prefix'] + '/database']),
+        ('boundary-state', 'Physical Boundary States', 'axisymmetric', 'physical_boundary_integration_test.py', ['--database', str(Path(manifest.get('prefix') or '.') / 'database')]),
+        ('lte-px-chamber', 'LTE PX Chamber', 'axisymmetric', 'lte_px_chamber_integration_test.py', ['--database', str(Path(manifest.get('prefix') or '.') / 'database')]),
     ]
+    entries.extend([
+        ('source-mms', 'Manufactured source evolution', 'standard', 'mms/source_mms_integration_test.py', []),
+        ('euler-mms', 'Periodic CPG Euler MMS spatial convergence', 'standard',
+         'mms/euler_mms_integration_test.py', []),
+    ])
     commands = []
     for name, title, geometry, script, options in entries:
         if manifest.get('suite', 'full') != 'full' and geometry not in manifest.get('builds', {}):
             continue
+        if '--database' in options and exclude_plato_check(manifest, 'integration-' + name, geometry):
+            continue
         requirements = ('python-dependencies',)
         if manifest.get('suite', 'full') == 'full':
             requirements += ('build-' + geometry,)
+        if '--database' in options:
+            database = manifest.get('build_databases', {}).get(geometry)
+            if database is not None:
+                options = list(options)
+                options[options.index('--database') + 1] = database
         command = [manifest['python'], str(source / 'tests' / script),
                    '--source', str(source), '--executable', str(builds[geometry] / 'theseus'),
                    '--device', device, *options]
@@ -353,15 +527,21 @@ def suite_recipe_commands(run, manifest, builds):
             continue
         if suite != 'full' and recipe['build'] not in manifest.get('builds', {}):
             continue
+        if recipe.get('mms_level') is not None and recipe['mms_level'] != manifest.get('mms_level', 'quick'):
+            continue
+        if 'plato' in recipe['requires'] and exclude_plato_check(manifest, 'recipe-' + recipe['id'], recipe['build']):
+            continue
         arguments = argparse.Namespace(
             source=source,
             build_standard=builds['standard'],
             build_axisymmetric=builds['axisymmetric'],
-            prefix=Path(manifest['prefix']),
+            prefix=Path(manifest['prefix']) if manifest.get('prefix') else None,
             results=run / 'recipes' / recipe['id'],
             device=manifest.get('device', 'cpu'),
             python=manifest['python'],
-            ranks=2,
+            ranks=manifest.get('ranks', 2),
+            fluxes=manifest.get('fluxes', 'all'),
+            regime=manifest.get('regime', 'transonic'),
         )
         requirements = []
         if suite == 'full':
@@ -425,7 +605,8 @@ def suite_commands(run, manifest):
                          '-DCMAKE_BUILD_TYPE=Debug', '-DBUILD_TESTING=ON',
                          f'-DTHESEUS_BUILD_KERNEL_STRESS={"ON" if manifest.get("kernel_stress", False) else "OFF"}',
                          f'-DCMAKE_PREFIX_PATH={prefix}', f'-DCMAKE_BUILD_RPATH={prefix}/lib',
-                         f'-DCMAKE_INSTALL_RPATH={prefix}/lib', '-DTHESEUS_WITH_PLATO=ON',
+                         f'-DCMAKE_INSTALL_RPATH={prefix}/lib',
+                         '-DTHESEUS_WITH_PLATO=' + manifest.get('with_plato', 'ON'),
                          '-DSUBCELL_FV_BLENDING=ON', '-DNO_OPT=ON',
                          f'-DAXISYMMETRIC={"ON" if axis else "OFF"}',
                          f'-DPython3_EXECUTABLE={python}',
@@ -483,7 +664,13 @@ def prepared_builds(args):
         if args.device == 'cuda' and values.get('ENABLE_CUDA', '').upper() not in enabled:
             raise ValueError(f'CUDA build required: {directory}')
         files = [cache, directory / 'theseus']
-        if geometry == 'standard':
+        capabilities = getattr(args, 'build_capabilities', {})
+        capabilities[geometry] = {'plato': values.get('THESEUS_WITH_PLATO', 'OFF').upper() in enabled}
+        args.build_capabilities = capabilities
+        databases = getattr(args, 'build_databases', {})
+        databases[geometry] = build_database(directory, getattr(args, 'prefix', None))
+        args.build_databases = databases
+        if geometry == 'standard' and capabilities[geometry]['plato']:
             files.append(directory / 'tests/table_lookup_tests')
         for path in files:
             if not path.is_file():
@@ -508,20 +695,24 @@ def prepare(args):
     excluded_results = str(run.relative_to(source)) if source in run.parents else None
     if excluded_results and '.git' in Path(excluded_results).parts:
         raise ValueError('Results cannot be stored inside .git.')
-    prefix = args.prefix.resolve()
-    if not prefix.is_dir():
-        raise ValueError(f'Missing dependency prefix: {prefix}')
     suite = getattr(args, 'suite', 'full')
+    prefix = args.prefix.resolve() if args.prefix is not None else None
+    if suite == 'full' and prefix is None:
+        raise ValueError('Fresh full-suite builds require --prefix.')
+    if prefix is not None and not prefix.is_dir():
+        raise ValueError(f'Missing dependency prefix: {prefix}')
     if getattr(args, 'kernel_stress', False) and suite != 'full':
         raise ValueError('--kernel-stress requires --suite full so CTest executes the stress tests.')
     builds, build_files = prepared_builds(args) if suite in ('integrated', 'prepared') else ({}, {})
+    with_plato = discover_plato(prefix) if suite == 'full' else None
     live_source = suite in ('prepared', 'integrated')
     files = {} if live_source else source_files(source, excluded_results)
     # Exclusive creation prevents overlapping runs from overwriting evidence.
     run.mkdir(parents=True, exist_ok=False)
     (run / 'logs').mkdir()
     results = {'state': 'preparing', 'steps': [], 'started': time.time(),
-               'suite': suite, 'device': getattr(args, 'device', 'cpu')}
+               'suite': suite, 'device': getattr(args, 'device', 'cpu'),
+               'mms_level': getattr(args, 'mms_level', 'quick')}
     save_results(run, results)
     try:
         snapshot = source if live_source else run / 'source'
@@ -544,13 +735,19 @@ def prepare(args):
                     'head': None if live_source else git(source, 'rev-parse', 'HEAD').decode().strip(),
                     'live_source': live_source,
                     'excluded_results': excluded_results,
-                    'prefix': str(prefix), 'python': executable(args.python),
+                    'prefix': str(prefix) if prefix is not None else None, 'python': executable(args.python),
                     'cc': executable(os.environ.get('CC', 'mpicc')) if suite == 'full' else None,
                     'cxx': executable(os.environ.get('CXX', 'mpicxx')) if suite == 'full' else None,
                     'mpiexec': executable(args.mpiexec) if args.mpiexec else None, 'mpi_args': args.mpi_arg,
                     'jobs': args.jobs, 'timeout': args.timeout,
+                    'fluxes': getattr(args, 'fluxes', 'all'),
+                    'regime': getattr(args, 'regime', 'transonic'), 'ranks': getattr(args, 'ranks', 2),
+                    'mms_level': getattr(args, 'mms_level', 'quick'),
                     'kernel_stress': getattr(args, 'kernel_stress', False),
                     'suite': suite, 'device': getattr(args, 'device', 'cpu'),
+                    'with_plato': with_plato,
+                    'build_capabilities': getattr(args, 'build_capabilities', {}),
+                    'build_databases': getattr(args, 'build_databases', {}),
                     'builds': builds, 'build_files': build_files}
         write_json(run / 'manifest.json', manifest)
         (run / 'bin').mkdir()
@@ -564,6 +761,9 @@ def prepare(args):
             (snapshot / 'tpl/install').symlink_to(prefix, target_is_directory=True)
         for command in suite_commands(run, manifest):
             command.cwd.mkdir(parents=True, exist_ok=True)
+        write_json(run / 'manifest.json', manifest)
+        results['excluded_checks'] = manifest.get('excluded_checks', [])
+        results['with_plato'] = manifest.get('with_plato', 'ON')
         results['suite'] = suite
         results['device'] = manifest['device']
         results['state'] = 'queued'
@@ -678,6 +878,8 @@ def check(run, source):
         raise ValueError(f"Test suite is not complete and passing: {results['state']}")
     if manifest.get('suite', 'full') != 'full':
         raise ValueError('Integrated-only results are not a full-suite commit gate.')
+    if manifest.get('fluxes', 'all').strip().lower() != 'all':
+        raise ValueError('Commit-gating full suite requires the default all-flux selection.')
     expected = suite_commands(run, manifest)
     steps = results['steps']
     if len(steps) != len(expected):
@@ -716,6 +918,18 @@ def main():
     parser.add_argument('--build-standard', type=Path)
     parser.add_argument('--build-axisymmetric', type=Path)
     parser.add_argument('--device', choices=['cpu', 'cuda'], default='cpu')
+    parser.add_argument('--mms-level', choices=['quick', 'qualification'], default='quick',
+                        help='MMS coverage inside the broad suite; unrelated tests are unchanged')
+    parser.add_argument('--fluxes', default='all', help='All or comma-separated production fluxes for recipes with flux selection')
+    parser.add_argument('--regime', choices=('subsonic', 'transonic', 'supersonic'), default='transonic',
+                        help='Mach regime for extended MMS matrix recipes')
+    parser.add_argument('--degrees', default='1,2,3,4,5', help='CNS matrix polynomial-degree subset')
+    parser.add_argument('--cells', default='12,18,27,40,60,90', help='Matrix cells per direction, or geometric')
+    parser.add_argument('--mesh-levels', type=int, default=5, help='CNS matrix refinement count (at least 3)')
+    parser.add_argument('--start-level', type=int, default=1, help='CNS matrix first serial refinement level')
+    parser.add_argument('--base-cells', type=int, default=3, help='CNS matrix base cells per direction')
+    parser.add_argument('--reference-dt', type=float, default=.001, help='CNS matrix P3/24-cell timestep anchor')
+    parser.add_argument('--final-time', type=float, default=.2, help='CNS matrix physical final time')
     parser.add_argument('--ranks', type=int, default=2,
                         help='MPI ranks for direct recipe execution (default: 2)')
     parser.add_argument('--mpi-arg', action='append', default=[])
@@ -744,20 +958,22 @@ def main():
                 else:
                     show_recipe_suite(suite, recipes)
                 return 0
-            recipe = select_recipe(recipes, args.test)
-            if args.results is None or args.prefix is None or args.ranks < 1:
-                parser.error('run-test requires --results, --prefix and positive --ranks')
+            if args.results is None or args.ranks < 1:
+                parser.error('run-test requires --results and positive --ranks')
             if args.mpi_arg and not args.mpiexec:
                 parser.error('--mpi-arg requires the exceptional --mpiexec override')
-            return run_recipe(recipe, args)
+            suite = next((item for item in recipe_suites if item['id'] == args.test), None)
+            if suite is not None:
+                return run_recipe_suite(suite, recipes, args)
+            return run_recipe(select_recipe(recipes, args.test), args)
         if args.results is None:
             parser.error(f'{args.action} requires --results')
         if args.action == 'check':
             return check(args.results.resolve(), args.source.resolve())
         if args.action == '_worker':
             return worker(args.results.resolve())
-        if args.prefix is None or args.jobs < 1 or args.timeout <= 0:
-            parser.error('run/start require --prefix, positive --jobs and positive --timeout')
+        if args.jobs < 1 or args.timeout <= 0:
+            parser.error('run/start require positive --jobs and positive --timeout')
         if args.build:
             args.suite = 'prepared'
         if args.suite == 'full' and (args.device != 'cpu' or args.build_standard or args.build_axisymmetric):

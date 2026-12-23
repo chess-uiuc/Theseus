@@ -19,7 +19,11 @@ namespace Theseus
       Axis = 5,
       NoSlipAdiab = 6,
       NoSlipIso = 7,
-      NumBCTypes = 8
+      CharacteristicReference = 8,
+      CharacteristicPressure = 9,
+      CharacteristicTotal = 10,
+      FrozenTotal = 11,
+      NumBCTypes = 12
     };
 
   enum class BCDataKind : int
@@ -30,7 +34,8 @@ namespace Theseus
       VectorAndScalarConstant = 3,
       RadialCPG = 4,
       RadialPhysical = 5, // Host profile; resolved to VectorConstant before device use.
-      NumBCDataKinds = 6
+      PointPhysical = 6, // Host point table; resolved before device use.
+      NumBCDataKinds = 7
     };
 
   struct BCDescriptor

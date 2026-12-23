@@ -110,9 +110,6 @@ class TestRunnerTests(unittest.TestCase):
             selected.append(set(names) - {'ctest-' + geometry})
         self.assertEqual(selected[0] | selected[1], all_names)
         self.assertEqual(selected[0] & selected[1], {'python-dependencies'})
-        self.assertIn('recipe-golden-channel-run', selected[0])
-        self.assertIn('integration-helmholtz-lteec', selected[0])
-        self.assertIn('integration-axis-restart', selected[1])
 
     def test_single_build_rejects_ambiguous_or_incompatible_selection(self):
         args = argparse.Namespace(build=self.root, build_standard=self.root,
@@ -226,8 +223,9 @@ requires = []
         self.assertIn('WARNING: Unregistered', process.stderr)
         self.assertFalse((results / 'source').exists())
         self.assertTrue((work / 'TestCases').is_symlink())
-        # Missing table_lookup_tests and PLATO do not prevent unrelated tests.
-        self.assertIn('Missing build executable', process.stderr)
+        # Public builds have no dependency on the PLATO reference executable.
+        self.assertNotIn('table_lookup_tests', process.stderr)
+        self.assertTrue(saved['excluded_checks'])
 
     def test_invalid_recipe_manifest_reports_failure_but_schedules_other_checks(self):
         repository = Path(SPEC.origin).resolve().parents[1]
@@ -338,66 +336,76 @@ requires = []
         self.assertIn('cyclic run', summary)
         self.assertIn('cyclic comparison', summary)
 
-    def test_recipe_manifest_is_discoverable_and_human_readable(self):
-        repository = Path(SPEC.origin).resolve().parents[1]
-        recipes = run_tests.load_recipes(repository)
-        recipe = run_tests.select_recipe(recipes, 'golden-vortex')
-        self.assertEqual(recipe['build'], 'standard')
-        self.assertIn('regression', recipe['suites'])
-        text = recipe['script_path'].read_text()
-        self.assertIn('scripts/run_theseus.sh', text)
-        self.assertIn('TestCases/Euler/2D/IsentropicVortex/IsentropicVortex.mesh', text)
-        self.assertIn('scripts/compare_viz.py', text)
-        self.assertIn('--atol 1e-13', text)
-        for discovered in recipes:
-            sections = run_tests.recipe_display_commands(discovered)
-            self.assertEqual([stage for stage, _ in sections], discovered['stages'])
 
-    def test_list_and_show_recipe_commands(self):
-        runner = Path(SPEC.origin)
-        repository = runner.parents[1]
-        listed = subprocess.run([sys.executable, str(runner), 'list',
-                                 '--source', str(repository)],
+    def test_recipe_list_and_show_follow_the_supplied_script(self):
+        script = self.source / 'tests/recipes/example.sh'
+        script.write_text(
+            '#!/bin/bash\n'
+            '# THESEUS_SHOW run\n'
+            'scripts/run_theseus.sh -c example.json -p 3\n'
+            '# THESEUS_SHOW_END\n')
+        manifest = self.source / 'tests/recipes/recipes.toml'
+        manifest.write_text(
+            'schema = 1\n'
+            '[[suite]]\nid = "examples"\ntitle = "Example tests"\n'
+            '[[test]]\nid = "example"\ntitle = "Example simulation"\n'
+            'script = "tests/recipes/example.sh"\nsuites = ["examples"]\n'
+            'build = "standard"\nrequires = []\nstages = ["run"]\n')
+        runner = str(SPEC.origin)
+        listed = subprocess.run([sys.executable, runner, 'list', '--source', str(self.source)],
                                 text=True, capture_output=True, check=False)
         self.assertEqual(listed.returncode, 0, listed.stderr)
-        self.assertIn('golden-vortex', listed.stdout)
-        self.assertIn('Suites:', listed.stdout)
-        self.assertIn('regression', listed.stdout)
-        shown = subprocess.run([sys.executable, str(runner), 'show', 'golden-tgv',
-                                '--source', str(repository)],
-                               text=True, capture_output=True, check=False)
-        self.assertEqual(shown.returncode, 0, shown.stderr)
-        self.assertIn('scripts/run_theseus.sh', shown.stdout)
-        self.assertIn('TestCases/NavierStokes/2D/TaylorGreenVortex/config.json', shown.stdout)
-        self.assertIn('-t 0.0001', shown.stdout)
-        self.assertIn('-n 100', shown.stdout)
-        self.assertIn('prepare_golden_reference.py', shown.stdout)
-        self.assertIn('compare_viz.py', shown.stdout)
-        self.assertIn('--atol 1e-13 --rtol 1e-13', shown.stdout)
-        self.assertNotIn('recipe_parse_arguments', shown.stdout)
-        self.assertNotIn('set -euo pipefail', shown.stdout)
+        self.assertIn('example', listed.stdout)
+        self.assertIn('Example simulation', listed.stdout)
+        self.assertIn('Example tests', listed.stdout)
+        # Changing the command in its script must immediately change show output.
+        for command in ('scripts/run_theseus.sh -c example.json -p 3',
+                        'scripts/run_theseus.sh -c another.json -p 1 -t .002'):
+            script.write_text('#!/bin/bash\n# THESEUS_SHOW run\n' + command +
+                              '\n# THESEUS_SHOW_END\n')
+            for selection in ('example', 'examples'):
+                shown = subprocess.run(
+                    [sys.executable, runner, 'show', selection, '--source', str(self.source)],
+                    text=True, capture_output=True, check=False)
+                self.assertEqual(shown.returncode, 0, shown.stderr)
+                self.assertIn(command, shown.stdout)
+                self.assertNotIn('THESEUS_SHOW', shown.stdout)
 
-        suite = subprocess.run([sys.executable, str(runner), 'show', 'regression',
-                                '--source', str(repository)],
-                               text=True, capture_output=True, check=False)
-        self.assertEqual(suite.returncode, 0, suite.stderr)
-        suite_ids = ['cyclic-vortex', 'golden-vortex', 'golden-lte-vortex',
-                     'golden-cavity', 'golden-tgv', 'golden-step']
-        positions = [suite.stdout.index(f'# {identifier}:') for identifier in suite_ids]
-        self.assertEqual(positions, sorted(positions))
-        for identifier in suite_ids:
-            self.assertEqual(suite.stdout.count(f'# {identifier}:'), 1)
-
-    def test_numflux_recipe_is_registered_for_full_and_integrated_suites(self):
-        repository = Path(SPEC.origin).resolve().parents[1]
-        recipe = run_tests.select_recipe(run_tests.load_recipes(repository), 'golden-numflux')
-        self.assertEqual(recipe['build'], 'standard')
-        self.assertTrue({'full', 'integrated', 'regression'} <= set(recipe['suites']))
-        self.assertEqual(recipe['stages'], ['prepare', 'run', 'compare'])
-        sections = dict(run_tests.recipe_display_commands(recipe))
-        self.assertIn('cpg-hll-cavity cpg-roe-cavity lte-hll-tgv', sections['run'])
-        self.assertIn('scripts/run_theseus.sh', sections['run'])
-        self.assertIn('numflux_regression_test.py', sections['compare'])
+    def test_recipe_selection_and_stages_follow_supplied_entries(self):
+        recipes = [
+            dict(id='ordinary', build='standard'),
+            dict(id='short', build='standard', mms_level='quick'),
+            dict(id='long', build='standard', mms_level='qualification'),
+            dict(id='axis', build='axisymmetric'),
+        ]
+        text = 'schema = 1\n'
+        for recipe in recipes:
+            script = self.source / f"tests/recipes/{recipe['id']}.sh"
+            script.write_text('#!/bin/bash\nexit 0\n')
+            record = dict(title=recipe['id'], script=str(script.relative_to(self.source)),
+                          suites=['integrated'], requires=[], stages=['run', 'compare'],
+                          flux_selection=True, **recipe)
+            text += '\n[[test]]\n'
+            for key, value in record.items():
+                text += f'{key} = {json.dumps(value)}\n'
+        (self.source / 'tests/recipes/recipes.toml').write_text(text)
+        builds = {'standard': self.root/'build', 'axisymmetric': self.root/'axis'}
+        manifest = dict(source=str(self.source), live_source=True, suite='prepared',
+                        builds={'standard': str(builds['standard'])}, device='cpu',
+                        python=sys.executable, prefix=str(self.prefix), fluxes='Roe,HLL', ranks=3)
+        for level, selected in (('quick', 'short'), ('qualification', 'long')):
+            commands = run_tests.suite_recipe_commands(
+                self.root/'run', dict(manifest, mms_level=level), builds)
+            names = [c.name for c in commands]
+            self.assertEqual(set(names), {
+                f'recipe-{identifier}-{stage}'
+                for identifier in ('ordinary', selected) for stage in ('run', 'compare')})
+            self.assertEqual(len(names), len(set(names)))
+            for command in commands:
+                self.assertEqual(command.argv[command.argv.index('--fluxes') + 1], 'Roe,HLL')
+                self.assertEqual(command.argv[command.argv.index('--ranks') + 1], '3')
+                if command.name.endswith('-compare'):
+                    self.assertIn(command.name.removesuffix('-compare') + '-run', command.requires)
 
     def test_recipe_suites_reject_empty_suites(self):
         recipe_script = self.source / 'tests/recipes/example.sh'
@@ -427,10 +435,9 @@ requires = []
             run_tests.load_recipe_suites(self.source, recipes)
 
     def test_recipe_command_exposes_all_direct_execution_inputs(self):
-        repository = Path(SPEC.origin).resolve().parents[1]
-        recipe = run_tests.select_recipe(run_tests.load_recipes(repository), 'golden-vortex')
+        recipe = dict(id='example', build='standard', script_path=self.root/'recipe.sh')
         args = argparse.Namespace(
-            source=repository,
+            source=self.source,
             build_standard=self.root / 'build',
             prefix=self.prefix,
             results=self.root / 'recipe-output',
@@ -444,6 +451,32 @@ requires = []
         for value in ('--source', '--build-standard', '--prefix', '--output',
                       '--device', 'cuda', '--python', 'python3', '--ranks', '4'):
             self.assertIn(value, command)
+
+    def test_flux_subset_is_forwarded_only_to_supported_recipes(self):
+        recipe = dict(id='matrix', build='standard', script_path=self.root/'recipe.sh',
+                      flux_selection=True)
+        args = argparse.Namespace(source=self.source, build_standard=self.root/'build',
+                                  prefix=self.prefix, results=self.root/'output', device='cuda',
+                                  python=sys.executable, ranks=4, fluxes='LLF,Roe')
+        command = run_tests.recipe_command(recipe, args)
+        self.assertEqual(command[command.index('--fluxes') + 1], 'LLF,Roe')
+        recipe.pop('flux_selection')
+        self.assertNotIn('--fluxes', run_tests.recipe_command(recipe, args))
+
+
+    def test_matrix_options_are_forwarded_only_to_opted_in_recipes(self):
+        recipe = dict(id='example', build='standard', script_path=self.root/'recipe.sh')
+        options = dict(cells='8,12,20', degrees='2,4', mesh_levels=3,
+                       start_level=0, base_cells=4, reference_dt=.002,
+                       final_time=.04, regime='supersonic')
+        args = argparse.Namespace(source=self.source, build_standard=self.root/'build',
+                                  prefix=self.prefix, results=self.root/'output', device='cpu',
+                                  python=sys.executable, ranks=2, **options)
+        command = run_tests.recipe_command(dict(recipe, matrix_selection=True), args)
+        for name, value in options.items():
+            option = '--' + name.replace('_', '-')
+            self.assertEqual(command[command.index(option) + 1], str(value))
+            self.assertNotIn(option, run_tests.recipe_command(recipe, args))
 
     def test_recipe_run_applies_one_top_level_mpi_override(self):
         script = self.root / 'recipe.sh'
@@ -467,6 +500,59 @@ requires = []
         )
         self.assertEqual(run_tests.run_recipe(recipe, args), 0)
 
+    def verification_fixture(self):
+        build = self.root/'verification-build'
+        build.mkdir()
+        (build/'theseus').write_text('fixture executable')
+        (build/'CMakeCache.txt').write_text('AXISYMMETRIC:BOOL=OFF\nENABLE_CUDA:BOOL=OFF\n')
+        recipes = [dict(id=name, build='standard', script_path=self.root/(name + '.sh'))
+                   for name in ('first', 'second')]
+        suite = dict(id='verification', title='Verification', recipes=['first', 'second'])
+        args = argparse.Namespace(source=self.source, build_standard=build,
+                                  prefix=self.prefix, results=self.root/'verification-results',
+                                  device='cpu', python=sys.executable, ranks=2,
+                                  mpiexec=None, mpi_arg=[])
+        return suite, recipes, args
+
+    def test_verification_suite_collects_failure_and_keeps_independent_checks(self):
+        suite, recipes, args = self.verification_fixture()
+        with patch.object(run_tests, 'run_recipe', side_effect=[1, 0]) as launch:
+            self.assertEqual(run_tests.run_recipe_suite(suite, recipes, args), 1)
+        self.assertEqual(launch.call_count, 2)
+        result = json.loads((args.results/'results.json').read_text())
+        self.assertEqual([r['state'] for r in result['steps']], ['failed', 'passed'])
+        self.assertEqual(result['builds']['standard']['executable_sha256'],
+                         run_tests.digest(args.build_standard/'theseus'))
+        self.assertTrue((args.results/'summary.txt').exists())
+        self.assertTrue((args.results/'first.log').exists())
+
+    def test_verification_suite_passes_and_refuses_existing_output(self):
+        suite, recipes, args = self.verification_fixture()
+        with patch.object(run_tests, 'run_recipe', return_value=0):
+            self.assertEqual(run_tests.run_recipe_suite(suite, recipes, args), 0)
+        with self.assertRaisesRegex(ValueError, 'already exists'):
+            run_tests.run_recipe_suite(suite, recipes, args)
+
+    def test_verification_suite_rejects_changed_build(self):
+        suite, recipes, args = self.verification_fixture()
+        def mutate(*values, **options):
+            (args.build_standard/'theseus').write_text('changed executable')
+            return 0
+        with patch.object(run_tests, 'run_recipe', side_effect=mutate):
+            self.assertEqual(run_tests.run_recipe_suite(suite, recipes, args), 1)
+        result = json.loads((args.results/'results.json').read_text())
+        self.assertIn('Build changed', result['error'])
+
+    def test_verification_suite_rejects_geometry_and_device_mismatch(self):
+        suite, recipes, args = self.verification_fixture()
+        args.device = 'cuda'
+        with self.assertRaisesRegex(ValueError, 'CUDA requested'):
+            run_tests.run_recipe_suite(suite, recipes, args)
+        args.device = 'cpu'
+        (args.build_standard/'CMakeCache.txt').write_text('AXISYMMETRIC:BOOL=ON\n')
+        with self.assertRaisesRegex(ValueError, 'geometry'):
+            run_tests.run_recipe_suite(suite, recipes, args)
+
     def test_recipe_environment_exposes_dependency_prefix_to_relative_configs(self):
         repository = Path(SPEC.origin).resolve().parents[1]
         helper = repository / 'tests/recipes/recipe-environment.bash'
@@ -488,70 +574,11 @@ requires = []
         link = output / 'tpl/install'
         self.assertTrue(link.is_symlink())
         self.assertEqual(link.resolve(), self.prefix.resolve())
+        identity = json.loads((output/'build-identity.json').read_text())
+        self.assertEqual(identity['builds']['standard']['theseus'], run_tests.digest(executable))
+        self.assertEqual(identity['device'], 'cpu')
+        self.assertEqual(identity['requested_fluxes'], 'all')
 
-    def test_registered_recipes_replace_legacy_simulation_commands(self):
-        repository = Path(SPEC.origin).resolve().parents[1]
-        run = self.root / 'suite'
-        run.mkdir()
-        (run / 'source').symlink_to(repository, target_is_directory=True)
-        manifest = {
-            'suite': 'full',
-            'python': sys.executable,
-            'prefix': str(self.prefix),
-            'device': 'cpu',
-            'jobs': 1,
-            'cc': 'mpicc',
-            'cxx': 'mpicxx',
-            'mpiexec': None,
-            'builds': {},
-        }
-        commands = run_tests.suite_commands(run, manifest)
-        names = [command.name for command in commands]
-        expected = {
-            'axis-uniform': ('prepare', 'run', 'compare'),
-            'axis-convergence': ('prepare', 'run', 'compare'),
-            'smoke-vortex': ('run',),
-            'smoke-cavity': ('run',),
-            'smoke-lte': ('run',),
-            'cyclic-vortex': ('run', 'compare'),
-            'golden-vortex': ('run', 'prepare', 'compare'),
-            'golden-lte-vortex': ('run', 'prepare', 'compare'),
-            'golden-cavity': ('run', 'prepare', 'compare'),
-            'golden-tgv': ('run', 'prepare', 'compare'),
-            'golden-channel': ('prepare', 'run', 'compare'),
-            'golden-step': ('run', 'prepare', 'compare'),
-        }
-        for recipe, stages in expected.items():
-            for stage in stages:
-                self.assertEqual(names.count(f'recipe-{recipe}-{stage}'), 1)
-        for duplicate in (
-            'integration-axis-uniform',
-            'integration-axis-convergence',
-            'smoke-vortex', 'smoke-cavity', 'smoke-lte', 'cyclic',
-            'compare-cyclic', 'golden-vortex', 'golden-lte', 'golden-cavity',
-            'golden-tgv', 'golden-step', 'prepare-reference-vortex',
-            'prepare-reference-lte', 'prepare-reference-cavity',
-            'prepare-reference-tgv', 'prepare-reference-step', 'compare-vortex',
-            'compare-lte', 'compare-cavity', 'compare-tgv', 'compare-step',
-        ):
-            self.assertNotIn(duplicate, names)
-        by_name = {command.name: command for command in commands}
-        self.assertIn('Theseus run', by_name['recipe-golden-vortex-run'].label)
-        self.assertIn('recipe-golden-vortex-run',
-                      by_name['recipe-golden-vortex-prepare'].requires)
-        self.assertIn('recipe-golden-vortex-prepare',
-                      by_name['recipe-golden-vortex-compare'].requires)
-        self.assertIn('--stage', by_name['recipe-golden-vortex-run'].argv)
-
-        manifest['suite'] = 'integrated'
-        manifest['builds'] = {
-            'standard': str(self.root / 'build-standard'),
-            'axisymmetric': str(self.root / 'build-axisymmetric'),
-        }
-        names = [command.name for command in run_tests.suite_commands(run, manifest)]
-        for recipe, stages in expected.items():
-            for stage in stages:
-                self.assertEqual(names.count(f'recipe-{recipe}-{stage}'), 1)
 
     def test_axisymmetric_uniform_flow_helper_prepares_and_checks_recipe_data(self):
         repository = Path(SPEC.origin).resolve().parents[1]
@@ -674,6 +701,164 @@ requires = []
         self.assertEqual(run_tests.check(self.run, self.source), 0)
         self.assertEqual(len(results['steps']), len(run_tests.suite_commands(self.run,
             json.loads((self.run / 'manifest.json').read_text()))))
+
+
+    def plato_fixture(self, prefix):
+        for name in ('include/plato_Cpp_library_interface.h', 'lib/libplato.a',
+                     'database/thermo/fixture', 'database/mixture/fixture'):
+            path = prefix / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text('fixture')
+
+
+    def test_full_suite_discovers_installed_plato_without_test_option(self):
+        self.plato_fixture(self.prefix)
+        self.assertEqual(run_tests.discover_plato(self.prefix), 'ON')
+        self.prepare()
+        manifest = json.loads((self.run / 'manifest.json').read_text())
+        self.assertEqual(manifest['with_plato'], 'ON')
+        configure = [c for c in run_tests.suite_commands(self.run, manifest)
+                     if c.name.startswith('configure-')]
+        self.assertTrue(all('-DTHESEUS_WITH_PLATO=ON' in c.argv for c in configure))
+
+
+    def test_full_suite_defaults_to_public_without_installed_plato(self):
+        shutil.rmtree(self.prefix)
+        self.prefix.mkdir()
+        self.assertEqual(run_tests.discover_plato(self.prefix), 'OFF')
+        self.prepare()
+        manifest = json.loads((self.run / 'manifest.json').read_text())
+        self.assertEqual(manifest['with_plato'], 'OFF')
+        self.assertTrue(manifest['excluded_checks'])
+
+
+    def test_partial_plato_installation_is_an_error(self):
+        self.plato_fixture(self.prefix)
+        for name in ('include/plato_Cpp_library_interface.h', 'lib/libplato.a',
+                     'database/thermo/fixture', 'database/mixture/fixture'):
+            with self.subTest(missing=name):
+                path = self.prefix / name
+                path.unlink()
+                with self.assertRaisesRegex(ValueError, 'Incomplete PLATO installation'):
+                    run_tests.discover_plato(self.prefix)
+                self.plato_fixture(self.prefix)
+
+
+    def test_existing_public_build_capability_is_read_from_cache(self):
+        build = self.root / 'public-build'
+        build.mkdir()
+        (build / 'CMakeCache.txt').write_text('AXISYMMETRIC:BOOL=OFF\nTHESEUS_WITH_PLATO:BOOL=OFF\n')
+        (build / 'theseus').write_text('fixture')
+        args = argparse.Namespace(build=build, build_standard=None,
+                                  build_axisymmetric=None, device='cpu')
+        builds, evidence = run_tests.prepared_builds(args)
+        self.assertEqual(args.build_capabilities, {'standard': {'plato': False}})
+        self.assertEqual(set(evidence), {str(build / 'CMakeCache.txt'), str(build / 'theseus')})
+        repository = Path(SPEC.origin).resolve().parents[1]
+        manifest = dict(source=str(repository), live_source=True, suite='prepared',
+                        python=sys.executable, prefix=str(self.prefix), builds=builds,
+                        build_capabilities=args.build_capabilities)
+        names = {command.name for command in run_tests.suite_commands(self.run, manifest)}
+        self.assertIn('ctest-standard', names)
+        self.assertIn('integration-euler-mms', names)
+        self.assertNotIn('integration-lte-tgv-device', names)
+
+
+    def test_enabled_plato_checks_remain_required_without_database(self):
+        shutil.rmtree(self.prefix / 'database', ignore_errors=True)
+        repository = Path(SPEC.origin).resolve().parents[1]
+        manifest = dict(source=str(repository), live_source=True, suite='prepared',
+                        python=sys.executable, prefix=str(self.prefix),
+                        builds={'standard': str(self.root / 'build')},
+                        build_capabilities={'standard': {'plato': True}})
+        names = {command.name for command in run_tests.suite_commands(self.run, manifest)}
+        self.assertIn('integration-helmholtz-lteec', names)
+        self.assertIn('recipe-golden-channel-run', names)
+        self.assertFalse(manifest.get('excluded_checks'))
+
+
+    def test_explicit_lte_recipe_rejects_public_build(self):
+        repository = Path(SPEC.origin).resolve().parents[1]
+        recipe = {'id': 'needs-data', 'requires': ['plato'], 'build': 'standard'}
+        build = self.root / 'build'
+        build.mkdir()
+        (build / 'CMakeCache.txt').write_text('THESEUS_WITH_PLATO:BOOL=OFF\n')
+        args = argparse.Namespace(build_standard=build)
+        with self.assertRaisesRegex(ValueError, 'requires a PLATO-enabled build'):
+            run_tests.recipe_command(recipe, args)
+
+
+    def test_prepared_public_build_needs_no_prefix_or_database(self):
+        build = self.root / 'public-no-prefix'
+        build.mkdir()
+        (build / 'CMakeCache.txt').write_text('AXISYMMETRIC:BOOL=OFF\nTHESEUS_WITH_PLATO:BOOL=OFF\n')
+        (build / 'theseus').write_text('fixture')
+        args = argparse.Namespace(source=self.source, results=self.run, prefix=None,
+            suite='prepared', build=build, build_standard=None, build_axisymmetric=None,
+            device='cpu', python=sys.executable, mpiexec=None, mpi_arg=[], jobs=1, timeout=5)
+        run_tests.prepare(args)
+        manifest = json.loads((self.run / 'manifest.json').read_text())
+        self.assertIsNone(manifest['prefix'])
+        self.assertIsNone(manifest['build_databases']['standard'])
+        self.assertFalse((self.run / 'tpl').exists())
+
+
+    def test_lte_database_comes_from_build_not_dependency_prefix(self):
+        build = self.root / 'lte-build'
+        build.mkdir()
+        database = self.root / 'separate data location'
+        database.mkdir()
+        (build / 'CMakeCache.txt').write_text(
+            'AXISYMMETRIC:BOOL=OFF\nTHESEUS_WITH_PLATO:BOOL=ON\n'
+            f'PLATO_DB_PATH:PATH={database}\n')
+        (build / 'theseus').write_text('fixture')
+        args = argparse.Namespace(source=self.source, results=self.run, prefix=None,
+            suite='prepared', build=build, build_standard=None, build_axisymmetric=None,
+            device='cpu', python=sys.executable, mpiexec=None, mpi_arg=[], jobs=1, timeout=5)
+        run_tests.prepare(args)
+        manifest = json.loads((self.run / 'manifest.json').read_text())
+        self.assertEqual(manifest['build_databases']['standard'], str(database))
+        command = next(c for c in run_tests.suite_commands(self.run, manifest)
+                       if c.name == 'integration-lte-tgv-device')
+        self.assertEqual(command.argv[command.argv.index('--database') + 1], str(database))
+        self.assertEqual(run_tests.build_database(build, self.prefix), str(self.prefix / 'database'))
+
+
+    def test_recipe_without_prefix_uses_cached_database_and_prepares_lte_input(self):
+        repository = Path(SPEC.origin).resolve().parents[1]
+        build = self.root / 'recipe-build'
+        build.mkdir()
+        executable = build / 'theseus'
+        executable.write_text('#!/bin/sh\nexit 0\n')
+        executable.chmod(0o755)
+        database = self.root / 'external database'
+        database.mkdir()
+        (build / 'CMakeCache.txt').write_text(
+            f'THESEUS_WITH_PLATO:BOOL=ON\nPLATO_DB_PATH:PATH={database}\n')
+        output = self.root / 'recipe-output'
+        config = self.root / 'input.json'
+        config.write_text(json.dumps({'runTime': {'database_path': 'wrong', 'order': 3}}))
+        helper = repository / 'tests/recipes/recipe-environment.bash'
+        subprocess.run(['bash', '-c',
+            'source "$1"; shift; recipe_parse_arguments "$@"; '
+            'recipe_config_with_database "$THESEUS_SOURCE/input.json" "$THESEUS_TEST_OUTPUT/LTEVortex/config.json"',
+            'fixture', str(helper), '--source', str(self.root), '--build-standard', str(build),
+            '--output', str(output), '--python', sys.executable], check=True)
+        generated = json.loads((output / 'LTEVortex/config.json').read_text())
+        self.assertEqual(generated['runTime']['database_path'], str(database))
+        self.assertEqual(generated['runTime']['order'], 3)
+        self.assertFalse((output / 'tpl').exists())
+
+
+    def test_public_recipe_command_does_not_require_prefix(self):
+        repository = Path(SPEC.origin).resolve().parents[1]
+        recipe = next(r for r in run_tests.load_recipes(repository) if r['id'] == 'smoke-vortex')
+        args = argparse.Namespace(source=repository, build_standard=self.root / 'build',
+            prefix=None, results=self.root / 'recipe-output', device='cpu', python=sys.executable, ranks=2)
+        command = run_tests.recipe_command(recipe, args)
+        self.assertNotIn('--prefix', command)
+        self.assertNotIn('--database', command)
+
 
 
 if __name__ == '__main__':

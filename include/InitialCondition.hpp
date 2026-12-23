@@ -62,6 +62,28 @@ inline std::unique_ptr<mfem::VectorFunctionCoefficient> MakeInitialCondition(
 {
   try
     {
+      if (config.contains("riemann"))
+        {
+          if (config.size() != 1) { throw std::invalid_argument("riemann must be the only initial-condition source"); }
+          const auto &data = config.at("riemann");
+          const std::set<std::string> allowed{"coordinate", "position", "left", "right"};
+          for (const auto &entry : data.items())
+            {
+              if (!allowed.count(entry.key())) { throw std::invalid_argument("Unknown riemann field: " + entry.key()); }
+            }
+          const int direction = data.at("coordinate").get<int>();
+          const auto position = data.at("position").get<mfem::real_t>();
+          if (direction < 0 || direction >= gas.layout().dim || !std::isfinite(position))
+            { throw std::invalid_argument("riemann requires a valid coordinate and finite position"); }
+          mfem::Vector left, right;
+          gas.ConservativeFromPhysical(ParsePhysicalState(data.at("left"), gas.layout(), "riemann.left"), left);
+          gas.ConservativeFromPhysical(ParsePhysicalState(data.at("right"), gas.layout(), "riemann.right"), right);
+          return std::make_unique<mfem::VectorFunctionCoefficient>(gas.layout().nequations(),
+            [left, right, direction, position](const mfem::Vector &x, mfem::Vector &out)
+            {
+              out = x[direction] < position ? left : right;
+            });
+        }
       const bool constant = config.contains("state"), profile = config.contains("physical_profile");
       if (!constant && !profile)
         return detail::MakeLegacyInitialCondition(config,runtime,gas);

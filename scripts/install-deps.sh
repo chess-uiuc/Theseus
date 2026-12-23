@@ -8,6 +8,29 @@ BUILD_DIR="${BUILD_DIR:-$TPL_DIR/build}"
 PREFIX="${PREFIX:-$TPL_DIR/install}"
 LOG_DIR="${LOG_DIR:-$TPL_DIR/logs}"
 
+INSTALL_GKLIB="${INSTALL_GKLIB:-YES}"
+INSTALL_METIS="${INSTALL_METIS:-YES}"
+INSTALL_HYPRE="${INSTALL_HYPRE:-YES}"
+INSTALL_MFEM="${INSTALL_MFEM:-YES}"
+INSTALL_PLATO="${INSTALL_PLATO:-NO}"
+INSTALL_DATABASE="${INSTALL_DATABASE:-NO}"
+GKLIB_PREFIX="${GKLIB_PREFIX:-$PREFIX}"
+
+for setting in INSTALL_GKLIB INSTALL_METIS INSTALL_HYPRE INSTALL_MFEM INSTALL_PLATO INSTALL_DATABASE; do
+  case "${!setting}" in
+    YES|NO) ;;
+    *) echo "ERROR: $setting must be YES or NO" >&2; exit 2 ;;
+  esac
+done
+
+selected_packages=()
+[[ "$INSTALL_GKLIB" == NO ]] || selected_packages+=(GKlib)
+[[ "$INSTALL_METIS" == NO ]] || selected_packages+=(METIS)
+[[ "$INSTALL_HYPRE" == NO ]] || selected_packages+=(hypre)
+[[ "$INSTALL_MFEM" == NO ]] || selected_packages+=(mfem)
+[[ "$INSTALL_PLATO" == NO ]] || selected_packages+=(plato)
+[[ "$INSTALL_DATABASE" == NO ]] || selected_packages+=(database)
+
 JOBS="${JOBS:-4}"
 DEVICE="${DEVICE:-cpu}"       # cpu, cuda, hip
 CUDA_ARCH="${CUDA_ARCH:-75}"
@@ -66,6 +89,9 @@ record_system_info() {
     echo "PREFIX: $PREFIX"
     echo "LOG_DIR: $LOG_DIR"
     echo "JOBS: $JOBS"
+    for setting in INSTALL_GKLIB INSTALL_METIS INSTALL_HYPRE INSTALL_MFEM INSTALL_PLATO INSTALL_DATABASE; do
+      echo "$setting: ${!setting}"
+    done
     echo "DEVICE: $DEVICE"
     echo "CUDA_ARCH: $CUDA_ARCH"
     echo "HIP_ARCH: $HIP_ARCH"
@@ -131,7 +157,11 @@ build_metis() {
 
   run_logged "metis-distclean" make distclean || true
   #  gklib_path="$SRC_DIR/GKlib"
-  run_logged "metis-config" make config shared=0 cc="$CC" prefix="$PREFIX"
+  if [[ ! -f "$GKLIB_PREFIX/include/GKlib.h" ]]; then
+    echo "ERROR: METIS requires installed GKlib; set GKLIB_PREFIX to its installation prefix." >&2
+    exit 1
+  fi
+  run_logged "metis-config" make config shared=0 cc="$CC" prefix="$PREFIX" gklib_path="$GKLIB_PREFIX"
   run_logged "metis-build" make -j "$JOBS"
   run_logged "metis-install" make install
 
@@ -217,10 +247,12 @@ build_mfem() {
   local opts=(
     "$src"
     "-DCMAKE_INSTALL_PREFIX=$PREFIX"
-    "-DCMAKE_PREFIX_PATH=$PREFIX"
+    "-DCMAKE_PREFIX_PATH=$PREFIX${CMAKE_PREFIX_PATH:+;$CMAKE_PREFIX_PATH}"
     "-DMFEM_USE_MPI=YES"
     "-DMFEM_USE_METIS_5=YES"
   )
+  if [[ -n "${METIS_DIR:-}" ]]; then opts+=("-DMETIS_DIR=$METIS_DIR"); fi
+  if [[ -n "${HYPRE_DIR:-}" ]]; then opts+=("-DHYPRE_DIR=$HYPRE_DIR"); fi
 
   case "$DEVICE" in
     cpu)
@@ -259,16 +291,25 @@ record_final_summary() {
 prepare_sources() {
   record_system_info
 
-  clone_or_update "$PLATO_REPO" "$PLATO_REF" "$SRC_DIR/plato"
-  clone_or_update "$THERMO_DATABASE_REPO" "$THERMO_DATABASE_REF" "$SRC_DIR/database"
-  clone_or_update "$GKLIB_REPO" "$GKLIB_REF" "$SRC_DIR/GKlib"
-  clone_or_update "$METIS_REPO" "$METIS_REF" "$SRC_DIR/METIS"
-  clone_or_update "$HYPRE_REPO" "$HYPRE_REF" "$SRC_DIR/hypre"
-  clone_or_update "$MFEM_REPO" "$MFEM_REF" "$SRC_DIR/mfem"
+  for package in "${selected_packages[@]}"; do
+    case "$package" in
+      GKlib) clone_or_update "$GKLIB_REPO" "$GKLIB_REF" "$SRC_DIR/GKlib" ;;
+      METIS) clone_or_update "$METIS_REPO" "$METIS_REF" "$SRC_DIR/METIS" ;;
+      hypre) clone_or_update "$HYPRE_REPO" "$HYPRE_REF" "$SRC_DIR/hypre" ;;
+      mfem) clone_or_update "$MFEM_REPO" "$MFEM_REF" "$SRC_DIR/mfem" ;;
+      plato) clone_or_update "$PLATO_REPO" "$PLATO_REF" "$SRC_DIR/plato" ;;
+      database) clone_or_update "$THERMO_DATABASE_REPO" "$THERMO_DATABASE_REF" "$SRC_DIR/database" ;;
+    esac
+  done
 
   # This file identifies the exact sources and build configuration.
   {
-    for name in plato database GKlib METIS hypre mfem; do
+    for setting in INSTALL_GKLIB INSTALL_METIS INSTALL_HYPRE INSTALL_MFEM INSTALL_PLATO INSTALL_DATABASE; do
+      printf '%s=%s\n' "$setting" "${!setting}"
+    done
+    printf 'CMAKE_PREFIX_PATH=%s\nGKLIB_PREFIX=%s\nMETIS_DIR=%s\nHYPRE_DIR=%s\n' \
+      "${CMAKE_PREFIX_PATH:-}" "$GKLIB_PREFIX" "${METIS_DIR:-}" "${HYPRE_DIR:-}"
+    for name in "${selected_packages[@]}"; do
       printf '%s %s\n' \
         "$name" \
         "$(git -C "$SRC_DIR/$name" rev-parse HEAD)"
@@ -278,9 +319,9 @@ prepare_sources() {
       "$DEVICE" "$CUDA_ARCH" "$HIP_ARCH"
 
     printf 'CC=%s\nCXX=%s\nFC=%s\n' "$CC" "$CXX" "$FC"
-    "$CC" --version
-    "$CXX" --version
-    "$FC" --version
+    for compiler in "$CC" "$CXX" "$FC"; do
+      if command -v "$compiler" >/dev/null 2>&1; then "$compiler" --version; fi
+    done
 
     # Include MPI implementation details when available.
     if command -v ompi_info >/dev/null 2>&1; then
@@ -301,12 +342,20 @@ prepare_sources() {
 }
 
 build_sources() {
-  build_plato
-  build_thermo_database
-  build_gklib
-  build_metis
-  build_hypre
-  build_mfem
+  for package in "${selected_packages[@]}"; do
+    if [[ ! -d "$SRC_DIR/$package" ]]; then
+      echo "ERROR: Missing prepared sources for $package: $SRC_DIR/$package. Run prepare for the selected packages." >&2
+      exit 1
+    fi
+    case "$package" in
+      GKlib) build_gklib ;;
+      METIS) build_metis ;;
+      hypre) build_hypre ;;
+      mfem) build_mfem ;;
+      plato) build_plato ;;
+      database) build_thermo_database ;;
+    esac
+  done
   record_final_summary
 }
 
@@ -329,21 +378,3 @@ case "${1:-all}" in
     exit 1
     ;;
 esac
-
-# record_system_info
-#
-# clone_or_update "$PLATO_REPO" "$PLATO_REF" "$SRC_DIR/plato"
-# clone_or_update "$THERMO_DATABASE_REPO" "$THERMO_DATABASE_REF" "$SRC_DIR/database"
-# clone_or_update "$GKLIB_REPO" "$GKLIB_REF" "$SRC_DIR/GKlib"
-# clone_or_update "$METIS_REPO" "$METIS_REF" "$SRC_DIR/METIS"
-# clone_or_update "$HYPRE_REPO" "$HYPRE_REF" "$SRC_DIR/hypre"
-# clone_or_update "$MFEM_REPO" "$MFEM_REF" "$SRC_DIR/mfem"
-# 
-# build_plato
-# build_thermo_database
-# build_gklib
-# build_metis
-# build_hypre
-# build_mfem
-# 
-# record_final_summary

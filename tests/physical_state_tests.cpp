@@ -401,3 +401,67 @@ TEST(IsothermalWall_UsesSelectedEntropyScaling)
   EXPECT_EQ(check(lte, 1), 0);
   return 0;
 }
+
+TEST(PhysicalState_RiemannTwoPhysicalStates)
+{
+  auto model = std::make_shared<IdealGasModel>(PhysicsConstants(1.4,.73,1.,.001),StateLayout(2,1));
+  GasModelInterfaceT<IdealGasModel> gas(model);
+  nlohmann::json config = {{"riemann", {{"coordinate",0},{"position",.5},
+    {"left",{{"density",120.},{"pressure",120./1.4},{"velocity",{0.,0.}}}},
+    {"right",{{"density",1.2},{"pressure",1.2/1.4},{"velocity",{0.,0.}}}}}}};
+  auto initial = MakeInitialCondition(config, nlohmann::json::object(), gas);
+  mfem::IntegrationPoint ip;
+  mfem::IsoparametricTransformation transform;
+  transform.SetIdentityTransformation(mfem::Geometry::SQUARE);
+  mfem::Vector state(4);
+  ip.Set2(.25,.1); initial->Eval(state,transform,ip);
+  EXPECT_CLOSE(state[0],120.,1e-12); EXPECT_CLOSE(state[3],(120./1.4)/.4,1e-12);
+  ip.Set2(.5,.1); initial->Eval(state,transform,ip);
+  EXPECT_CLOSE(state[0],1.2,1e-12); EXPECT_CLOSE(state[1],0.,1e-12);
+  config["riemann"]["coordinate"]=2;
+  EXPECT_TRUE(rejects([&]{MakeInitialCondition(config,nlohmann::json::object(),gas);}));
+  config["riemann"]["coordinate"]=0;config["riemann"]["left"]["pressure"]=-1.;
+  EXPECT_TRUE(rejects([&]{MakeInitialCondition(config,nlohmann::json::object(),gas);}));
+  return 0;
+}
+
+TEST(PhysicalState_RadialInitialProfileExtrusion)
+{
+  const auto file = std::filesystem::path(__FILE__).parent_path() / "data/physical-boundary-profile.dat";
+  const nlohmann::json config = {{"physical_profile", {
+      {"type", "radial-profile"}, {"file", file.string()}, {"flag", 0}, {"pressure", 3000.0}}}};
+  TableFixture fixture;
+  auto cpg = std::make_shared<IdealGasModel>(PhysicsConstants(1.4,0.72,10,0.02),StateLayout(2,1));
+  auto lte = std::make_shared<LTEGas>(PhysicsConstants(1.4,0.72,10,0.02),StateLayout(2,1),fixture.tables);
+  GasModelInterfaceT<IdealGasModel> cpg_bridge(cpg);
+  GasModelInterfaceT<LTEGas> lte_bridge(lte);
+  for (const auto *gas : std::vector<const GasModelInterface *>{&cpg_bridge, &lte_bridge})
+    {
+      const auto coefficient = MakeInitialCondition(config, nlohmann::json::object(), *gas);
+      const auto function = ParsePhysicalProfile(config.at("physical_profile"), gas->layout());
+      for (double x : {0.4, 0.8, 1.05})
+        {
+          for (double radius : {0.0, 0.5, 1.0, -0.5})
+            {
+              mfem::Vector point(2), state;
+              point[0] = x;
+              point[1] = radius;
+              const auto input = function(point);
+              const auto thermo = std::get<PressureTemperature>(input.thermo);
+              const double temperature = radius == 0 ? 150 : (radius == 1 ? 250 : 200);
+              const double axial = radius == 0 ? -4 : (radius == 1 ? 6 : 1);
+              EXPECT_CLOSE(thermo.temperature, temperature, 1e-12);
+              EXPECT_CLOSE(input.velocity[0], axial, 1e-12);
+              gas->ConservativeFromPhysical(input, state);
+              const double density = 3000 / (10 * temperature);
+              EXPECT_CLOSE(state[0], density, 1e-12);
+              EXPECT_CLOSE(state[1] / density, axial, 1e-12);
+              const double radial = radius == 1 ? -2 : 0;
+              EXPECT_CLOSE(state[2] / density, radial, 1e-12);
+              const double energy = gas == &lte_bridge ? 500 + 2 * temperature : 25 * temperature;
+              EXPECT_CLOSE(state[3], density * (energy + .5 * (axial*axial + radial*radial)), 1e-8);
+            }
+        }
+    }
+  return 0;
+}

@@ -6,13 +6,13 @@
 
 Theseus is a compressible flow solver developed at the Center for Hypersonics and Entry Systems Studies (CHESS) at the University of Illinois [1]. It uses the MFEM finite element library [3], and targets modern and emerging HPC architectures.
 
-Theseus formulation and numerics are based on the work of Hasanli [2], and its original implementation, [Prandtl](https://github.com/chess-uiuc/Prandtl) [4]. Theseus started out as a Prandtl modernization effort, but diverged substantially into a new codebase that is lighter and faster, while currently less feature-complete than Prandtl.
+Theseus formulation and numerics are based on the work of Hasanli [2], and its original implementation, [Prandtl](https://github.com/chess-uiuc/Prandtl) [4]. Theseus started out as a Prandtl modernization effort, but evolved into its own separate code with substantially different code and execution paths.
 
 ## Installation
 
-Theseus requires an MFEM installation, and can use whatever compute device MFEM was configured for (for example CPU, CUDA, or HIP).
+Theseus requires an MFEM installation, and will use MFEM-supported compute devices (for example CPU, CUDA, or HIP).
 
-You can use an existing MFEM installation, or install dependencies with:
+Theseus can use an existing MFEM installation, or can help install dependencies with:
 
 ```bash
 bash scripts/install-deps.sh
@@ -45,20 +45,13 @@ mkdir -p build
 cd build
 cmake ../ -DCMAKE_PREFIX_PATH=/path/to/installation/of/mfem [-DENABLE_CUDA=YES]
 make
+# Optionally run tests
 make test
 ```
 
 ## Quick smoke tests
 
-`ci-quick.yml` runs:
-
-- restart, inviscid-axisymmetric, and viscous-axisymmetric integration tests
-  with a dedicated axisymmetric build
-- direct smoke runs using `scripts/run_theseus.sh`
-- regression checks using `scripts/compare_viz.py`
-- unit tests via `ctest`
-
-The complete test inventory, assertions, step counts, and tolerances are in the
+The complete test inventory, assertions, step counts, and tolerances are documented in 
 [verification and CI matrix](docs/verification.md).
 
 Two quick local smoke examples:
@@ -68,15 +61,9 @@ scripts/run_theseus.sh -b "$(pwd)/build" -c TestCases/Euler/2D/IsentropicVortex/
 scripts/run_theseus.sh -b "$(pwd)/build" -c TestCases/NavierStokes/2D/LidDrivenCavity/config.json -t "0.0001" -n 100
 ```
 
-## Development performance comparisons
-
-Theseus can run one identical case across two or more timer-enabled builds and
-compare overall timestep performance with detailed construct timers. See the
-[performance comparison guide](docs/performance-comparison.md).
-
 ## Documentation
 
-We're working on putting together more detailed documentation.  [Start here](docs/README.md)
+More detailed documentation is a work-in-progress.  [Start here](docs/README.md)
 
 ## References
 
@@ -87,4 +74,4 @@ We're working on putting together more detailed documentation.  [Start here](doc
 
 ## AI Assistance Disclaimer
 
-AI-enhanced tools (including GitHub Copilot and ChatGPT) are used extensively in this project to support code review, testing, and documentation efforts. Theseus numerics, mathematical formulation, and core intellectual content are original work by the human authors of the code and cited references. AI tools are used to improve project implementation and infrastructure, and all contributions are extensively reviewed by human authors.
+AI-enhanced tools (including GitHub Copilot, Codex/ChatGPT, and ClaudeCode) are used extensively in this project to support code review, testing, and documentation efforts. Theseus numerics, mathematical formulation, and core intellectual content are original work by the human authors of the code and cited references. AI tools are used to improve project implementation and infrastructure, and all contributions are extensively reviewed by human authors.

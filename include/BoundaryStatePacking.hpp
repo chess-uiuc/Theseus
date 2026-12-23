@@ -4,6 +4,7 @@
 
 #include "GasModel.hpp"
 #include "RadialProfile.hpp"
+#include "PointBoundaryState.hpp"
 #include "bc_cache_utilities.hpp"
 
 #include <sstream>
@@ -70,6 +71,14 @@ namespace Theseus
         if (marker >= 0)
           {
             bc = descriptors[marker];
+          }
+        if (bc.data_kind == int(BCDataKind::PointPhysical))
+          {
+            const auto state = ResolvePointBoundaryState(input.HostRead() + bc.data_index,
+                                                         xyz + point * dim, dim,
+                                                         gas.layout().nequations());
+            bc.data_index = AppendBCVectorPayload(output, state);
+            bc.data_kind = int(BCDataKind::VectorConstant);
           }
         if (bc.data_kind == int(BCDataKind::RadialCPG) ||
             bc.data_kind == int(BCDataKind::RadialPhysical))

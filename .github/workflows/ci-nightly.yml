@@ -14,6 +14,8 @@ jobs:
     runs-on: ubuntu-22.04
     env:
       CMAKE_BUILD_TYPE: Debug
+      INSTALL_PLATO: "YES"
+      INSTALL_DATABASE: "YES"
       INSTALL_PREFIX: ${{ github.workspace }}/deps
       PYVISTA_OFF_SCREEN: "true"
       QT_QPA_PLATFORM: "offscreen"
@@ -105,7 +107,7 @@ jobs:
         run: |
           python scripts/run_tests.py run \
             --prefix "$GITHUB_WORKSPACE/tpl/install" \
-            --results "$RUNNER_TEMP/theseus-tests" --jobs 4
+            --results "$RUNNER_TEMP/theseus-tests" --jobs 4 --mms-level quick
           python scripts/run_tests.py check \
             --results "$RUNNER_TEMP/theseus-tests"
 

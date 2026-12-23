@@ -69,12 +69,12 @@ literal `run_theseus.sh` command, including the case, mesh, timestep and step
 count, followed by any reference-preparation and comparison commands. Recipe
 setup and argument-parsing boilerplate is omitted.
 
-Run one recipe against an existing build:
+Run one recipe against an existing build (or supply a recipe-suite identifier
+to run its members with a collected summary):
 
 ```bash
 python3 scripts/run_tests.py run-test golden-vortex \
   --build-standard /path/to/build \
-  --prefix /path/to/tpl/install \
   --results /path/to/new/test-output \
   --device cpu --ranks 2
 ```
@@ -99,7 +99,6 @@ inputs used by `run-test`:
 bash tests/recipes/regression/golden-vortex.sh \
   --source "$(pwd)" \
   --build-standard /path/to/build \
-  --prefix /path/to/tpl/install \
   --output /path/to/new/test-output \
   --device cpu --python python3 --ranks 2
 ```
@@ -107,7 +106,7 @@ bash tests/recipes/regression/golden-vortex.sh \
 ## Run the full suite locally
 
 You need Python 3.9 or later, Git, Bash, CMake/CTest, MPI compilers, and installed
-MFEM/PLATO dependencies. Install the Python packages listed in
+MFEM dependencies. Install the Python packages listed in
 `ci-resources/requirements-ci.txt` into your test environment.
 
 From the repository root:
@@ -122,7 +121,11 @@ python3 scripts/run_tests.py run \
 
 Choose a **new results directory** inside or outside the checkout. The runner copies the
 source into that directory and builds Cartesian and axisymmetric Debug executables
-with PLATO, subcell blending and `NO_OPT`. `--jobs` controls build parallelism.
+with subcell blending and `NO_OPT`. PLATO coverage is enabled automatically when
+the prefix contains PLATO headers, a library, and thermodynamic database files.
+A prefix containing only part of that installation produces a diagnostic.
+A public dependency installation runs the checks supported without PLATO; the
+summary lists the excluded LTE checks. `--jobs` controls build parallelism.
 
 `run` waits for completion and returns a nonzero exit status if a required check
 fails. For an unattended workstation run, replace `run` with `start`; it returns
@@ -143,7 +146,7 @@ Build all test targets before submitting. From a batch allocation:
 ```bash
 "$PYTHON" "$THESEUS_SOURCE/scripts/run_tests.py" run \
   --source "$THESEUS_SOURCE" --build "$THESEUS_BUILD" \
-  --prefix "$TPL_PATH" --python "$PYTHON" \
+  --python "$PYTHON" \
   --device cuda --results "$TEST_RESULTS"
 ```
 
@@ -151,8 +154,11 @@ Use `--device cpu` for CPU simulations. CTest executes all registered entries,
 including CPU and CUDA variants in CUDA builds; those builds need a GPU
 allocation even when the simulation selection is CPU. The suite includes
 one- and two-rank simulations, so allocate at least two MPI ranks. Python needs
-`ci-resources/requirements-ci.txt`, and the build needs PLATO support and its
-database. Cartesian builds also need the `table_lookup_tests` target.
+`ci-resources/requirements-ci.txt`. The runner reads PLATO support and
+`PLATO_DB_PATH` from the build's CMake cache. LTE checks run automatically for
+PLATO-enabled builds. Checks requiring PLATO are listed as excluded for builds
+without it; failures in enabled checks remain failures. `--prefix` is optional
+for existing builds and provides a legacy database-location override.
 
 `TEST_RESULTS` must name a new directory. It may be inside or outside the source
 checkout; the selected results directory is excluded from the source snapshot. The command
@@ -171,12 +177,13 @@ Supply one or both geometry-specific build options for simulation-only checks:
 
 | Build | Required settings and targets |
 | --- | --- |
-| Cartesian | `AXISYMMETRIC=OFF`, PLATO; `theseus` and `table_lookup_tests` |
-| Axisymmetric | `AXISYMMETRIC=ON`, PLATO; `theseus` |
+| Cartesian | `AXISYMMETRIC=OFF`; `theseus` |
+| Axisymmetric | `AXISYMMETRIC=ON`; `theseus` |
 
 For CUDA, both builds need `ENABLE_CUDA=ON` and compatible device-enabled dependencies.
-The visualization and CFL checkers use `table_lookup_tests` for host EOS reference
-calculations. The CFL checker also requires the AIR11 PLATO database.
+For a PLATO-enabled Cartesian build, the LTE visualization and CFL checks also
+use `table_lookup_tests` for host EOS reference calculations. The CFL checker
+requires the AIR11 PLATO database.
 Use the compiler/MPI environment associated with your builds and a Python environment
 containing the CI requirements.
 
@@ -186,7 +193,7 @@ Run this command inside your HPC allocation, or directly for prepared local buil
 python3 scripts/run_tests.py run --suite integrated \
   --build-standard /path/to/build-gpu \
   --build-axisymmetric /path/to/build-axis-gpu \
-  --device cuda --prefix /path/to/tpl/install \
+  --device cuda \
   --python /path/to/test-environment/bin/python \
   --results /path/to/scratch/test-run-001
 ```
@@ -310,3 +317,17 @@ recorded in the run manifest. The flag is rejected in integrated-only mode, whic
 does not execute CTest. For existing builds, enable `THESEUS_BUILD_KERNEL_STRESS`
 with CMake and select `ctest -L kernel-stress`. See
 [kernel stress testing](kernel-stress-testing.md) for complete commands and coverage.
+
+
+## MMS coverage within the broad suite
+
+The existing `run`/`start` suite continues to include all registered non-MMS code
+checks. `--mms-level quick` is the default and selects the bounded new Euler MMS
+spatial/temporal regressions. `--mms-level qualification` substitutes the longer
+new MMS cases and controls. This changes only recipes carrying an MMS-level tag;
+existing unrelated tests are unchanged. The manifest and summary record the
+selection, and `check` verifies completion of that recorded suite.
+
+PR CI uses the broad runner with its quick MMS default. Nightly uses the same
+runner with `--mms-level qualification`. This is distinct from the MMS-only
+`run-test euler-build-verification` shortcut for developers.

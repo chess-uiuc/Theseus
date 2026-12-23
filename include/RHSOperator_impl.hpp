@@ -8,6 +8,43 @@
 namespace Theseus
 {
   template<typename PhysicsT>
+  void RHSOperator<PhysicsT>::InitializeSources()
+  {
+    if (!this->sources) { return; }
+    Sources::MeshView mesh;
+    mesh.elements = num_elements;
+    mesh.dofs = operator_cache.ndof_scalar_el;
+    mesh.equations = operator_cache.num_equations;
+    mesh.dimension = dim;
+    mesh.layout = device_cache.gas.L;
+    mesh.weights = device_cache.elQWgts_d;
+    mesh.element_attributes = device_cache.elem_attr_d;
+    mesh.attribute_marker = device_cache.attr_marker_d;
+    mesh.communicator = pmesh->GetComm();
+    if (this->sources->Needs().coordinates)
+      {
+        source_coordinates.SetSize(num_elements*mesh.dofs*dim);
+        auto *coordinates = source_coordinates.HostWrite();
+        mfem::Vector point(dim);
+        for (int element = 0; element < num_elements; ++element)
+          {
+            auto *transformation = vfes->GetElementTransformation(element);
+            for (int node = 0; node < mesh.dofs; ++node)
+              {
+                transformation->Transform(operator_cache.ir_vol->IntPoint(node), point);
+                for (int direction = 0; direction < dim; ++direction)
+                  {
+                    coordinates[(element*mesh.dofs + node)*dim + direction] = point[direction];
+                  }
+              }
+          }
+        source_coordinates.UseDevice();
+        mesh.coordinates = source_coordinates.Read();
+      }
+    this->sources->Initialize(mesh);
+  }
+
+  template<typename PhysicsT>
   StabilityEstimate RHSOperator<PhysicsT>::EstimateStability(const mfem::Vector &u) const
   {
     const mfem::Vector &pu = this->Prolongate(u);
@@ -236,9 +273,24 @@ namespace Theseus
           mfem::real_t boundary_wave_speed = normal_wave_speed;
           const BCDescriptor &condition = boundary_conditions[point];
           if (condition.type == int(BCType::PrescribedState) ||
-              condition.type == int(BCType::SupersonicInflow))
+              condition.type == int(BCType::SupersonicInflow) ||
+              condition.type == int(BCType::CharacteristicReference) ||
+              condition.type == int(BCType::CharacteristicPressure) ||
+              condition.type == int(BCType::CharacteristicTotal) ||
+              condition.type == int(BCType::FrozenTotal))
             {
-              PointStateView exterior{boundary_data + condition.data_index};
+              const auto *exterior_data = boundary_data + condition.data_index;
+              mfem::real_t target[MAXEQ];
+              if (condition.type == int(BCType::CharacteristicReference) ||
+                  condition.type == int(BCType::CharacteristicPressure) ||
+                  condition.type == int(BCType::CharacteristicTotal) ||
+                  condition.type == int(BCType::FrozenTotal))
+                {
+                  BC::LocalCharacteristicState(gas_model, static_cast<BCType>(condition.type),
+                      interior_state, normal + point * dimensions, exterior_data, target);
+                  exterior_data = target;
+                }
+              PointStateView exterior{exterior_data};
               if (viscous)
                 {
                   boundary_diffusive_rate[point] = diffusion_scale
@@ -286,6 +338,16 @@ namespace Theseus
 #endif
 
     operator_cache.bc_descriptors = bc_descriptors;
+    operator_cache.characteristicGradientBoundary = false;
+    for (int i = 0; i < bc_descriptors.Size(); ++i)
+      {
+        const auto type = static_cast<BCType>(bc_descriptors[i].type);
+        if (type == BCType::CharacteristicReference || type == BCType::CharacteristicPressure ||
+            type == BCType::CharacteristicTotal || type == BCType::FrozenTotal)
+          {
+            operator_cache.characteristicGradientBoundary = true;
+          }
+      }
     operator_cache.bc_scalar_data = bc_scalar_data;
     operator_cache.bc_vector_data = bc_vector_data;
     int failed = 0;
@@ -311,6 +373,7 @@ namespace Theseus
     BuildPerssonDeviceCache(operator_cache, indicator->ModalBasis());
 #endif
     GetDeviceCache(operator_cache, device_cache);
+    InitializeSources();
   }
 
   // pu should be prolongated

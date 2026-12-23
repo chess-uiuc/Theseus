@@ -106,7 +106,7 @@ class HarnessFixture:
         executable.chmod(0o755)
 
     def run(self, *args: str, hostname: str = "workstation", output: str = "none",
-            launcher: str | None = None):
+            launcher: str | None = None, harness: Path | None = None):
         env = os.environ.copy()
         env.update(
             {
@@ -123,7 +123,7 @@ class HarnessFixture:
         if launcher is not None:
             env["THESEUS_MPI_LAUNCHER"] = launcher
         return subprocess.run(
-            ["/bin/bash", str(HARNESS), "-b", str(self.builddir), *args, "-c", str(self.config)],
+            ["/bin/bash", str(harness or HARNESS), "-b", str(self.builddir), *args, "-c", str(self.config)],
             cwd=self.root,
             env=env,
             text=True,
@@ -153,6 +153,100 @@ class HarnessFixture:
 
 
 class RunTheseusHarnessTests(unittest.TestCase):
+    def test_copied_scripts_use_config_local_inputs(self):
+        for hostname in ("workstation", "gh001"):
+            with self.subTest(hostname=hostname), tempfile.TemporaryDirectory() as tempdir:
+                fixture = HarnessFixture(tempdir)
+                for name in ("run_theseus.sh", "launch_delta_device.sh"):
+                    shutil.copy(ROOT / "scripts" / name, fixture.scriptsdir)
+                fixture._write_launcher("srun", 4)
+                (fixture.config.parent / "mesh.file").touch()
+                (fixture.config.parent / "profile.dat").touch()
+                config = json.loads(fixture.config.read_text())
+                config["runTime"]["conditions"] = {"boundary_conditions": {
+                    "Inflow": {"type": "characteristic-radial-inlet", "file": "profile.dat"}}}
+                config["runTime"]["conditions"]["initial_conditions"] = {"physical_profile": {
+                    "type": "radial-profile", "file": "profile.dat", "pressure": 10000}}
+                fixture.config.write_text(json.dumps(config))
+                result = fixture.run("-P", "-R", "-k", "-o", str(fixture.root / "relocated"),
+                                     hostname=hostname, harness=fixture.scriptsdir / "run_theseus.sh")
+                self.assertEqual(result.returncode, 0, result.stdout)
+                runtime = fixture.patched_config()["runTime"]
+                self.assertEqual(runtime["mesh_file"], str((fixture.config.parent / "mesh.file").resolve()))
+                self.assertEqual(runtime["conditions"]["boundary_conditions"]["Inflow"]["file"],
+                                 str((fixture.config.parent / "profile.dat").resolve()))
+                self.assertEqual(runtime["conditions"]["initial_conditions"]["physical_profile"]["file"],
+                                 str((fixture.config.parent / "profile.dat").resolve()))
+
+    def test_legacy_inputs_are_based_on_launch_directory(self):
+        for copied in (False, True):
+            with self.subTest(copied=copied), tempfile.TemporaryDirectory() as tempdir:
+                fixture = HarnessFixture(tempdir)
+                shutil.copy(HARNESS, fixture.scriptsdir)
+                inputs = fixture.root / "legacy-inputs"
+                inputs.mkdir()
+                (inputs / "mesh.file").touch()
+                (inputs / "profile.dat").touch()
+                config = json.loads(fixture.config.read_text())
+                config["runTime"]["mesh_file"] = "../../legacy-inputs/mesh.file"
+                config["runTime"]["conditions"] = {"boundary_conditions": {
+                    "Inflow": {"type": "radial-profile", "file": "../../legacy-inputs/profile.dat"}}}
+                fixture.config.write_text(json.dumps(config))
+                result = fixture.run("-P", "-R", "-k", "-o", str(fixture.root / "relocated"),
+                                     harness=fixture.scriptsdir / "run_theseus.sh" if copied else HARNESS)
+                self.assertEqual(result.returncode, 0, result.stdout)
+                runtime = fixture.patched_config()["runTime"]
+                self.assertEqual(runtime["mesh_file"], str((inputs / "mesh.file").resolve()))
+                self.assertEqual(runtime["conditions"]["boundary_conditions"]["Inflow"]["file"],
+                                 str((inputs / "profile.dat").resolve()))
+
+    def test_config_local_inputs_survive_relocated_run(self):
+        for boundary_type in ("radial-profile", "characteristic-radial-inlet", "cpg-radial-profile"):
+            with self.subTest(boundary_type=boundary_type), tempfile.TemporaryDirectory() as tempdir:
+                fixture = HarnessFixture(tempdir)
+                for folder in (fixture.root, fixture.config.parent):
+                    (folder / "mesh.file").write_text(str(folder))
+                    (folder / "profile.dat").write_text(str(folder))
+                database = fixture.config.parent / "database"
+                database.mkdir()
+                config = json.loads(fixture.config.read_text())
+                config["runTime"]["database_path"] = "database"
+                config["runTime"]["conditions"] = {"boundary_conditions": {
+                    "Inflow": {"type": boundary_type, "file": "profile.dat"}}}
+                original = json.dumps(config)
+                fixture.config.write_text(original)
+                result = fixture.run("-P", "-R", "-k", "-o", str(fixture.root / "separate outputs"))
+                self.assertEqual(result.returncode, 0, result.stdout)
+                patched = fixture.patched_config()["runTime"]
+                self.assertEqual(patched["mesh_file"], str((fixture.config.parent / "mesh.file").resolve()))
+                self.assertEqual(patched["conditions"]["boundary_conditions"]["Inflow"]["file"],
+                                 str((fixture.config.parent / "profile.dat").resolve()))
+                self.assertEqual(patched["database_path"], str(database.resolve()))
+                self.assertEqual(fixture.config.read_text(), original)
+
+    def test_absolute_input_paths_remain_unchanged(self):
+        with tempfile.TemporaryDirectory() as tempdir:
+            fixture = HarnessFixture(tempdir)
+            config = json.loads(fixture.config.read_text())
+            mesh = str(fixture.root / "external" / "mesh.msh")
+            profile = str(fixture.root / "external" / "profile.dat")
+            config["runTime"]["mesh_file"] = mesh
+            config["runTime"]["conditions"] = {"boundary_conditions": {
+                "Inflow": {"type": "characteristic-radial-inlet", "file": profile}}}
+            fixture.config.write_text(json.dumps(config))
+            result = fixture.run("-k")
+            self.assertEqual(result.returncode, 0, result.stdout)
+            patched = fixture.patched_config()["runTime"]
+            self.assertEqual(patched["mesh_file"], mesh)
+            self.assertEqual(patched["conditions"]["boundary_conditions"]["Inflow"]["file"], profile)
+
+    def test_gh_launcher_is_found_outside_source(self):
+        with tempfile.TemporaryDirectory() as tempdir:
+            fixture = HarnessFixture(tempdir)
+            fixture._write_launcher("srun", 4)
+            result = fixture.run("-k", hostname="gh001")
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertTrue(fixture.launcher_log().startswith("srun"))
     def test_canonical_visualization_overrides_do_not_insert_legacy_flags(self):
         for arguments, enabled in ((("-k",), True), (("-z",), False)):
             with self.subTest(arguments=arguments), tempfile.TemporaryDirectory() as temporary:
@@ -279,6 +373,77 @@ class RunTheseusHarnessTests(unittest.TestCase):
 
             self.assertEqual(result.returncode, 0, result.stdout)
             self.assertTrue(fixture.patched_config()["runTime"]["checkpoint_load"])
+
+    def test_latest_starts_fresh_when_checkpoints_do_not_exist(self):
+        for empty_directory in (False, True):
+            for preserve in (False, True):
+                with self.subTest(empty_directory=empty_directory, preserve=preserve), tempfile.TemporaryDirectory() as temporary:
+                    fixture = HarnessFixture(temporary)
+                    folder = fixture.root / "RunTheseus/Case/Checkpoints"
+                    if empty_directory:
+                        folder.mkdir(parents=True)
+                    config = json.loads(fixture.config.read_text())
+                    config["runTime"].update(checkpoint_load=True, checkpoint_cycle=75,
+                                             checkpoint_save=True, checkpoint_dt=0.0005)
+                    if preserve:
+                        config["runTime"]["output_file_path"] = "."
+                    fixture.config.write_text(json.dumps(config))
+                    original = fixture.config.read_bytes()
+                    options = ("-L", "-P", "-k") if preserve else ("-L", "-k")
+                    result = fixture.run(*options)
+                    self.assertEqual(result.returncode, 0, result.stdout)
+                    runtime = fixture.patched_config()["runTime"]
+                    self.assertFalse(runtime["checkpoint_load"])
+                    self.assertEqual(runtime["checkpoint_cycle"], 0)
+                    self.assertTrue(runtime["checkpoint_save"])
+                    self.assertEqual(runtime["checkpoint_dt"], 0.0005)
+                    self.assertIn("starting fresh from initial conditions (cycle 0)", result.stdout)
+                    self.assertIn("mpiexec", fixture.launcher_log())
+                    self.assertEqual(fixture.config.read_bytes(), original)
+
+    def test_canonical_latest_starts_fresh_when_checkpoints_do_not_exist(self):
+        for empty_directory in (False, True):
+            for preserve in (False, True):
+                with self.subTest(empty_directory=empty_directory, preserve=preserve), tempfile.TemporaryDirectory() as temporary:
+                    fixture = HarnessFixture(temporary)
+                    folder = fixture.root / "RunTheseus/Case/saved-states"
+                    if empty_directory:
+                        folder.mkdir(parents=True)
+                    config = json.loads(fixture.config.read_text())
+                    runtime = config["runTime"]
+                    runtime.pop("checkpoint_load")
+                    runtime["checkpoint"] = {
+                        "enabled": True, "directory": "saved-states",
+                        "restart_cycle": 75, "step_interval": 1000,
+                    }
+                    if preserve:
+                        runtime["output_file_path"] = "."
+                    fixture.config.write_text(json.dumps(config))
+                    original = fixture.config.read_bytes()
+                    options = ("-L", "-P", "-k") if preserve else ("-L", "-k")
+                    result = fixture.run(*options)
+                    self.assertEqual(result.returncode, 0, result.stdout)
+                    patched = fixture.patched_config()["runTime"]
+                    self.assertEqual(patched["checkpoint"], {
+                        "enabled": True, "directory": "saved-states", "step_interval": 1000,
+                    })
+                    self.assertNotIn("checkpoint_load", patched)
+                    self.assertNotIn("checkpoint_cycle", patched)
+                    self.assertIn("starting fresh from initial conditions (cycle 0)", result.stdout)
+                    self.assertEqual(fixture.config.read_bytes(), original)
+
+    def test_latest_missing_custom_checkpoint_folder_starts_fresh_with_P(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            fixture = HarnessFixture(temporary)
+            config = json.loads(fixture.config.read_text())
+            config["runTime"].update(output_file_path="results", checkpoints_folder="saved-states",
+                                     checkpoint_load=True, checkpoint_cycle=12)
+            fixture.config.write_text(json.dumps(config))
+            result = fixture.run("-L", "-P", "-k")
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertIn("results/saved-states", result.stdout)
+            self.assertFalse(fixture.patched_config()["runTime"]["checkpoint_load"])
+            self.assertEqual(fixture.patched_config()["runTime"]["checkpoint_cycle"], 0)
 
     def test_latest_selects_numeric_highest_complete_checkpoint(self):
         with tempfile.TemporaryDirectory() as temporary:

@@ -1,15 +1,85 @@
-# Test inventory
+# Theseus Testing
 
-The full suite combines unit/helper tests, integrated simulations, smoke runs and
-numerical regression comparisons. [Running tests](test-runner.md) explains
-how to execute it locally or on an HPC system. [Adding tests](adding-tests.md)
-explains registration and checker structure.
+Testing in Theseus includes several levels / tiers of tests that are intended to
+demonstrate that components are implemented as intended, working, and qualified
+for the work that we intend to do with it.
 
+In short, Theseus full system CFD is verified with extensive MMS testing. This
+testing ensures that Theseus solves the Euler and CNS equations at the correct
+order using the intended implementation.  Both the Cartesian and axisymmetric
+solvers are verified working through automated CI tests which run daily, and
+upon any change to the code.
+
+### Limitations
+
+Currently, MMS testing is limited to periodic domains, and CPG gas. We have
+testing coverage for boundaries and LTE; but no proper MMS tests for those
+configurations currently.
+
+The full testing suite combines unit/helper tests, integrated tests, and full
+system simulation tests including smoke runs and numerical regression comparisons.
+[Running tests](test-runner.md) explains how to execute the tests locally or on an
+HPC system. [Adding tests](adding-tests.md), and explains test registrations,
+and checker structure.
+
+Much of the testing suite is automated - and runs in *github* CI.
 Quick and Nightly CI use Cartesian and axisymmetric CPU builds. CTest runs the
 unit/helper tests. The central runner executes the integrated checks below and
-records their results individually.
+records their results individually. Full system tests typically use running
+"Recipes", which are explained below.
+
+Some tests simply exercise examples to demonstrate how to run the code, and that the
+example works.   The viscous sphere test, for example, exercises the axisymmetric CNS
+body-flow execution path. It is not (yet) a quantitative validation of wake separation
+distance (although such is evaluated). Such long-running tests often require steady-state
+and mesh-convergence studies, and automated separation-point extraction - which are
+not part of the automated testing suite.
+
+Typically, once long-running tests have been conducted and pass, they are developed into
+golden standard tests which ensure that the early evolution of those cases do not change
+appreciably (to fixed tolerance) through code changes.
+
+## Testing a pre-built / prepared build
+
+Often, a developer would like to just test their current build to ensure that nothing has
+been broken by their developments, or that the build works on a given platform.  Theseus
+testing runner supports that mode of testing, and will examine the build to understand what
+tests should actually be run.
+
+Developers can run the complete integrated suite against prepared Cartesian and axisymmetric builds
+using the command in [Test runner](test-runner.md#integrated-tests-with-prepared-builds-hpc-or-workstation).
+The integrated runner passes the selected MFEM device to all integrated simulations. For example, to test
+a prepared GPU builds, the runner can be invoked with `--suite integrated --device cuda`.
+
+# Test inventories
+
+The remaining sections are a (dirty) laundry list of many of the unformentioned tests of
+their various types and levels. The best way to understand what is tested for your given
+build is to review the CI logs, and the output of your local testing runs.
+
 
 ## Integrated tests
+
+The `axis-cns-mms` recipe exercises a separate [axis-inclusive CNS manufactured solution](axisymmetric-mms.md): P2/P3 on four meshes, cylindrical component norms, nonzero inviscid/viscous geometric terms, analytic axis limits and a finest half-timestep control. The optional `axis-mms-startup` recipe qualifies off-axis and axis-inclusive Euler/CNS setups; it supplies no Euler convergence claim.
+
+The `mms-euler` recipe runs **Multidirectional 2D/3D Euler MMS convergence** in
+MMS qualification selection of the Cartesian/full/integrated suites. P2 physical aggregate L2 orders must be 2.5–3.5
+over three levels; final physical component L2 refinement orders use the same bounds.
+Timestep halving changes fine L2 by less than 1%, source-off L2 exceeds forced L2
+by at least five times.
+CUDA selection requires the CUDA backend and same-binary CPU parity. Finite positive
+states, independent initial fields and actual final times are checked. The recipe
+retains measurements and exports PNG/PDF convergence plots. See
+[manufactured Euler verification](mms-verification.md) for exact fields and commands.
+`TrigonometricEuler_CPU` check independent finite-difference
+forcing, periodicity, input/output guards and invalid configurations; CUDA builds
+add matching CUDA entries. `TrigonometricEulerStudyTests` checks analysis contracts,
+independent state bounds and saved-data plotting. `MMSErrorNormTests` verifies the
+independent physical quadrature against known polynomial integrals and volume scaling.
+Component L2 norms use 10-point quadrature and must agree with 8-point quadrature
+to rtol=1e-6/atol=1e-12; their aggregate must match the solver norm to rtol=1e-3.
+Unweighted nodal RMS, component L1 estimates and sampled maxima remain diagnostics.
+
 
 | Summary name | Configuration and execution | Required result |
 | --- | --- | --- |
@@ -26,18 +96,13 @@ records their results individually.
 | **Axisymmetric Inviscid Sphere** | Mach 2 Euler sphere, one and two MPI ranks | Both runs complete with finite positive density and pressure, develop nonuniform density and pressure ranges, and agree in their final reported ranges within `1e-5` absolute tolerance. |
 | **Axisymmetric Viscous Sphere** | Mach 0.3, `Re_D=100`, order-3 CNS sphere, one and two MPI ranks | The same positivity, body-flow-response, and serial/MPI agreement requirements as the inviscid sphere case. |
 
-The integrated runner passes the selected MFEM device to all integrated simulations.
-CI uses CPU; prepared GPU builds can be exercised with `--suite integrated --device cuda`.
-
-The viscous sphere test exercises the axisymmetric CNS body-flow path. It is not
-yet a quantitative validation of wake separation distance; that requires
-suitable subsonic characteristic boundaries, steady-state and mesh-convergence
-studies, and automated separation-point extraction.
-
-Run the complete integrated suite against prepared Cartesian and axisymmetric builds
-using the command in [Test runner](test-runner.md#integrated-tests-with-prepared-builds-hpc-or-workstation).
-
 ## Unit and helper tests
+
+`MMSFreestream_constant_CPU` and `MMSFreestream_sutherland_CPU` run the
+one-rank P2/P5 moving/zero-flow RHS profile on six periodic mesh families;
+CUDA builds register corresponding device entries. Existing sustained
+Cartesian/axisymmetric and MMS assertions remain in force.
+
 
 CTest includes configuration, state layout, gas physics, flux, mesh, geometry,
 checkpoint, table lookup, field evaluation and test-infrastructure checks.
@@ -258,6 +323,124 @@ The recipe participates in normal Cartesian/full/integrated regression suites.
 The optional kernel stress tests remain controlled separately by
 `THESEUS_BUILD_KERNEL_STRESS`, default OFF.
 
+
+
+## Explicit physical sources
+
+`SourceTerms_CPU` and `SourceTerms_MPI_CPU` cover independently registered analytic
+sources, composition, dimensions/scalars, domain masks, guards/input preservation,
+configuration/lifecycle errors, persistent preparation with distinct stage time
+and outer step size, and empty systems with null arrays. Missing/empty configuration
+returns no source system. CUDA builds add `SourceTerms_CUDA` and
+`SourceTerms_MPI_CUDA`. Euler forcing is checked against independent derivatives
+of conservative state/physical fluxes; drag against its physical momentum/work laws.
+
+The central **Manufactured source evolution** check verifies Euler/NS RK3 temporal
+convergence, physical-coordinate packing, uniform drag/energy work, serial/MPI and
+selected CPU/CUDA fields. **Periodic CPG Euler MMS spatial convergence** checks P2
+on 6×6, 12×12 and 24×24 grids, total L2 and independent conservative nodal component
+orders, timestep isolation, a source-off negative control and serial/MPI/selected
+CPU/CUDA field parity at `rtol=atol=1e-10`. See [physical sources](source-terms.md)
+and the [manufactured case](../TestCases/Euler/2D/PeriodicMMS/README.md) for equations,
+commands, criteria and limits. Core golden expectations are unchanged.
+
+`SourceKernelLanguageTests` configures the actual source test-target definition in
+its own CMake directory and verifies CUDA language selection for both the fixture
+and source-registration translation unit. It reproduces directory-scoped language
+properties without requiring a CUDA SDK; actual CUDA compilation/runtime remains
+part of the CUDA build and device suite.
+
+`LTEPressureAbort_CPU` checks the fatal pressure-inversion error path in a child
+process, including the original host diagnostic. CUDA builds add
+`LTEPressureAbort_CUDA`, which invokes the same production reporting function in
+a real device kernel and requires a synchronization error from the intentional
+trap. Each child exits separately so the failed device context cannot affect other
+checks. These tests cover failure reporting, not changes to inversion tolerances
+or the secant method; existing table-lookup tests retain success-path coverage.
+
+## Extended Euler MMS diagnostics
+
+`mms-euler-orientation` belongs to the MMS qualification selection of Cartesian/full/integrated and checks three
+matched cyclic orientations on a P2 periodic cube: mapped fields agree at
+rtol=atol=1e-10 and component physical L2 norms at rtol=1e-9/atol=1e-12.
+`EulerOrientationAnalysisTests` verifies coordinate/vector mapping and rejection
+of a perturbed component. Source fixtures cover all 2D/3D cyclic permutations and
+nonunit time scaling against independently differentiated physical fluxes.
+
+The explicitly selected `mms-verification` suite registers a P1–P5 spatial survey
+with five mesh levels plus five dt/2 controls, coupled RK3SSP/RK4 temporal studies,
+and a matched six-production-flux comparison for P2/P4. Expected slopes are shown in the plots.
+Spatial and flux surveys report diagnostics without claiming nominal accuracy.
+The temporal study requires the last two component orders within .15 of the RK
+order and less than1% change from its higher-degree spatial control.
+`EulerSurveyPreparationTests` verifies periodic edge pairing, spatial time controls,
+valid temporal methods/matching forcing and otherwise-identical flux inputs.
+
+
+The quick `euler-build-verification` suite selects `mms-euler-temporal-quick`
+(six temporal cases without spatial-floor controls) and `mms-euler-flux-quick`
+(three P2 meshes per selected flux without half-dt controls). It retains the
+same temporal/spatial order criteria on these previously qualified configurations.
+
+The `euler-mms-qualification` suite selects `mms-euler`, orientation,
+`mms-euler-temporal-qualified` and `mms-euler-flux-qualified`. The latter two
+retain the P17 spatial-floor and half-timestep controls respectively. The broad
+Cartesian/integrated code suite defaults to quick MMS; `--mms-level qualification`
+selects qualification recipes once, without also running their quick subsets.
+All unrelated checks remain selected in either case. PR CI uses the default;
+Nightly explicitly selects qualification. Multiple ranks are supported execution settings;
+no new MMS MPI-parity cases or unit MPI variants are included in this effort.
+Existing MPI tests elsewhere remain unchanged.
+
+The completed [three-regime spatial campaign](mms-verification.md#three-regime-gpu-spatial-matrix)
+contains 270 groups / 1,890 CUDA simulations for Euler, constant CNS and Sutherland
+CNS. The extended matrix recipes accept `--regime subsonic|transonic|supersonic`.
+Headline spatial measurements, order flags and secondary timestep-control outcomes
+are reported separately. The complete dataset does not imply every group attains
+nominal order or that every timestep control passes. These matrices remain opt-in;
+PR CI uses quick MMS coverage and nightly uses qualification.
+
+The extended `mms-euler-matrix` stays opt-in for all/subsets of production fluxes
+and the requested CPU/CUDA backend and rank count. No test edits solver source
+or rebuilds to switch flux or dissipation. See the manufactured-verification guide
+for exact entry points and coverage.
+
+`CanonicalFaceGeometryTests` checks bitwise agreement of conforming tensor-face
+reference points and element Jacobians under coordinate reflection. Freestream
+history reports include diagnostic early/late errors and slopes, in addition
+to their established amplitude gates; a threshold pass alone is not a claim of
+zero error growth.
+
+The freestream controls also include `MMSFreestreamEvolution_CPU`: four short
+P5 periodic moving/resting Euler/CNS cases with every-step native conservative
+DOF checks. See [freestream coverage](axisymmetric-freestream.md#short-periodic-evolution-regression)
+for duration, normalization, acceptance and limitations.
+
+### Local characteristic open boundaries
+
+`LocalCharacteristic_CPU`/`_CUDA` verify the HEGEL-style local reference/pressure
+algebra and frozen total model, supported CPG/LTE conversions and normal/gradient/
+flux behavior. The central `local-characteristic` recipe (axisymmetric build)
+adds reference/radial/total/reverse uniform Euler/CNS channels on one/two ranks,
+including variable-CFL paths,
+and heated/reverse real-LTE chamber runs through1microsecond with retained fields,
+CSV/JSON and complete coordinate-grouped MPI agreement. It preserves old configs
+and golden data; actual CUDA execution, all-Mach transitions and developed-chamber
+validation remain separate evidence.
+
+`plato_LocalCharacteristic_reference`, within the existing ThermoTableTestingSuite,
+checks actual air11 profile/cold-state EOS conversion and LLF flux against independent
+calculations, records the baseline exterior-state flux, and protects matching states.
+No duplicate CTest registration is added.
+
+`frozen-total-inlet` is covered by the same registered local-characteristic CTest
+fixtures and central recipe. Independent signed/oblique root checks distinguish
+it from pressure continuation; incoming/outgoing CPG uniform channels, a small
+pressure perturbation, and real-LTE heated/reverse chamber cases exercise solver
+assembly and one/two-rank agreement. Actual-air11 cold/hot target conversion checks
+run in ThermoTableTestingSuite. This is equation/assembly verification, not proof
+of inward top flow or quantitative HEGEL chamber agreement.
+
 ### Exact rank-count and partition invariance
 
 `RankInvariance_cpu` runs the production P5 Roe Euler and constant-transport CNS
@@ -284,3 +467,11 @@ which compares rank layouts within that backend, not CPU against GPU. This
 regression covers conforming Cartesian 2D CPG DG; it does not qualify arbitrary
 curved/nonconforming/3D meshes, other fluxes, or changes of rank count at restart.
 Freestream preservation remains a separate small-error test.
+
+## Optional PLATO coverage
+
+The runner discovers PLATO support from existing builds, or from the dependency
+prefix for fresh builds. LTE recipes and integrated checks run automatically when
+that support is available. Public installations run the supported checks and list
+excluded PLATO checks in the summary. Enabled checks that fail or lack required
+runtime data report failure. See [Running tests](test-runner.md).
