@@ -31,7 +31,7 @@ def main():
             rho_min=0.5, rho_max=2.0, T_min=200, T_max=2000,
             rho_dist='log', T_dist='log', flow_model='cns',
             nsteps_max=1, final_time=1, dt=1e-7, variable_dt=False,
-            visualize=False, paraview=False, visit=False, check_cfl=False,
+            visualization={"enabled": False}, check_cfl=False,
         )
         base['runTime']['conditions'] = {'initial_conditions': {
             'signature': 1, 'function': 'CompressibleTaylorGreenVortexIC',

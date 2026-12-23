@@ -15,16 +15,15 @@
 
         "precision": 15,
 
-        "visualize": true,
-        "paraview": true,
-        "visit": false,
-        "vis_steps": 100,
-        "initial_save_dt": 1e-2,
-        "refined_save_dt": 1e-2,
-        "refined_trigger": 5.0,
+        "visualization": {
+            "enabled": true,
+            "time_interval": 0.01,
+            "step_interval": 100,
+            "format": "paraview",
+            "directory": "ParaView"
+        },
         "print_interval": 100,
         "output_file_path" : "../../TestCases/Euler/2D/Ramp",
-        "paraview_folder": "ParaView",
 
         "nancheck": true,
         "nancheck_steps": 100,

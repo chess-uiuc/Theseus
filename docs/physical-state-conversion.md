@@ -96,7 +96,7 @@ inverse-energy table ranges. The gas model is constructed once before projection
 On restart, the entire initial-condition selection is unused: it is neither parsed
 nor converted, and loaded conservative values are retained.
 
-Two explicitly physical 2D profiles are available. Both are centered at the origin:
+The following physical 2D profiles use the selected EOS. The blob and vortex are centered at the origin:
 
 ```json
 {"physical_profile": {
@@ -124,6 +124,30 @@ spatial perturbation; simulated pressure/energy come from the selected gas EOS.
 This is a prescribed vortex profile, not a claim of an exact LTE isentropic solution.
 The Cartesian vortex is not an axis-regular meridional flow; choose physically
 appropriate profiles for axisymmetric runs.
+
+A radial profile can also be extruded along the axial coordinate:
+
+```json
+{"physical_profile": {
+  "type": "radial-profile", "file": "Tuvw_jet_inlet_profile.dat",
+  "flag": 0, "pressure": 10000
+}}
+```
+
+This reads the same six-column, block-labelled file as the radial-profile boundary.
+It linearly interpolates static temperature and axial/radial velocity versus
+`abs(y)` and is independent of `x`. Swirl is ignored in this 2D formulation.
+Density and total energy are obtained through the selected EOS at the specified
+static pressure. Below the first radius, temperature and axial velocity are held
+constant and radial velocity tends linearly to zero on the axis. Beyond the last
+radius, the last temperature and velocities are held constant. On negative y,
+radial velocity changes sign. The outer continuation is an initialization rule;
+it does not alter boundary-profile coverage requirements.
+
+`run_theseus.sh` resolves the file relative to the original case JSON, including
+when using copied scripts and a separate run directory. This initializer only
+applies to a fresh start; loading a checkpoint bypasses it. It is an initial guess,
+not an assertion of a steady solution or guaranteed high-order admissibility.
 
 `LTEVortexIC`, `LTEBlobIC`, and other registered conservative functions return
 conservative values directly. The `cpg_state` form requires 2D CPG. The explicit

@@ -42,9 +42,7 @@ def base_config(source: Path) -> dict:
     runtime = config["runTime"]
     runtime.update({
         "mesh_file": str((case / "LidDrivenCavity.msh").resolve()),
-        "visualize": False,
-        "paraview": False,
-        "visit": False,
+        "visualization": {"enabled": False},
         "clock_simulation": False,
         # The variable-DT assertion concerns the estimate made before the
         # first ODE step.  Existing solution-regression cases own evolution

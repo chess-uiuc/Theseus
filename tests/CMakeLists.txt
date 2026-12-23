@@ -20,6 +20,19 @@
 # Unit testing self-test suite
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
+add_executable(local_characteristic_tests local_characteristic_tests.cpp)
+target_include_directories(local_characteristic_tests PRIVATE ${PROJECT_SOURCE_DIR}/include)
+target_link_libraries(local_characteristic_tests PRIVATE ${THESEUS_MFEM_TARGET} MPI::MPI_CXX)
+add_test(NAME LocalCharacteristic_CPU COMMAND local_characteristic_tests cpu)
+if(ENABLE_CUDA)
+  set_source_files_properties(local_characteristic_tests.cpp PROPERTIES LANGUAGE CUDA)
+  target_include_directories(local_characteristic_tests PRIVATE ${MPI_CXX_INCLUDE_DIRS})
+  target_compile_options(local_characteristic_tests PRIVATE
+    $<$<COMPILE_LANGUAGE:CUDA>:--expt-extended-lambda --expt-relaxed-constexpr>)
+  add_test(NAME LocalCharacteristic_CUDA COMMAND local_characteristic_tests cuda)
+endif()
+
+
 add_test(NAME NumericalFluxRegressionCheckerTests
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/numflux_regression_checker_tests.py)
 
@@ -93,6 +106,35 @@ target_link_libraries(state_tests PRIVATE ${THESEUS_MFEM_TARGET} MPI::MPI_CXX)
 add_test(NAME StateTestingSuite COMMAND state_tests)
 
 # Visualization configuration tests
+add_executable(progress_report_tests unit_test_main.cpp progress_report_tests.cpp)
+target_include_directories(progress_report_tests PRIVATE ${PROJECT_SOURCE_DIR}/include)
+target_link_libraries(progress_report_tests PRIVATE MPI::MPI_CXX)
+add_test(NAME ProgressReportTests COMMAND progress_report_tests)
+
+add_executable(output_intervals_tests
+   unit_test_main.cpp
+   output_intervals_tests.cpp
+   output_config_tests.cpp
+   ${PROJECT_SOURCE_DIR}/src/OutputConfig.cpp
+)
+
+target_include_directories(output_intervals_tests
+    PRIVATE ${PROJECT_SOURCE_DIR}/include
+)
+
+add_test(NAME OutputIntervalsTests COMMAND output_intervals_tests)
+
+add_executable(output_schedule_tests
+   unit_test_main.cpp
+   output_schedule_tests.cpp
+)
+
+target_include_directories(output_schedule_tests
+    PRIVATE ${PROJECT_SOURCE_DIR}/include
+)
+
+add_test(NAME OutputScheduleTests COMMAND output_schedule_tests)
+
 add_executable(visualization_config_tests
    unit_test_main.cpp
    visualization_config_tests.cpp
@@ -614,7 +656,6 @@ if(NOT AXISYMMETRIC)
   endif()
   add_test(NAME CNSGradient_CPU COMMAND cns_gradient_tests cpu)
 endif()
-
 
 # A constant-forcing configuration must reject a variable-transport build.
 add_executable(cns_transport_mismatch_tests mms/trigonometric_cns_tests.cpp

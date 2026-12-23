@@ -1,14 +1,45 @@
 # Visualization output
 
-Theseus writes visualization data when `runTime.visualize` is `true`. The
+Theseus writes visualization data when `runTime.visualization.enabled` is `true`. The
 `runTime.visualization.fields` array controls which solution fields are included:
 
 ```json
-"visualize": true,
 "visualization": {
+  "enabled": true,
+  "time_interval": 1e-6,
   "fields": ["density", "velocity", "pressure"]
 }
 ```
+
+Configure output cadence in that same `visualization` object:
+
+| Setting | Meaning | When omitted |
+| --- | --- | --- |
+| `enabled` | Enable visualization output. | Disabled |
+| `time_interval` | Positive simulation-time interval at global `N × interval` times. | No time trigger |
+| `step_interval` | Positive integer interval at absolute `N × interval` cycles. | No step trigger |
+| `directory` | Collection directory relative to `output_file_path` unless absolute. | `ParaView`, or `VisIt` for VisIt format |
+| `format` | `paraview` or `visit`. | `paraview` |
+
+There is no implicit periodic frequency. Specify only `time_interval` for purely
+time-based output, only `step_interval` for step-based output, or both for their
+union. Coincident events produce one write. Step writes never advance the time
+target. Before taking a step, Theseus shortens it if necessary to land on the next
+simulation-time output. For example, at time 0.8 microseconds, a proposed step of
+0.7 microseconds becomes 0.2 microseconds to reach output at 1 microsecond.
+The next step is chosen again from the configured fixed timestep or CFL policy
+and the next output target.
+
+Time and cycle grids continue globally across restart. With `time_interval=1e-6`,
+output times are 1e-6, 2e-6, and so on, independent of the restart time. With
+`step_interval=1000`, cycles are 1000, 2000, and so on, independent of the restart
+cycle.
+
+An enabled fresh start writes cycle zero. A restart, including from cycle zero,
+does not write merely because it loaded a state. Clean completion writes the
+final state if steps occurred since the last visualization write. Enabled output
+with no intervals therefore writes just the fresh initial and newly advanced
+final state. Wallclock intervals apply only to checkpoints.
 
 Supported selections and output array names are:
 
@@ -104,3 +135,20 @@ in 1D/2D/3D. `DerivedVisualizationIntegration` checks emitted CPG/LTE fields aga
 individual gas-model queries, both ParaView mesh modes, VisIt output, selected fields,
 two-rank MPI and conservative restart. The integration test honors
 `PHYSICAL_STATE_TEST_DEVICE` for device runs.
+
+## Deprecated visualization settings
+
+The top-level `runTime` keys `visualize`, `initial_save_dt`, `vis_steps` and
+`paraview_folder` map to `visualization.enabled`, `visualization.time_interval`,
+`visualization.step_interval` and `visualization.directory`. Old `visit`/`paraview`
+flags map to `visualization.format`; VisIt retains its legacy precedence when
+both flags were supplied. Each deprecated key produces a migration warning.
+
+Omitted legacy frequencies create no trigger. Move old frequency settings to the
+new object together; mixing old and new interval settings is rejected. Duplicate
+old/new enable, directory or format controls are also errors.
+
+For inputs containing `refined_save_dt` or `refined_trigger`, replace the old
+frequency settings with one explicit `visualization.time_interval`. Equal explicit
+initial/refined intervals are accepted with migration warnings; differing intervals
+produce an error explaining how to migrate the input.

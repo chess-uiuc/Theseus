@@ -3,6 +3,7 @@
 #pragma once
 #include "PhysicalState.hpp"
 #include "PhysicalProfiles.hpp"
+#include "RadialProfile.hpp"
 #include "json.hpp"
 #include <set>
 
@@ -55,6 +56,29 @@ inline PhysicalStateFunction ParsePhysicalProfile(const nlohmann::json &profile,
   if (layout.dim != 2) throw std::invalid_argument("physical_profile requires 2D");
   if (!profile.is_object()) throw std::invalid_argument("physical_profile must be an object");
   const auto type = profile.at("type").get<std::string>();
+  if (type == "radial-profile")
+    {
+      const std::set<std::string> keys{"type", "file", "flag", "pressure"};
+      for (const auto &entry : profile.items())
+        {
+          if (!keys.count(entry.key()))
+            {
+              throw std::invalid_argument("unsupported radial profile field '" + entry.key() + "'");
+            }
+        }
+      const auto pressure = profile.at("pressure").get<mfem::real_t>();
+      RequirePositiveFinite(pressure, "Radial profile pressure");
+      const auto samples = RadialProfile::Read(profile.at("file").get<std::string>(),
+                                                profile.value("flag", 0));
+      return [samples, pressure](const mfem::Vector &x) -> PhysicalStateInput
+        {
+          // Extrude in x. Beyond the final radial sample, retain its primitives.
+          const auto radius = std::min(std::abs(x[1]), samples.rows.back()[0]);
+          const auto values = samples.Evaluate(radius);
+          const auto radial_velocity = x[1] < 0 ? -values[3] : values[3];
+          return {PressureTemperature{pressure, values[1]}, {values[2], radial_velocity}};
+        };
+    }
   const std::set<std::string> blob_keys{"type", "radius", "pressure", "ambient_temperature", "peak_temperature"};
   const std::set<std::string> vortex_keys{"type", "radius", "speed", "strength", "density", "temperature", "shape_gamma", "shape_gas_constant"};
   if (type != "thermal-blob" && type != "vortex")

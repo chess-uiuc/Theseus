@@ -16,22 +16,21 @@
 
         "precision": 15,
 
-        "visualize": true,
-        "paraview": true,
-        "visit": false,
-        "vis_steps": 1500,
-        "initial_save_dt": 1e-4,
-        "refined_save_dt": 1e-4,
-        "refined_trigger_t": 5.0,
+        "visualization": {
+            "enabled": true,
+            "time_interval": 0.0001,
+            "step_interval": 1500,
+            "format": "paraview",
+            "directory": "ParaView"
+        },
         "print_interval": 10,
         "output_file_path" : "../../TestCases/Euler/2D/Nagashima_Ramjet/TR0",
-        "paraview_folder" : "ParaView",
 
-        "checkpoint_dt": 0.02,
-        "checkpoints_folder": "Checkpoints",
-        "checkpoint_cycle": 900000,
-        "checkpoint_save": false,
-        "checkpoint_load": false,
+        "checkpoint": {
+            "enabled": false,
+            "time_interval": 0.02,
+            "directory": "Checkpoints"
+        },
 
         "nancheck": true,
         "nancheck_steps": 10,

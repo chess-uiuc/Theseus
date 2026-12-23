@@ -56,7 +56,8 @@ def prepare(output, coarse=False, final_time=1e-7, dt=1e-9,
     if database is not None:
         runtime["database_path"] = str(Path(database).resolve())
     runtime.update(output_file_path=str(output), final_time=final_time, dt=dt,
-                   initial_save_dt=final_time / 10, print_interval=100, vis_steps=1000)
+                   print_interval=100)
+    runtime["visualization"].update(time_interval=final_time / 10, step_interval=1000)
     path = output / "config.json"
     path.write_text(json.dumps(config, indent=2) + "\n")
     return path

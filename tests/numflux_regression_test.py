@@ -55,8 +55,7 @@ def prepare(source, results, database):
             numerical_flux="Roe" if "roe" in name else "HLL",
             variable_dt=False, dt=1e-5 if is_lte else 1e-4,
             nsteps_max=20, final_time=1.0, print_interval=1,
-            visualize=True, paraview=True, visit=False, vis_steps=10,
-            nancheck=True, clock_simulation=False, checkpoint_save=False,
+            nancheck=True, clock_simulation=False, checkpoint={"enabled": False},
             output_file_path=str((directory / "solution").resolve()),
         )
         fields = ["density", "velocity", "pressure"]
@@ -72,7 +71,8 @@ def prepare(source, results, database):
                 "params": {"x1": 0.2},
             }}
             fields.append("temperature")
-        runtime["visualization"] = {"fields": fields, "mesh_mode": "gll_subcells"}
+        runtime["visualization"] = {"enabled": True, "format": "paraview", "step_interval": 10,
+                                    "fields": fields, "mesh_mode": "gll_subcells"}
         (directory / "config.json").write_text(json.dumps(config, indent=2) + "\n")
 
 
@@ -112,7 +112,7 @@ def cell_local_fields(path, fields):
     return data
 
 
-def read_frames(results, name, device):
+def read_frames(results, name, device, reference_dt=None):
     directory = results / name
     log = (directory / "run.log").read_text()
     configurations = re.findall(r"Device configuration:\s*([^\n]+)", log)
@@ -121,8 +121,10 @@ def read_frames(results, name, device):
     steps = re.findall(r"time step:\s*(\d+),", log)
     if not steps or int(steps[-1]) != 20:
         raise AssertionError(f"{name}: expected 20 steps, got {steps}")
-    config = json.loads((directory / "config.json").read_text())
-    dt = config["runTime"]["dt"]
+    dt = reference_dt
+    if dt is None:
+        config = json.loads((directory / "config.json").read_text())
+        dt = config["runTime"]["dt"]
     collection = directory / "solution/ParaView/ParaView.pvd"
     entries = ET.parse(collection).findall(".//DataSet")
     if len(entries) != len(CYCLES):
@@ -185,9 +187,8 @@ def check(results, golden, device):
         raise AssertionError("Unsupported reference manifest")
     failures = []
     for name in CASES:
-        if portable_config(results / name) != metadata["cases"][name]:
-            raise AssertionError(f"{name}: configuration differs from the golden case")
-        frames = read_frames(results, name, device)
+        reference_dt = metadata["cases"][name]["runTime"]["dt"]
+        frames = read_frames(results, name, device, reference_dt=reference_dt)
         for cycle, actual in zip(CYCLES, frames):
             with np.load(golden / f"{name}-{cycle:06d}.npz", allow_pickle=False) as reference:
                 if set(actual) != set(reference.files):

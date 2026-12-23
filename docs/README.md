@@ -12,6 +12,12 @@ pip install mdviewer
 Another viable option which actually renders the pages more reliably is the free
 open source version of VSCode called [vscodium](https://vscodium.com/).
 
+- [Manufactured Euler/CNS verification](mms-verification.md): multidirectional 2D/3D
+  cases, complete three-regime spatial evidence, temporal studies and exportable plots.
+- [HPC MMS workflow](mms-hpc.md): builds, job arrays, analysis and data collection.
+- [MMS mesh sensitivity](mms-mesh-sensitivity.md): graded, rotated, sheared and seeded-jitter cells.
+- [MMS capability inventory](mms-inventory.md): implementation, tests and documentation.
+
 ## Using Theseus
 
 The top-level [README](../README.md) covers dependency installation, building,
@@ -29,6 +35,24 @@ Theseus uses `CMake` for its build infrastructure.  Details on building and inst
 Theseus and its TPLs may be found in [Build & Install](build-install.md).
 
 For a complete batch-job example, see [Run an example on HPC](hpc-example.md).
+
+- [Timestepping and status reports](timestepping.md): timestep/CFL selection,
+  progress intervals and elapsed-time/steps-per-second reporting.
+- [Visualization output](visualization.md): enable visualization, select output
+  fields, and understand the available field names.
+- [Physical states and profiles](physical-state-conversion.md): selected-EOS initial
+  conditions and exterior/profile boundary inputs
+- [Migrating physical inputs](physical-state-migration.md): CPG/LTE compatibility,
+  table coverage and a runnable LTE chamber example
+- [Helmholtz LTE and LTEEC](helmholtz-eos.md): build requirements, configuration,
+  table bounds and transport choices
+- General input-file reference (coming soon)
+- [Checkpoints and restarts](checkpoints.md): save solution state, validate
+  restart compatibility, and resume a run through the standard helper
+- [Axisymmetric formulation](axisymmetry.md): configure swirl-free cylindrical
+  Euler/CNS runs and understand their verification status
+- [Performance comparison](performance-comparison.md): compare timestep and
+  construct-level timings across two or more compatible builds
 
 ## Theory
 
@@ -78,3 +102,5 @@ inventory and exact regression tolerances.
 
 - [Explicit physical source terms](source-terms.md): prescribed rates, manufactured
   solutions and optional source preparation.
+
+- [Local characteristic open boundaries: equations, inputs, gaps and tests](local-characteristic-boundaries.md)

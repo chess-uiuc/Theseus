@@ -16,32 +16,28 @@
 
         "precision": 15,
 
-        "visualize": true,
-        "visualization":
-        {
-            "fields":
-            [
+        "visualization": {
+            "enabled": true,
+            "time_interval": 0.001,
+            "step_interval": 1000000000,
+            "format": "paraview",
+            "fields": [
                 "density",
                 "velocity",
                 "pressure",
                 "blending_coefficient"
             ],
             "mesh_mode": "gll_subcells"
-        },        
-        "paraview":true,
-        "visit": false,
-        "vis_steps": 1000000000,
-        "initial_save_dt": 1e-3,
-        "refined_save_dt": 1e-3,
-        "refined_trigger": 1e-3,
+        },
+
         "output_file_path" : "Output-16-7",
         "print_interval": 1000,
 
-        "checkpoint_dt": 0.1,
-        "checkpoints_folder": "Checkpoints",
-        "checkpoint_cycle": 740001,
-        "checkpoint_save": true,
-        "checkpoint_load": false,
+        "checkpoint": {
+            "enabled": true,
+            "time_interval": 0.1,
+            "directory": "Checkpoints"
+        },
 
         "nancheck": true,
 

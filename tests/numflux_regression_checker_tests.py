@@ -95,6 +95,56 @@ class NumericalFluxCheckerTests(unittest.TestCase):
         with redirect_stdout(io.StringIO()), self.assertRaisesRegex(AssertionError, "Golden comparison failed"):
             regression.check(results, golden, "cpu")
 
+    def test_io_schema_and_scheduling_do_not_replace_numerical_comparisons(self):
+        results, golden = self.dataset()
+        manifest = golden / "manifest.json"
+        metadata = json.loads(manifest.read_text())
+        for name in regression.CASES:
+            metadata["cases"][name]["runTime"].update(
+                visualize=True, paraview=True, visit=False, vis_steps=10,
+                checkpoint_save=False, checkpoint_load=False, checkpoint_cycle=1)
+            path = results / name / "config.json"
+            config = json.loads(path.read_text())
+            config["runTime"].update(
+                visualization={"enabled": True, "format": "paraview", "step_interval": 10},
+                checkpoint={"enabled": False, "wallclock_interval_seconds": 600})
+            path.write_text(json.dumps(config))
+        manifest.write_text(json.dumps(metadata))
+        original_manifest = manifest.read_bytes()
+        with redirect_stdout(io.StringIO()):
+            regression.check(results, golden, "cpu")
+        self.assertEqual(manifest.read_bytes(), original_manifest)
+
+        path = results / regression.CASES[0] / "solution/ParaView/Cycle000020/data.vtu"
+        mesh = pv.read(path)
+        mesh.point_data["Velocity"][0, 0] += 0.01
+        mesh.save(path)
+        with redirect_stdout(io.StringIO()), self.assertRaisesRegex(AssertionError, "Golden comparison failed"):
+            regression.check(results, golden, "cpu")
+
+    def test_incidental_configuration_changes_do_not_reject_matching_results(self):
+        results, golden = self.dataset()
+        path = results / regression.CASES[0] / "config.json"
+        config = json.loads(path.read_text())
+        config["runTime"].update(print_interval=5, clock_simulation=False)
+        path.write_text(json.dumps(config))
+        with redirect_stdout(io.StringIO()):
+            regression.check(results, golden, "cpu")
+
+    def test_output_times_must_match_reference_times_not_changed_input_dt(self):
+        results, golden = self.dataset()
+        case = results / regression.CASES[0]
+        path = case / "config.json"
+        config = json.loads(path.read_text())
+        config["runTime"]["dt"] *= 2
+        path.write_text(json.dumps(config))
+        collection = case / "solution/ParaView/ParaView.pvd"
+        collection.write_text(collection.read_text().replace('timestep="0.001"', 'timestep="0.002"')
+                              .replace('timestep="0.002" file="Cycle000020',
+                                       'timestep="0.004" file="Cycle000020'))
+        with self.assertRaisesRegex(AssertionError, "incorrect time"):
+            regression.check(results, golden, "cpu")
+
     def test_nonfinite_field_fails(self):
         path = self.root / "nonfinite.vtu"
         mesh = self.mesh()

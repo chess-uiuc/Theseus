@@ -472,6 +472,7 @@ def integrated_commands(run, manifest, builds):
          'lte_tgv_device_integration_test.py', ['--database', str(Path(manifest.get('prefix') or '.') / 'database'),
           '--gas-model', 'lte_helmholtz', '--numerical-flux', 'Pirozzoli', '--mixture', 'air5']),
         ('restart', 'Cartesian Checkpoint Restart', 'standard', 'restart_integration_test.py', []),
+        ('output-schedule', 'Explicit output schedules', 'standard', 'output_schedule_integration_test.py', []),
         ('initial-state', 'Physical Initial States', 'standard', 'physical_initial_state_integration_test.py', ['--database', str(Path(manifest.get('prefix') or '.') / 'database')]),
         ('visualization', 'Derived Visualization', 'standard', 'derived_visualization_integration_test.py',
          ['--database', str(Path(manifest.get('prefix') or '.') / 'database'), '--reference', str(builds['standard'] / 'tests/table_lookup_tests')]),
