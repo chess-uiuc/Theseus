@@ -67,7 +67,7 @@ def prepare(source, results, axisymmetric=True):
             runtime.update(order=2, mesh_file=str(mesh.resolve()), flow_model=model,
                            gas_model='cpg', R_gas=1.0, gamma=1.4, mu=0.006, Pr=0.72,
                            variable_dt=False, dt=DT, final_time=FINAL_TIME,
-                           nsteps_max=5002, print_interval=500, nancheck_steps=1,
+                           nsteps_max=-1, print_interval=500, nancheck_steps=1,
                            visualize=True, paraview=True, visit=False, vis_steps=500,
                            initial_save_dt=0.5, refined_save_dt=0.5,
                            output_file_path=str(case.resolve()), alpha_max=0.0,
