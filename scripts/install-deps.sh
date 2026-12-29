@@ -14,14 +14,45 @@ INSTALL_HYPRE="${INSTALL_HYPRE:-YES}"
 INSTALL_MFEM="${INSTALL_MFEM:-YES}"
 INSTALL_PLATO="${INSTALL_PLATO:-NO}"
 INSTALL_DATABASE="${INSTALL_DATABASE:-NO}"
+INSTALL_FLUX="${INSTALL_FLUX:-NO}"
 GKLIB_PREFIX="${GKLIB_PREFIX:-$PREFIX}"
 
-for setting in INSTALL_GKLIB INSTALL_METIS INSTALL_HYPRE INSTALL_MFEM INSTALL_PLATO INSTALL_DATABASE; do
+for setting in INSTALL_GKLIB INSTALL_METIS INSTALL_HYPRE INSTALL_MFEM INSTALL_PLATO INSTALL_DATABASE INSTALL_FLUX; do
   case "${!setting}" in
     YES|NO) ;;
     *) echo "ERROR: $setting must be YES or NO" >&2; exit 2 ;;
   esac
 done
+
+# Explicit selection overrides the default package set. Existing INSTALL_* flags
+# remain supported when --only is absent.
+action="${1:-all}"
+if [[ $# -gt 0 ]]; then shift; fi
+case "$action" in
+  prepare|build|all) ;;
+  *) echo "Usage: $0 [prepare|build|all] [--only package[,package...]]" >&2; exit 2 ;;
+esac
+if [[ $# -gt 0 ]]; then
+  if [[ $# -ne 2 || "$1" != --only || -z "$2" ]]; then
+    echo "Usage: $0 [prepare|build|all] [--only package[,package...]]" >&2
+    exit 2
+  fi
+  INSTALL_GKLIB=NO INSTALL_METIS=NO INSTALL_HYPRE=NO INSTALL_MFEM=NO
+  INSTALL_PLATO=NO INSTALL_DATABASE=NO INSTALL_FLUX=NO
+  IFS=',' read -r -a requested_packages <<< "$2"
+  for package in "${requested_packages[@]}"; do
+    case "$package" in
+      gklib|GKlib) INSTALL_GKLIB=YES ;;
+      metis|METIS) INSTALL_METIS=YES ;;
+      hypre) INSTALL_HYPRE=YES ;;
+      mfem) INSTALL_MFEM=YES ;;
+      plato) INSTALL_PLATO=YES ;;
+      database) INSTALL_DATABASE=YES ;;
+      flux|Flux) INSTALL_FLUX=YES ;;
+      *) echo "ERROR: Unknown package '$package' in --only" >&2; exit 2 ;;
+    esac
+  done
+fi
 
 selected_packages=()
 [[ "$INSTALL_GKLIB" == NO ]] || selected_packages+=(GKlib)
@@ -30,6 +61,7 @@ selected_packages=()
 [[ "$INSTALL_MFEM" == NO ]] || selected_packages+=(mfem)
 [[ "$INSTALL_PLATO" == NO ]] || selected_packages+=(plato)
 [[ "$INSTALL_DATABASE" == NO ]] || selected_packages+=(database)
+[[ "$INSTALL_FLUX" == NO ]] || selected_packages+=(Flux)
 
 JOBS="${JOBS:-4}"
 DEVICE="${DEVICE:-cpu}"       # cpu, cuda, hip
@@ -57,6 +89,16 @@ PLATO_REF="${PLATO_REF:-main}"
 
 THERMO_DATABASE_REPO="${THERMO_DATABASE_REPO:-https://github.com/chess-uiuc/database.git}"
 THERMO_DATABASE_REF="${THERMO_DATABASE_REF:-main}"
+
+# There is no published default repository for the extracted Flux library yet.
+# Set FLUX_REPO to a local Git repository (or its eventual remote location).
+FLUX_REPO="${FLUX_REPO:-}"
+FLUX_REF="${FLUX_REF:-HEAD}"
+FLUX_BUILD_TYPE="${FLUX_BUILD_TYPE:-Release}"
+if [[ "$INSTALL_FLUX" == YES && "$action" != build && -z "$FLUX_REPO" ]]; then
+  echo "ERROR: Set FLUX_REPO to the Flux Git repository when preparing Flux." >&2
+  exit 2
+fi
 
 mkdir -p "$SRC_DIR" "$BUILD_DIR" "$PREFIX" "$LOG_DIR"
 
@@ -89,9 +131,12 @@ record_system_info() {
     echo "PREFIX: $PREFIX"
     echo "LOG_DIR: $LOG_DIR"
     echo "JOBS: $JOBS"
-    for setting in INSTALL_GKLIB INSTALL_METIS INSTALL_HYPRE INSTALL_MFEM INSTALL_PLATO INSTALL_DATABASE; do
+    for setting in INSTALL_GKLIB INSTALL_METIS INSTALL_HYPRE INSTALL_MFEM INSTALL_PLATO INSTALL_DATABASE INSTALL_FLUX; do
       echo "$setting: ${!setting}"
     done
+    echo "FLUX_REPO: $FLUX_REPO"
+    echo "FLUX_REF: $FLUX_REF"
+    echo "FLUX_BUILD_TYPE: $FLUX_BUILD_TYPE"
     echo "DEVICE: $DEVICE"
     echo "CUDA_ARCH: $CUDA_ARCH"
     echo "HIP_ARCH: $HIP_ARCH"
@@ -119,7 +164,7 @@ clone_or_update() {
   fi
 
   cd "$dir"
-  run_logged "fetch-$(basename "$dir")" git fetch origin "$ref"
+  run_logged "fetch-$(basename "$dir")" git fetch "$repo" "$ref"
   run_logged "checkout-$(basename "$dir")" git checkout --detach FETCH_HEAD
   # run_logged "fetch-$(basename "$dir")" git fetch --all --tags
   # run_logged "checkout-$(basename "$dir")" git checkout "$ref"
@@ -276,6 +321,19 @@ build_mfem() {
   cd - >/dev/null
 }
 
+build_flux() {
+  # Flux workers use host execution, including with a CUDA-enabled MFEM.
+  # Use the same installed MFEM/MPI as Theseus; do not build a second MFEM.
+  run_logged "flux-cmake" cmake -S "$SRC_DIR/Flux" -B "$BUILD_DIR/Flux" \
+    "-DCMAKE_BUILD_TYPE=$FLUX_BUILD_TYPE" \
+    "-DCMAKE_C_COMPILER=$CC" "-DCMAKE_CXX_COMPILER=$CXX" \
+    "-DCMAKE_INSTALL_PREFIX=$PREFIX" \
+    "-DCMAKE_PREFIX_PATH=$PREFIX${CMAKE_PREFIX_PATH:+;$CMAKE_PREFIX_PATH}" \
+    -DFLUX_WITH_PRECICE=OFF -DFLUX_BUILD_REFERENCE=OFF -DBUILD_TESTING=OFF
+  run_logged "flux-build" cmake --build "$BUILD_DIR/Flux" --parallel "$JOBS"
+  run_logged "flux-install" cmake --install "$BUILD_DIR/Flux"
+}
+
 record_final_summary() {
   log ""
   log "Installed TPL prefix:"
@@ -299,12 +357,13 @@ prepare_sources() {
       mfem) clone_or_update "$MFEM_REPO" "$MFEM_REF" "$SRC_DIR/mfem" ;;
       plato) clone_or_update "$PLATO_REPO" "$PLATO_REF" "$SRC_DIR/plato" ;;
       database) clone_or_update "$THERMO_DATABASE_REPO" "$THERMO_DATABASE_REF" "$SRC_DIR/database" ;;
+      Flux) clone_or_update "$FLUX_REPO" "$FLUX_REF" "$SRC_DIR/Flux" ;;
     esac
   done
 
   # This file identifies the exact sources and build configuration.
   {
-    for setting in INSTALL_GKLIB INSTALL_METIS INSTALL_HYPRE INSTALL_MFEM INSTALL_PLATO INSTALL_DATABASE; do
+    for setting in INSTALL_GKLIB INSTALL_METIS INSTALL_HYPRE INSTALL_MFEM INSTALL_PLATO INSTALL_DATABASE INSTALL_FLUX; do
       printf '%s=%s\n' "$setting" "${!setting}"
     done
     printf 'CMAKE_PREFIX_PATH=%s\nGKLIB_PREFIX=%s\nMETIS_DIR=%s\nHYPRE_DIR=%s\n' \
@@ -315,6 +374,7 @@ prepare_sources() {
         "$(git -C "$SRC_DIR/$name" rev-parse HEAD)"
     done
 
+    printf 'FLUX_REPO=%s\nFLUX_REF=%s\nFLUX_BUILD_TYPE=%s\n' "$FLUX_REPO" "$FLUX_REF" "$FLUX_BUILD_TYPE"
     printf 'DEVICE=%s\nCUDA_ARCH=%s\nHIP_ARCH=%s\n' \
       "$DEVICE" "$CUDA_ARCH" "$HIP_ARCH"
 
@@ -354,12 +414,13 @@ build_sources() {
       mfem) build_mfem ;;
       plato) build_plato ;;
       database) build_thermo_database ;;
+      Flux) build_flux ;;
     esac
   done
   record_final_summary
 }
 
-case "${1:-all}" in
+case "$action" in
   prepare)
     prepare_sources
     ;;

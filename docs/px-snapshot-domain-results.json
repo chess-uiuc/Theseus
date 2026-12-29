@@ -1,0 +1,365 @@
+{
+  "status": "FAIL",
+  "relative_change_limit": 0.01,
+  "comparisons": {
+    "radial": {
+      "coarse": {
+        "current": {
+          "E": 0.026787012373912938,
+          "B": 0.02393869476425022,
+          "heating": 0.03693980505162537,
+          "force": 0.03659524070756661,
+          "power": 0.041744133140410034,
+          "axial_force": 0.05805804926873065,
+          "radial_force": 0.03652252011519053
+        },
+        "power": {
+          "E": 0.015958151184686895,
+          "B": 0.013827228974532629,
+          "heating": 0.00913292233794387,
+          "force": 0.008919631664138969,
+          "current": 0.021549125992857743,
+          "axial_force": 0.030751563351243037,
+          "radial_force": 0.008791641768784011
+        }
+      },
+      "fine": {
+        "current": {
+          "E": 0.026801637525807036,
+          "B": 0.023942770412418678,
+          "heating": 0.036938772644306464,
+          "force": 0.036598346294047304,
+          "power": 0.04174106051951676,
+          "axial_force": 0.05784634150483938,
+          "radial_force": 0.036525167112060664
+        },
+        "power": {
+          "E": 0.015973246237328147,
+          "B": 0.013828718993260183,
+          "heating": 0.009128053504626215,
+          "force": 0.008917754167880635,
+          "current": 0.021547488212324994,
+          "axial_force": 0.03051651113418121,
+          "radial_force": 0.008789491400240214
+        }
+      },
+      "resolution_stability": {
+        "current": {
+          "E": 3.637739378876358e-05,
+          "B": 3.44556842350947e-05,
+          "heating": 0.00038734889296002394,
+          "force": 0.0003722557518271891,
+          "axial_force": 0.0010207328068739749,
+          "radial_force": 0.0003690062293684991,
+          "power": 0.00012101316183350711
+        },
+        "power": {
+          "E": 4.175313149036515e-05,
+          "B": 3.4340436037400393e-05,
+          "heating": 0.00010381374024463767,
+          "force": 0.0001051171634561163,
+          "axial_force": 0.00047360722624325766,
+          "radial_force": 0.00010237658873609832,
+          "current": 2.8739455593906297e-05
+        }
+      },
+      "maximum_fine_relative_change": 0.05784634150483938,
+      "maximum_stability_relative_change": 0.0010207328068739749,
+      "source_goal_status": "FAIL",
+      "status": "FAIL"
+    },
+    "upstream": {
+      "coarse": {
+        "current": {
+          "E": 5.068102316630925e-05,
+          "B": 4.558722882509631e-05,
+          "heating": 6.338713930036219e-05,
+          "force": 6.028498702134162e-05,
+          "power": 6.079500191635834e-05,
+          "axial_force": 0.0002982676874522509,
+          "radial_force": 5.8459735621691806e-05
+        },
+        "power": {
+          "E": 4.120968261039681e-05,
+          "B": 3.914861452655932e-05,
+          "heating": 4.654917745270619e-05,
+          "force": 4.505839820270492e-05,
+          "current": 3.039888704203797e-05,
+          "axial_force": 0.00027080256536706816,
+          "radial_force": 4.300169314990463e-05
+        }
+      },
+      "fine": {
+        "current": {
+          "E": 5.068581077787797e-05,
+          "B": 4.5590478102624706e-05,
+          "heating": 6.337267700768878e-05,
+          "force": 6.027552033162384e-05,
+          "power": 6.07918310033817e-05,
+          "axial_force": 0.0002959105614398665,
+          "radial_force": 5.844557766657057e-05
+        },
+        "power": {
+          "E": 4.121195430963736e-05,
+          "B": 3.914954376030053e-05,
+          "heating": 4.654224151979339e-05,
+          "force": 4.507072320051405e-05,
+          "current": 3.0397301464590853e-05,
+          "axial_force": 0.00026856513980933513,
+          "radial_force": 4.301077514751266e-05
+        }
+      },
+      "resolution_stability": {
+        "current": {
+          "E": 5.05697340753576e-08,
+          "B": 6.095288506066386e-08,
+          "heating": 6.900421668863215e-07,
+          "force": 6.18786463643021e-07,
+          "axial_force": 4.121504177260171e-06,
+          "radial_force": 5.830244017345029e-07,
+          "power": 1.7474096319306736e-07
+        },
+        "power": {
+          "E": 6.697464108759271e-08,
+          "B": 7.931018639166765e-08,
+          "heating": 5.371563882263379e-07,
+          "force": 5.394266863132071e-07,
+          "axial_force": 3.997666323553278e-06,
+          "radial_force": 5.003664947079022e-07,
+          "current": 4.1218314333059145e-08
+        }
+      },
+      "maximum_fine_relative_change": 0.0002959105614398665,
+      "maximum_stability_relative_change": 4.121504177260171e-06,
+      "source_goal_status": "PASS",
+      "status": "PASS"
+    },
+    "downstream": {
+      "coarse": {
+        "current": {
+          "E": 0.0003838798633803897,
+          "B": 0.0002819210752758426,
+          "heating": 2.5407902141175696e-05,
+          "force": 2.3661940775710666e-05,
+          "power": 3.7683853423509106e-05,
+          "axial_force": 3.9986566524263075e-05,
+          "radial_force": 2.360611950872786e-05
+        },
+        "power": {
+          "E": 0.000383185101613007,
+          "B": 0.0002814982641454478,
+          "heating": 2.759685219245527e-05,
+          "force": 2.5779715143742393e-05,
+          "current": 1.8842459256651622e-05,
+          "axial_force": 4.3468144545306894e-05,
+          "radial_force": 2.5719315749297218e-05
+        }
+      },
+      "fine": {
+        "current": {
+          "E": 0.00038441243877714845,
+          "B": 0.00028209763691732187,
+          "heating": 2.542028307935455e-05,
+          "force": 2.369643992016869e-05,
+          "power": 3.771173768318814e-05,
+          "axial_force": 3.976840159347917e-05,
+          "radial_force": 2.3640676720202638e-05
+        },
+        "power": {
+          "E": 0.000383715627967924,
+          "B": 0.0002816739734195327,
+          "heating": 2.7605087111055298e-05,
+          "force": 2.579146997398767e-05,
+          "current": 1.8856402184797005e-05,
+          "axial_force": 4.314689554678184e-05,
+          "radial_force": 2.5731374215413368e-05
+        }
+      },
+      "resolution_stability": {
+        "current": {
+          "E": 6.8995858030832e-07,
+          "B": 5.234144617217934e-07,
+          "heating": 3.2180868643395276e-07,
+          "force": 3.057542095728135e-07,
+          "axial_force": 7.365694463526475e-07,
+          "radial_force": 3.0384789489264254e-07,
+          "power": 7.846246411105684e-08
+        },
+        "power": {
+          "E": 1.118675091179575e-06,
+          "B": 7.442299026616201e-07,
+          "heating": 3.1324538960350714e-07,
+          "force": 3.1782186304929796e-07,
+          "axial_force": 7.04406216505937e-07,
+          "radial_force": 3.1620888238415905e-07,
+          "current": 4.047421865223374e-08
+        }
+      },
+      "maximum_fine_relative_change": 0.00038441243877714845,
+      "maximum_stability_relative_change": 1.118675091179575e-06,
+      "source_goal_status": "PASS",
+      "status": "PASS"
+    },
+    "combined": {
+      "coarse": {
+        "current": {
+          "E": 0.03286672404006572,
+          "B": 0.028947883729597803,
+          "heating": 0.043070864413955,
+          "force": 0.04264302834681328,
+          "power": 0.048961867102539136,
+          "axial_force": 0.06947412020400065,
+          "radial_force": 0.04254991863305062
+        },
+        "power": {
+          "E": 0.021011078497787612,
+          "B": 0.017768785949507603,
+          "heating": 0.011224208575916005,
+          "force": 0.01097042090877609,
+          "current": 0.025418231169983097,
+          "axial_force": 0.03810694707029668,
+          "radial_force": 0.010809180522447389
+        }
+      },
+      "fine": {
+        "current": {
+          "E": 0.032886666598626525,
+          "B": 0.028953300346675984,
+          "heating": 0.043069779853076764,
+          "force": 0.04264688116538868,
+          "power": 0.048958607923424324,
+          "axial_force": 0.06920757799498971,
+          "radial_force": 0.04255321161091088
+        },
+        "power": {
+          "E": 0.021031723536165794,
+          "B": 0.017771368924873965,
+          "heating": 0.011218589415471237,
+          "force": 0.010968310639432668,
+          "current": 0.02541647413576209,
+          "axial_force": 0.03781542162091885,
+          "radial_force": 0.010806741229567133
+        }
+      },
+      "resolution_stability": {
+        "current": {
+          "E": 4.560347538116419e-05,
+          "B": 4.241037803163393e-05,
+          "heating": 0.0004523535040598888,
+          "force": 0.0004344254280683937,
+          "axial_force": 0.001208041184686439,
+          "radial_force": 0.0004304790429019891,
+          "power": 0.0001416029557753696
+        },
+        "power": {
+          "E": 5.526537376194353e-05,
+          "B": 4.3844528248693346e-05,
+          "heating": 0.00012701538576004998,
+          "force": 0.00012890104910512405,
+          "axial_force": 0.0005850198542300374,
+          "radial_force": 0.00012546214904615718,
+          "current": 3.4077176079482916e-05
+        }
+      },
+      "maximum_fine_relative_change": 0.06920757799498971,
+      "maximum_stability_relative_change": 0.001208041184686439,
+      "source_goal_status": "FAIL",
+      "status": "FAIL"
+    }
+  },
+  "exterior_refinement": {
+    "metrics": {
+      "current": {
+        "E": 1.4707762099157982e-06,
+        "B": 1.3175207244007032e-06,
+        "heating": 2.088048523557684e-06,
+        "force": 2.0687262531913507e-06,
+        "power": 2.3612268525985414e-06,
+        "axial_force": 3.2859692599633678e-06,
+        "radial_force": 2.0644901120912293e-06
+      },
+      "power": {
+        "E": 8.3096555774774e-07,
+        "B": 7.203084365122864e-07,
+        "heating": 4.917952497110183e-07,
+        "force": 4.805818744070446e-07,
+        "current": 1.1806155320037703e-06,
+        "axial_force": 1.6641367490109378e-06,
+        "radial_force": 4.7343445275754077e-07
+      }
+    },
+    "maximum_relative_change": 3.2859692599633678e-06,
+    "status": "PASS"
+  },
+  "partition": {
+    "metrics": {
+      "current": {
+        "E": 2.055345566204981e-14,
+        "B": 4.6602205339507866e-14,
+        "heating": 5.154666690135244e-14,
+        "force": 5.665715158321505e-14,
+        "power": 7.771561172376096e-15,
+        "axial_force": 4.1782845413826506e-13,
+        "radial_force": 5.251810514887488e-14
+      },
+      "power": {
+        "E": 3.0445953641751866e-14,
+        "B": 5.312797567729217e-14,
+        "heating": 7.431839838495934e-14,
+        "force": 8.537092679361503e-14,
+        "current": 2.3314683517128287e-14,
+        "axial_force": 4.1795108217279057e-13,
+        "radial_force": 8.27453745176571e-14
+      }
+    },
+    "maximum_relative_difference": 4.1795108217279057e-13,
+    "status": "PASS"
+  },
+  "material_projection_errors": {
+    "radial-original": 0.0039157880288469135,
+    "radial-refined": 5.743929679127834e-05,
+    "upstream-original": 0.0039157880288469135,
+    "upstream-refined": 5.743929679127834e-05,
+    "downstream-original": 0.0039157880288469135,
+    "downstream-refined": 5.743929679127834e-05,
+    "combined-original": 0.0039157880288469135,
+    "combined-refined": 5.743929679127834e-05,
+    "combined-exterior-refined": 5.743929679127834e-05
+  },
+  "final_material_status": "PASS",
+  "interpretation": "Boundary comparisons for this frozen LTE state; source_goal_status uses fixed-power heat/force. Overall status also requires supporting fields/scalars, resolution stability, exterior grading and MPI/material checks. Not a universal PX operating-state validation.",
+  "campaign_complete": true,
+  "test_outcome": {
+    "passed": 36,
+    "failed": 1,
+    "blocked": 0,
+    "total": 37
+  },
+  "solver_outcome": "All12 EM solve checks pass",
+  "moderate_to_large": {
+    "metrics": {
+      "current": {
+        "E": 0.0067010237303240395,
+        "B": 0.005467943848636562,
+        "heating": 0.006372470655619876,
+        "force": 0.006283677196437089,
+        "power": 0.007531938504868552,
+        "axial_force": 0.012018037769418776,
+        "radial_force": 0.006261204459317869
+      },
+      "power": {
+        "E": 0.005432950603565075,
+        "B": 0.004252322905189439,
+        "heating": 0.002088891180121103,
+        "force": 0.002046698659512758,
+        "current": 0.0037873774524253,
+        "axial_force": 0.007395099763199119,
+        "radial_force": 0.0020132868524033744
+      }
+    },
+    "fixed_power_source_goal_status": "PASS",
+    "fixed_current_source_goal_status": "FAIL",
+    "note": "At fixed current the axial-force difference is1.2018%, above1%; production candidate assessment here uses fixed80kW."
+  },
+  "conclusion": "Legacy radius0.2m misses1% source insensitivity. Radius0.4m with legacy axial extent is a provisional fixed80kW candidate: heat0.20889%,axial0.73951%,radial0.20133% different from the larger0.8m box. Further-reference convergence remains to be established."
+}

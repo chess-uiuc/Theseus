@@ -1,0 +1,126 @@
+{
+  "profile": {
+    "conductivity_S_per_m": 5.0,
+    "active_axial_interval_m": [
+      -0.30832,
+      -0.02381535
+    ],
+    "active_radius_m": 0.05,
+    "selection": "original fluid element center; constant on each selected cell"
+  },
+  "fixed_current_A": -1000.0,
+  "sample_quadrature_order": 16,
+  "source_quadrature_order": 32,
+  "receiver_order": 2,
+  "acceptance": {
+    "relative_change": 0.01,
+    "relative_power_budget": 1e-08,
+    "relative_amplitude_scaling": 1e-10,
+    "physical_sample_match_m": 1e-12,
+    "relative_partition_agreement": 1e-08
+  },
+  "cases": [
+    {
+      "id": "mesh-coarse",
+      "left": -0.7,
+      "radius": 0.3,
+      "downstream": 0.15,
+      "spacing": 0.01
+    },
+    {
+      "id": "reference",
+      "left": -0.7,
+      "radius": 0.3,
+      "downstream": 0.15,
+      "spacing": 0.005
+    },
+    {
+      "id": "mesh-fine",
+      "left": -0.7,
+      "radius": 0.3,
+      "downstream": 0.15,
+      "spacing": 0.0025
+    },
+    {
+      "id": "radius-small",
+      "left": -0.7,
+      "radius": 0.2,
+      "downstream": 0.15,
+      "spacing": 0.005
+    },
+    {
+      "id": "radius-large",
+      "left": -0.7,
+      "radius": 0.4,
+      "downstream": 0.15,
+      "spacing": 0.005
+    },
+    {
+      "id": "left-small",
+      "left": -0.5,
+      "radius": 0.3,
+      "downstream": 0.15,
+      "spacing": 0.005
+    },
+    {
+      "id": "left-large",
+      "left": -0.9,
+      "radius": 0.3,
+      "downstream": 0.15,
+      "spacing": 0.005
+    },
+    {
+      "id": "downstream-small",
+      "left": -0.7,
+      "radius": 0.3,
+      "downstream": 0.05,
+      "spacing": 0.005
+    },
+    {
+      "id": "downstream-large",
+      "left": -0.7,
+      "radius": 0.3,
+      "downstream": 0.3,
+      "spacing": 0.005
+    },
+    {
+      "id": "radius-060",
+      "left": -0.7,
+      "radius": 0.6,
+      "downstream": 0.15,
+      "spacing": 0.005
+    },
+    {
+      "id": "radius-080",
+      "left": -0.7,
+      "radius": 0.8,
+      "downstream": 0.15,
+      "spacing": 0.005
+    }
+  ],
+  "sequences": {
+    "resolution": [
+      "mesh-coarse",
+      "reference",
+      "mesh-fine"
+    ],
+    "radius": [
+      "radius-small",
+      "reference",
+      "radius-large",
+      "radius-060",
+      "radius-080"
+    ],
+    "upstream": [
+      "left-small",
+      "reference",
+      "left-large"
+    ],
+    "downstream": [
+      "downstream-small",
+      "reference",
+      "downstream-large"
+    ]
+  },
+  "mpi_control_case": "reference"
+}

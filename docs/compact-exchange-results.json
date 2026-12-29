@@ -1,0 +1,558 @@
+{
+  "summary": {
+    "status": "PASS",
+    "flux_focused": {
+      "passed": 19,
+      "failed": 0,
+      "seconds": 18.66
+    },
+    "theseus_focused": {
+      "passed": 17,
+      "failed": 0,
+      "seconds": 29.56
+    },
+    "committed_reference": {
+      "comparisons": 30,
+      "byte_identical": 30,
+      "maximum_difference": 0.0,
+      "flux_revision": "57dd64f",
+      "theseus_revision": "faaa8f1",
+      "nonempty_arrays": 26,
+      "empty_arrays": 4
+    },
+    "payload_bytes": {
+      "full_fluid_state": 2030592,
+      "conductivity": 43936,
+      "dense_sources": 1522944,
+      "compact_sources": 527232
+    },
+    "maximum_relative_power_error": 1.709743457922741e-14,
+    "full_suite": "DEFERRED",
+    "gpu_runtime": "NOT RUN",
+    "current_production_runtime": "unchanged coefficient/dense default",
+    "package_consumer": {
+      "passed": 1,
+      "failed": 0,
+      "seconds": 11.11
+    }
+  },
+  "cases": [
+    {
+      "px": 0.0,
+      "curved": 0.0,
+      "ranks": 1.0,
+      "refresh": 1.0,
+      "material_error": 0.0,
+      "field_error": 0.0,
+      "source_error": 0.0,
+      "rhs_error": 0.0,
+      "power_W": 19.99999999999997,
+      "conductivity_bytes": 128.0,
+      "compact_source_bytes": 1536.0,
+      "dense_source_bytes": 3072.0,
+      "fluid_state_bytes": 4096.0
+    },
+    {
+      "px": 0.0,
+      "curved": 0.0,
+      "ranks": 1.0,
+      "refresh": 2.0,
+      "material_error": 0.0,
+      "field_error": 0.0,
+      "source_error": 0.0,
+      "rhs_error": 0.0,
+      "power_W": 19.99999999999998,
+      "conductivity_bytes": 128.0,
+      "compact_source_bytes": 1536.0,
+      "dense_source_bytes": 3072.0,
+      "fluid_state_bytes": 4096.0
+    },
+    {
+      "px": 0.0,
+      "curved": 1.0,
+      "ranks": 1.0,
+      "refresh": 1.0,
+      "material_error": 0.0,
+      "field_error": 0.0,
+      "source_error": 0.0,
+      "rhs_error": 0.0,
+      "power_W": 20.0,
+      "conductivity_bytes": 128.0,
+      "compact_source_bytes": 1536.0,
+      "dense_source_bytes": 3072.0,
+      "fluid_state_bytes": 4096.0
+    },
+    {
+      "px": 0.0,
+      "curved": 1.0,
+      "ranks": 1.0,
+      "refresh": 2.0,
+      "material_error": 0.0,
+      "field_error": 0.0,
+      "source_error": 0.0,
+      "rhs_error": 0.0,
+      "power_W": 19.999999999999993,
+      "conductivity_bytes": 128.0,
+      "compact_source_bytes": 1536.0,
+      "dense_source_bytes": 3072.0,
+      "fluid_state_bytes": 4096.0
+    },
+    {
+      "px": 0.0,
+      "curved": 0.0,
+      "ranks": 2.0,
+      "refresh": 1.0,
+      "material_error": 0.0,
+      "field_error": 0.0,
+      "source_error": 0.0,
+      "rhs_error": 0.0,
+      "power_W": 19.99999999999999,
+      "conductivity_bytes": 128.0,
+      "compact_source_bytes": 1536.0,
+      "dense_source_bytes": 3072.0,
+      "fluid_state_bytes": 4096.0
+    },
+    {
+      "px": 0.0,
+      "curved": 0.0,
+      "ranks": 2.0,
+      "refresh": 2.0,
+      "material_error": 0.0,
+      "field_error": 0.0,
+      "source_error": 0.0,
+      "rhs_error": 0.0,
+      "power_W": 19.999999999999996,
+      "conductivity_bytes": 128.0,
+      "compact_source_bytes": 1536.0,
+      "dense_source_bytes": 3072.0,
+      "fluid_state_bytes": 4096.0
+    },
+    {
+      "px": 0.0,
+      "curved": 1.0,
+      "ranks": 2.0,
+      "refresh": 1.0,
+      "material_error": 0.0,
+      "field_error": 0.0,
+      "source_error": 0.0,
+      "rhs_error": 0.0,
+      "power_W": 20.000000000000007,
+      "conductivity_bytes": 128.0,
+      "compact_source_bytes": 1536.0,
+      "dense_source_bytes": 3072.0,
+      "fluid_state_bytes": 4096.0
+    },
+    {
+      "px": 0.0,
+      "curved": 1.0,
+      "ranks": 2.0,
+      "refresh": 2.0,
+      "material_error": 0.0,
+      "field_error": 0.0,
+      "source_error": 0.0,
+      "rhs_error": 0.0,
+      "power_W": 19.999999999999993,
+      "conductivity_bytes": 128.0,
+      "compact_source_bytes": 1536.0,
+      "dense_source_bytes": 3072.0,
+      "fluid_state_bytes": 4096.0
+    },
+    {
+      "px": 0.0,
+      "curved": 0.0,
+      "ranks": 3.0,
+      "refresh": 1.0,
+      "material_error": 0.0,
+      "field_error": 0.0,
+      "source_error": 0.0,
+      "rhs_error": 0.0,
+      "power_W": 20.0,
+      "conductivity_bytes": 128.0,
+      "compact_source_bytes": 1536.0,
+      "dense_source_bytes": 3072.0,
+      "fluid_state_bytes": 4096.0
+    },
+    {
+      "px": 0.0,
+      "curved": 0.0,
+      "ranks": 3.0,
+      "refresh": 2.0,
+      "material_error": 0.0,
+      "field_error": 0.0,
+      "source_error": 0.0,
+      "rhs_error": 0.0,
+      "power_W": 19.99999999999999,
+      "conductivity_bytes": 128.0,
+      "compact_source_bytes": 1536.0,
+      "dense_source_bytes": 3072.0,
+      "fluid_state_bytes": 4096.0
+    },
+    {
+      "px": 0.0,
+      "curved": 1.0,
+      "ranks": 3.0,
+      "refresh": 1.0,
+      "material_error": 0.0,
+      "field_error": 0.0,
+      "source_error": 0.0,
+      "rhs_error": 0.0,
+      "power_W": 20.0,
+      "conductivity_bytes": 128.0,
+      "compact_source_bytes": 1536.0,
+      "dense_source_bytes": 3072.0,
+      "fluid_state_bytes": 4096.0
+    },
+    {
+      "px": 0.0,
+      "curved": 1.0,
+      "ranks": 3.0,
+      "refresh": 2.0,
+      "material_error": 0.0,
+      "field_error": 0.0,
+      "source_error": 0.0,
+      "rhs_error": 0.0,
+      "power_W": 20.000000000000014,
+      "conductivity_bytes": 128.0,
+      "compact_source_bytes": 1536.0,
+      "dense_source_bytes": 3072.0,
+      "fluid_state_bytes": 4096.0
+    },
+    {
+      "px": 1.0,
+      "curved": 1.0,
+      "ranks": 1.0,
+      "refresh": 1.0,
+      "material_error": 0.0,
+      "field_error": 0.0,
+      "source_error": 0.0,
+      "rhs_error": 0.0,
+      "power_W": 80000.00000000009,
+      "conductivity_bytes": 43936.0,
+      "compact_source_bytes": 527232.0,
+      "dense_source_bytes": 1522944.0,
+      "fluid_state_bytes": 2030592.0
+    },
+    {
+      "px": 1.0,
+      "curved": 1.0,
+      "ranks": 1.0,
+      "refresh": 2.0,
+      "material_error": 0.0,
+      "field_error": 0.0,
+      "source_error": 0.0,
+      "rhs_error": 0.0,
+      "power_W": 79999.99999999942,
+      "conductivity_bytes": 43936.0,
+      "compact_source_bytes": 527232.0,
+      "dense_source_bytes": 1522944.0,
+      "fluid_state_bytes": 2030592.0
+    },
+    {
+      "px": 1.0,
+      "curved": 1.0,
+      "ranks": 2.0,
+      "refresh": 1.0,
+      "material_error": 0.0,
+      "field_error": 0.0,
+      "source_error": 0.0,
+      "rhs_error": 0.0,
+      "power_W": 80000.00000000047,
+      "conductivity_bytes": 43936.0,
+      "compact_source_bytes": 527232.0,
+      "dense_source_bytes": 1522944.0,
+      "fluid_state_bytes": 2030592.0
+    },
+    {
+      "px": 1.0,
+      "curved": 1.0,
+      "ranks": 2.0,
+      "refresh": 2.0,
+      "material_error": 0.0,
+      "field_error": 0.0,
+      "source_error": 0.0,
+      "rhs_error": 0.0,
+      "power_W": 79999.99999999863,
+      "conductivity_bytes": 43936.0,
+      "compact_source_bytes": 527232.0,
+      "dense_source_bytes": 1522944.0,
+      "fluid_state_bytes": 2030592.0
+    }
+  ],
+  "committed_reference": {
+    "status": "PASS",
+    "comparisons": [
+      {
+        "case": "px",
+        "ranks": 1,
+        "file": "px-refresh-1-rank-0.bin",
+        "values": 190368,
+        "maximum_difference": 0.0,
+        "maximum_fraction_of_limit": 0.0,
+        "byte_identical": true
+      },
+      {
+        "case": "px",
+        "ranks": 1,
+        "file": "px-refresh-2-rank-0.bin",
+        "values": 190368,
+        "maximum_difference": 0.0,
+        "maximum_fraction_of_limit": 0.0,
+        "byte_identical": true
+      },
+      {
+        "case": "px",
+        "ranks": 2,
+        "file": "px-refresh-1-rank-0.bin",
+        "values": 25920,
+        "maximum_difference": 0.0,
+        "maximum_fraction_of_limit": 0.0,
+        "byte_identical": true
+      },
+      {
+        "case": "px",
+        "ranks": 2,
+        "file": "px-refresh-1-rank-1.bin",
+        "values": 164448,
+        "maximum_difference": 0.0,
+        "maximum_fraction_of_limit": 0.0,
+        "byte_identical": true
+      },
+      {
+        "case": "px",
+        "ranks": 2,
+        "file": "px-refresh-2-rank-0.bin",
+        "values": 25920,
+        "maximum_difference": 0.0,
+        "maximum_fraction_of_limit": 0.0,
+        "byte_identical": true
+      },
+      {
+        "case": "px",
+        "ranks": 2,
+        "file": "px-refresh-2-rank-1.bin",
+        "values": 164448,
+        "maximum_difference": 0.0,
+        "maximum_fraction_of_limit": 0.0,
+        "byte_identical": true
+      },
+      {
+        "case": "small",
+        "ranks": 1,
+        "file": "curved-refresh-1-rank-0.bin",
+        "values": 384,
+        "maximum_difference": 0.0,
+        "maximum_fraction_of_limit": 0.0,
+        "byte_identical": true
+      },
+      {
+        "case": "small",
+        "ranks": 1,
+        "file": "curved-refresh-2-rank-0.bin",
+        "values": 384,
+        "maximum_difference": 0.0,
+        "maximum_fraction_of_limit": 0.0,
+        "byte_identical": true
+      },
+      {
+        "case": "small",
+        "ranks": 1,
+        "file": "straight-refresh-1-rank-0.bin",
+        "values": 384,
+        "maximum_difference": 0.0,
+        "maximum_fraction_of_limit": 0.0,
+        "byte_identical": true
+      },
+      {
+        "case": "small",
+        "ranks": 1,
+        "file": "straight-refresh-2-rank-0.bin",
+        "values": 384,
+        "maximum_difference": 0.0,
+        "maximum_fraction_of_limit": 0.0,
+        "byte_identical": true
+      },
+      {
+        "case": "small",
+        "ranks": 2,
+        "file": "curved-refresh-1-rank-0.bin",
+        "values": 96,
+        "maximum_difference": 0.0,
+        "maximum_fraction_of_limit": 0.0,
+        "byte_identical": true
+      },
+      {
+        "case": "small",
+        "ranks": 2,
+        "file": "curved-refresh-1-rank-1.bin",
+        "values": 288,
+        "maximum_difference": 0.0,
+        "maximum_fraction_of_limit": 0.0,
+        "byte_identical": true
+      },
+      {
+        "case": "small",
+        "ranks": 2,
+        "file": "curved-refresh-2-rank-0.bin",
+        "values": 96,
+        "maximum_difference": 0.0,
+        "maximum_fraction_of_limit": 0.0,
+        "byte_identical": true
+      },
+      {
+        "case": "small",
+        "ranks": 2,
+        "file": "curved-refresh-2-rank-1.bin",
+        "values": 288,
+        "maximum_difference": 0.0,
+        "maximum_fraction_of_limit": 0.0,
+        "byte_identical": true
+      },
+      {
+        "case": "small",
+        "ranks": 2,
+        "file": "straight-refresh-1-rank-0.bin",
+        "values": 96,
+        "maximum_difference": 0.0,
+        "maximum_fraction_of_limit": 0.0,
+        "byte_identical": true
+      },
+      {
+        "case": "small",
+        "ranks": 2,
+        "file": "straight-refresh-1-rank-1.bin",
+        "values": 288,
+        "maximum_difference": 0.0,
+        "maximum_fraction_of_limit": 0.0,
+        "byte_identical": true
+      },
+      {
+        "case": "small",
+        "ranks": 2,
+        "file": "straight-refresh-2-rank-0.bin",
+        "values": 96,
+        "maximum_difference": 0.0,
+        "maximum_fraction_of_limit": 0.0,
+        "byte_identical": true
+      },
+      {
+        "case": "small",
+        "ranks": 2,
+        "file": "straight-refresh-2-rank-1.bin",
+        "values": 288,
+        "maximum_difference": 0.0,
+        "maximum_fraction_of_limit": 0.0,
+        "byte_identical": true
+      },
+      {
+        "case": "small",
+        "ranks": 3,
+        "file": "curved-refresh-1-rank-0.bin",
+        "values": 0,
+        "maximum_difference": 0.0,
+        "maximum_fraction_of_limit": 0.0,
+        "byte_identical": true
+      },
+      {
+        "case": "small",
+        "ranks": 3,
+        "file": "curved-refresh-1-rank-1.bin",
+        "values": 192,
+        "maximum_difference": 0.0,
+        "maximum_fraction_of_limit": 0.0,
+        "byte_identical": true
+      },
+      {
+        "case": "small",
+        "ranks": 3,
+        "file": "curved-refresh-1-rank-2.bin",
+        "values": 192,
+        "maximum_difference": 0.0,
+        "maximum_fraction_of_limit": 0.0,
+        "byte_identical": true
+      },
+      {
+        "case": "small",
+        "ranks": 3,
+        "file": "curved-refresh-2-rank-0.bin",
+        "values": 0,
+        "maximum_difference": 0.0,
+        "maximum_fraction_of_limit": 0.0,
+        "byte_identical": true
+      },
+      {
+        "case": "small",
+        "ranks": 3,
+        "file": "curved-refresh-2-rank-1.bin",
+        "values": 192,
+        "maximum_difference": 0.0,
+        "maximum_fraction_of_limit": 0.0,
+        "byte_identical": true
+      },
+      {
+        "case": "small",
+        "ranks": 3,
+        "file": "curved-refresh-2-rank-2.bin",
+        "values": 192,
+        "maximum_difference": 0.0,
+        "maximum_fraction_of_limit": 0.0,
+        "byte_identical": true
+      },
+      {
+        "case": "small",
+        "ranks": 3,
+        "file": "straight-refresh-1-rank-0.bin",
+        "values": 0,
+        "maximum_difference": 0.0,
+        "maximum_fraction_of_limit": 0.0,
+        "byte_identical": true
+      },
+      {
+        "case": "small",
+        "ranks": 3,
+        "file": "straight-refresh-1-rank-1.bin",
+        "values": 192,
+        "maximum_difference": 0.0,
+        "maximum_fraction_of_limit": 0.0,
+        "byte_identical": true
+      },
+      {
+        "case": "small",
+        "ranks": 3,
+        "file": "straight-refresh-1-rank-2.bin",
+        "values": 192,
+        "maximum_difference": 0.0,
+        "maximum_fraction_of_limit": 0.0,
+        "byte_identical": true
+      },
+      {
+        "case": "small",
+        "ranks": 3,
+        "file": "straight-refresh-2-rank-0.bin",
+        "values": 0,
+        "maximum_difference": 0.0,
+        "maximum_fraction_of_limit": 0.0,
+        "byte_identical": true
+      },
+      {
+        "case": "small",
+        "ranks": 3,
+        "file": "straight-refresh-2-rank-1.bin",
+        "values": 192,
+        "maximum_difference": 0.0,
+        "maximum_fraction_of_limit": 0.0,
+        "byte_identical": true
+      },
+      {
+        "case": "small",
+        "ranks": 3,
+        "file": "straight-refresh-2-rank-2.bin",
+        "values": 192,
+        "maximum_difference": 0.0,
+        "maximum_fraction_of_limit": 0.0,
+        "byte_identical": true
+      }
+    ],
+    "absolute_tolerance": 1e-12,
+    "relative_tolerance": 1e-08
+  }
+}

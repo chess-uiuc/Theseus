@@ -51,12 +51,12 @@ by the table. Table resolution controls interpolation accuracy as well as cost.
 | `lte_helmholtz` + `LTEECFlux` (alias `LTEEC`) | Helmholtz EOS and LTEEC flux with Lax face dissipation |
 | `lte_helmholtz` + `Pirozzoli`, `HLL` or `LLF` | Helmholtz EOS with the selected flux |
 | `lte` + `LTEECFlux` or `LTEEC` | Helmholtz EOS |
-| `lte` + other supported LTE fluxes | Nine-plane LTE EOS |
+| `lte` + other supported LTE fluxes | Ten-plane LTE EOS |
 
 ## Transport and initialization
 
 `SUTHERLAND=OFF` uses tabulated viscosity. `SUTHERLAND=ON` uses Sutherland
-viscosity. Thermal conductivity is tabulated in both builds; it is not computed
+viscosity. Thermal and electrical conductivity are tabulated in both builds; thermal conductivity it is not computed
 from viscosity and a fixed Prandtl number.
 
 Use [physical-state inputs](physical-state-conversion.md) to prescribe temperature,

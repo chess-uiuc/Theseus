@@ -44,14 +44,14 @@ namespace Theseus {
     MFEM_VERIFY(fes, "fes must be set");
     mfem::Mesh *mesh = fes->GetMesh();
     MFEM_VERIFY(mesh, "mesh must be set");
-    const int p = fes->GetFE(0)->GetOrder();
+    const int p = fes->GetTypicalFE()->GetOrder();
     const int dim = mesh->SpaceDimension();
     const int Np = p + 1; // num 1d quadrature points
     const int Np_x = Np;
     const int Np_y = dim > 1 ? Np : 1;
     const int Np_z = dim > 2 ? Np : 1;
     const int ne = fes->GetNE();
-    const int num_dofs_per_eqn_per_element = fes->GetFE(0)->GetDof();
+    const int num_dofs_per_eqn_per_element = fes->GetTypicalFE()->GetDof();
     const int num_eqns = fes->GetVDim();
 
     cache->p = p;
@@ -200,7 +200,8 @@ namespace Theseus {
 
     const int nfaces_restr = cache->restr_f->Height() / (nfp * neq * 2);
     cache->num_interior_faces = nfaces_restr;
-    MFEM_VERIFY(nfaces_restr > 0, "nfaces_restr is 0");
+    MFEM_VERIFY(cache->restr_f->Height() == nfaces_restr * nfp * neq * 2,
+                "Interior face restriction has an inconsistent size");
 
     AssembleInteriorFaceGeometryTerms(fes, cache);
 
@@ -977,12 +978,14 @@ namespace Theseus {
     MFEM_VERIFY(cache.ndof_scalar_el == cache.Np_x*cache.Np_y*cache.Np_z,
                 "Element dof count not equal to num quadrature points.");
     int ds_size = cache.elem_attr.Size();
-    MFEM_VERIFY(ds_size > 0, "Elem attr not set");
+    MFEM_VERIFY(ds_size == cache.num_elements, "Element attribute count differs from mesh");
 
     ds_size = cache.elJac.Size();
-    MFEM_VERIFY(ds_size > 0, "Element Jacobians not set");
+    MFEM_VERIFY(ds_size == cache.num_elements * cache.ndof_scalar_el,
+                "Element Jacobian count differs from quadrature layout");
     ds_size = cache.elMetric.Size();
-    MFEM_VERIFY(ds_size > 0, "Element Metrics not set");
+    MFEM_VERIFY(ds_size == cache.num_elements * cache.ndof_scalar_el * cache.dim * cache.dim,
+                "Element metric count differs from quadrature layout");
     ds_size = cache.D.Size();
     MFEM_VERIFY(ds_size > 0, "Deriv operator not set");
     ds_size = cache.Dhat2.Size();
@@ -991,8 +994,11 @@ namespace Theseus {
     MFEM_VERIFY(ds_size == cache.num_face_points*cache.num_interior_faces*cache.dim,
                 "Inapropriately sized face normals");
     ds_size = cache.face_wt_minus.Size();
+    MFEM_VERIFY(ds_size == cache.num_face_points * cache.num_interior_faces,
+                "Minus face weight count differs from face layout");
     ds_size = cache.face_wt_plus.Size();
-    MFEM_VERIFY(ds_size > 0, "Face weights not set.");
+    MFEM_VERIFY(ds_size == cache.num_face_points * cache.num_interior_faces,
+                "Plus face weight count differs from face layout");
   }
 
 }

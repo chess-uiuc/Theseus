@@ -12,7 +12,8 @@ namespace TheseusTest
     Theseus::LTETable::uniform_grid(3, 0, 32, data.e_grid);
     data.inv_table.SetSize(9);
     data.inv_table = 5.0;
-    data.lte_table.SetSize(54);
+    data.lte_table.SetSize(HT::Layout::num_properties * 9);
+    data.lte_table = 0.0;
     const HT::Layout layout{3, 3};
     for (int j = 0; j < 3; ++j)
       {

@@ -69,7 +69,7 @@ namespace Theseus
       const auto &layout = gas.T.L;
       const auto &view = gas.T.tables;
       constexpr bool legacy = std::is_same_v<TableType, LTETable::LTETables>;
-      if (layout.nx < 2 || layout.ny < 2 || layout.num_properties != (legacy ? 9 : 6))
+      if (layout.nx < 2 || layout.ny < 2 || layout.num_properties != (legacy ? LTETable::Layout{}.num_properties : HelmholtzTable::Layout::num_properties))
         {
           Fail(where, "table_shape", gas.dim(), gas.num_equations(),
                layout.nx, layout.ny);
@@ -84,7 +84,7 @@ namespace Theseus
         {
           if (layout.P_idx != 0 || layout.e_idx != 1 || layout.cv_idx != 2 ||
               layout.cp_idx != 3 || layout.R_eq_idx != 4 || layout.gamma_eq_idx != 5 ||
-              layout.c_idx != 6 || layout.mu_idx != 7 || layout.lambda_idx != 8)
+              layout.c_idx != 6 || layout.mu_idx != 7 || layout.lambda_idx != 8 || layout.sigma_idx != 9)
             {
               Fail(where, "table_property_indices", gas.dim(), gas.num_equations(),
                    layout.mu_idx, layout.lambda_idx);

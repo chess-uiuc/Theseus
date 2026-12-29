@@ -172,7 +172,7 @@ namespace
     LTETable::uniform_grid(17, 0.8, 1.2, data.rho_grid);
     LTETable::uniform_grid(41, 250, 350, data.T_grid);
     const auto tables = HT::Build(data);
-    Check(data.lte_table.Size() == HT::Layout::num_properties*17*41, "authoritative six-plane allocation");
+    Check(data.lte_table.Size() == HT::Layout::num_properties*17*41, "authoritative transport-plane allocation");
     for (int i = 0; i < data.inv_table.Size(); ++i)
       {
         Check(std::isfinite(data.inv_table[i]) && data.inv_table[i] >= 250 && data.inv_table[i] <= 350,

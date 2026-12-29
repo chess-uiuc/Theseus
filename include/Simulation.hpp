@@ -6,6 +6,10 @@
 #pragma once
 
 #include "Theseus.hpp"
+#include "coupling/SharedFluidMesh.hpp"
+#ifdef THESEUS_WITH_FLUX
+#include "coupling/FluxRuntime.hpp"
+#endif
 #include "CheckpointConfig.hpp"
 #include "RHSOperator.hpp"
 #include "RunControl.hpp"
@@ -18,6 +22,12 @@ namespace Theseus
   class Simulation
   {
   private:
+#ifdef THESEUS_WITH_FLUX
+    std::shared_ptr<Coupling::CPUWorkerJob> worker_job;
+#endif
+    // The device must outlive every MFEM mesh, field and operator below.
+    std::unique_ptr<mfem::Device> device_;
+    MPI_Comm communicator = MPI_COMM_WORLD;
     int numProcs, myRank;
     int order;
     int dim;
@@ -40,6 +50,7 @@ namespace Theseus
     bool visit = false;
     bool paraview = true;
     CheckpointConfig checkpoint_config;
+    bool checkpoint_uses_em = false;
     VisualizationConfig visualization_config;
 
     std::string output_file_path;
@@ -56,6 +67,7 @@ namespace Theseus
     mfem::real_t alpha_max;
 
     mfem::Array<int> mesh_ordering;
+    std::shared_ptr<Coupling::SharedFluidMesh> shared_meshes;
     std::shared_ptr<mfem::ParMesh> pmesh;
 
     int btype = mfem::BasisType::GaussLobatto;
@@ -91,6 +103,10 @@ namespace Theseus
 
     std::shared_ptr<mfem::ODESolver> ode_solver;
     std::unique_ptr<Theseus::RHSOperatorBase> rhsOp;
+#ifdef THESEUS_WITH_FLUX
+    // Destroy the exchange before its borrowed source, gas and meshes.
+    std::unique_ptr<Coupling::FluxRuntime> em_runtime;
+#endif
 
     int signature;
 
@@ -98,7 +114,6 @@ namespace Theseus
     mfem::Array<int> set_marker;
     int max_bdr_attr;
     void InitDevice(std::string);
-    std::unique_ptr<mfem::Device> device_;
 
     int InitializeSolution(const nlohmann::json &runtime);
     void UpdateVisualizationFields();
@@ -108,10 +123,18 @@ namespace Theseus
     void SaveCheckpoint();
     void PrintFacePartitionDiagnostics() const;
 
-    Simulation(std::string);
+    Simulation(std::string, MPI_Comm
+#ifdef THESEUS_WITH_FLUX
+               , std::shared_ptr<Coupling::CPUWorkerJob>
+#endif
+               );
 
   public:
-    static Simulation& SimulationCreate(std::string);
+    static Simulation& SimulationCreate(std::string, MPI_Comm comm = MPI_COMM_WORLD
+#ifdef THESEUS_WITH_FLUX
+                                        , std::shared_ptr<Coupling::CPUWorkerJob> job = {}
+#endif
+                                        );
     int LoadConfig(const std::string &config_file_path);
 
     ~Simulation();

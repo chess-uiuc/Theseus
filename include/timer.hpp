@@ -32,7 +32,9 @@ namespace Theseus
 
   class ScopedTimer
   {
+    inline static MPI_Comm communicator_ = MPI_COMM_WORLD;
   public:
+    static void SetCommunicator(MPI_Comm communicator) { communicator_ = communicator; }
 #ifdef ENABLE_TIMERS
 #ifndef TIMER_SYNC_DEVICE
     explicit ScopedTimer(const char *name)
@@ -60,15 +62,15 @@ namespace Theseus
       double global_ms = local_ms;
       int rank = 0;
       int nranks = 1;
-      MPI_Comm_rank(MPI_COMM_WORLD, &rank);
-      MPI_Comm_size(MPI_COMM_WORLD, &nranks);
+      MPI_Comm_rank(communicator_, &rank);
+      MPI_Comm_size(communicator_, &nranks);
 #ifdef TIMER_BARRIER
-      MPI_Barrier(MPI_COMM_WORLD);
+      MPI_Barrier(communicator_);
       end = clock::now();
       if(rank == 0)
-        MPI_Reduce(MPI_IN_PLACE,&global_ms, 1, MPI_DOUBLE, MPI_MAX, 0, MPI_COMM_WORLD);
+        MPI_Reduce(MPI_IN_PLACE,&global_ms, 1, MPI_DOUBLE, MPI_MAX, 0, communicator_);
       else
-        MPI_Reduce(&global_ms, NULL, 1, MPI_DOUBLE, MPI_MAX, 0, MPI_COMM_WORLD);
+        MPI_Reduce(&global_ms, NULL, 1, MPI_DOUBLE, MPI_MAX, 0, communicator_);
 #endif
 #ifdef TIMER_OUTPUT_ALLRANKS
       if(nranks > 1 && rank > 0)

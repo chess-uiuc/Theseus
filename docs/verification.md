@@ -1,5 +1,15 @@
 # Theseus Testing
 
+**Focused HPC CPU/GPU coupling: PASS.** DeltaAI job 3885392 passes seven kernel
+tests, CPU/CUDA source and state comparisons, energy checks and exact restart.
+See [results and plots](flux-worker-hpc-results.md), including the main.cpp build
+difference and the scope of these short controlled-mesh tests.
+
+**Current coupling receiver results:** the actual DG receiver passes on one/two
+ranks with LTE-compatible LLF/LFR. The earlier Pirozzoli/Roe setup was not a valid
+general LTE baseline; its failure and unresolved attribution are preserved in
+[the receiver report](dg-receiver-results.md) and [investigation record](detected-defects.md).
+
 Testing in Theseus includes several levels / tiers of tests that are intended to
 demonstrate that components are implemented as intended, working, and qualified
 for the work that we intend to do with it.
@@ -9,6 +19,18 @@ testing ensures that Theseus solves the Euler and CNS equations at the correct
 order using the intended implementation.  Both the Cartesian and axisymmetric
 solvers are verified working through automated CI tests which run daily, and
 upon any change to the code.
+
+## Dependency installation checks
+
+| Test | What it checks | Expected result |
+| --- | --- | --- |
+| `DependencyInstallTests` | Package selection with existing flags and `--only`; Flux-only prepare/build; selected compilers and dependency prefix; offline prepared builds; missing repository/source and invalid selections | Valid selections succeed without fetching/building disabled packages; invalid or missing inputs fail |
+| `FluxPackageDiscoveryTests` (Flux-enabled builds) | Actual Theseus configuration with Flux disabled or required-but-unavailable, and an independent ordinary-C++ program linked to installed `Flux::Axisymmetric` | Optional build configures without Flux; enabled build fails without Flux; installed consumer builds and runs |
+
+The installer helper uses local tool stand-ins to inspect package selection and
+arguments. The discovery test uses actual CMake, compilers and the installed
+library. [Current install results](flux-install-results.md) distinguish those
+checks from the real local-Git install trial and CUDA coverage.
 
 ### Limitations
 
@@ -475,3 +497,497 @@ prefix for fresh builds. LTE recipes and integrated checks run automatically whe
 that support is available. Public installations run the supported checks and list
 excluded PLATO checks in the summary. Enabled checks that fail or lack required
 runtime data report failure. See [Running tests](test-runner.md).
+
+## LTE electrical conductivity
+
+- `ElectricalConductivity_standard_CPU` and `ElectricalConductivity_sutherland_CPU`:
+  original LTE and Helmholtz tables store a known bilinear sigma(rho,T) law.
+  Compare host batch, host direct and MFEM kernel queries at 25 states per EOS,
+  including nodes, interior points and endpoints. States include kinetic energy.
+  Require absolute 1e-10 S/m plus relative 1e-10, finite nonnegative values,
+  electrical-only requests, unavailable-property/invalid-density rejection and
+  unchanged unrequested results. Replace the table plane by zero and require
+  exactly zero host/direct/kernel output after rebinding the device view.
+- `ElectricalConductivity_PLATO` (PLATO builds): compare both producer planes
+  against independent composition/transport evaluations at nine nodes per mixture
+  for AIR5 and AIR11, absolute 1e-10 S/m plus relative 1e-10. This tests storage and
+  SI units, not direct-PLATO agreement between table nodes or physical validation.
+- CUDA builds additionally register `ElectricalConductivity_standard_CUDA` and
+  `ElectricalConductivity_sutherland_CUDA`, running the same concrete gas kernel
+  with device views. CPU execution does not establish CUDA correctness.
+
+Existing `GasPropertyTests_{standard,sutherland}` also require electrical
+conductivity to share the single temperature recovery with other LTE properties.
+These are CTest checks discovered by the central runner; no integrated simulation
+or recipe duplicates them. [Current expectations, measured results and plots](electrical-conductivity-results.md).
+
+## Optional shared-mesh Flux conductivity harness
+
+Enable `THESEUS_TEST_FLUX_COUPLING=ON` with an installed matching Flux package.
+This adds test targets only; it does not link Flux into the timestep executable.
+The PLATO-enabled CPU build then registers 79 CTests instead of 73. The central
+runner discovers these through CTest when using that configured build.
+
+- `FluxConductivityTransfer_1Rank` and `FluxConductivityTransfer_2Rank`: evaluate
+  the actual Theseus LTE gas property from a DG conservative field on the fluid
+  submesh. Use both original and Helmholtz LTE tables, uniform and skewed/rotated
+  quads, balanced ownership and an empty-fluid rank. Compare every stored Flux
+  material node to a known piecewise-affine sigma field (absolute 1e-10 S/m plus
+  relative 1e-10). Preserve both interface traces, a changed fluid state and a
+  zero-conductivity fixture. Solve a manufactured EM field (absolute 1e-10 plus
+  relative 1e-8); check heat/force at volume points with the same allowance and
+  global sources against closed polynomial integrals within relative 1e-8.
+  Receiver cell moments retain absolute 1e-12 SI plus relative 1e-8. Require exact
+  zero delivered sources when the fluid conductivity plane is zero. Reject invalid
+  state, wrong solver and stale geometry collectively, then recover. Mutating the
+  caller's state after transfer must not alter Flux's copied material or trigger
+  another callback during solving/source evaluation.
+- `FluxConductivityTransferPartitionAgreement`: compare all physical material nodes
+  and global delivered sources for every case/update, absolute 1e-10 plus relative
+  1e-8. Numerical tests are prerequisites; malformed/incomplete evidence fails.
+- `FluxConductivityTransferReaderTests`: reject CSV row/header column mismatches,
+  nonfinite/missing data, duplicate/empty source cases; allow named diagnostic columns.
+
+[Interface, measured results, plots and reproduction](conductivity-transfer-results.md).
+
+## Fluid heat/force energy contract
+
+`FluidSourceEnergy_CPU` uses the actual affine-heating and constant-force source
+kernels with a test-only source-driven RK4 parcel. Five forcing cases cover heat,
+force, aligned/opposed/orthogonal initial flow, densities 0.5/1.3/2 kg/m³, and
+1/3/4/10/16/64 steps. Rates and every momentum/internal/kinetic/total-energy history
+must match independent closed solutions within absolute 1e-10 plus relative 1e-10.
+Density stays unchanged; an arbitrary quadrature weight must not multiply physical
+source rates. `FluidSourceEnergy_CUDA` runs the same kernels in CUDA builds.
+These are fluid-side prescribed-source tests, not a joint EM/fluid power balance.
+[Current results and plots](fluid-source-energy-results.md).
+
+## Electrical power and force source
+
+- `ElectromagneticPowerSource_CPU`: actual owned-rate source kernel, source-only
+  RK4 parcel and packet lifecycle. Require total-energy rate P (without extra
+  force work), momentum f, unchanged mass/scalars and element-marker behavior.
+  Check independently closed total/momentum/internal/kinetic histories for three
+  densities, four velocities and four step counts with absolute 1e-10 + relative 1e-10.
+  Data are copied, zero/signed rates retained, invalid/partial updates make data
+  unavailable, invalid output/layout rejects before a kernel, empty packets work.
+  CUDA builds register `ElectromagneticPowerSource_CUDA` for the same source kernel.
+- `FluxPowerSourceTransfer_1Rank` and `_2Rank` (optional Flux harness): a real
+  manufactured RF Flux solve and conservative projection feed the owned source
+  through the standard SourceSystem stage path. Require exact copied nodal rates,
+  reversed cell-order handling, ignored diagnostic geometry weights, independent
+  snapshot lifetime, malformed packet rejection/recovery and no extra mechanical
+  energy term. Integrate RHS power/force against closed expressions at relative 1e-8.
+  Check total electrical power is partitioned into internal and mechanical rates
+  for positive/negative flow directions on both MPI layouts.
+
+The default PLATO CPU catalog now has 73 tests. The optional Flux harness adds six,
+for 79 in that configuration. [Latest results and plots](em-power-source-results.md).
+These checks establish the selected stationary-power source contract, not a
+velocity-aware EM constitutive model or a live Theseus timestep controller.
+
+## Latest complete CPU results
+
+See [full-suite results](full-suite-035-results.md) for the completed 2026-12-23 run and [EM source results](em-power-source-results.md) for power/force expectations, actual results and plots. Inventory counts depend on geometry and enabled options: this full run registered 82 standard and 74 axisymmetric CTests; optional Flux coupling adds six checks in its separate axisymmetric build.
+
+### EM exchange during source-only timesteps
+
+- `FluxExchangeTimestep_1Rank` and `FluxExchangeTimestep_2Rank` (optional Flux
+  harness): use MFEM ForwardEuler/RK2/RK3SSP/RK4 and the real source-stage API to
+  advance prescribed power/force packets. Check exact piecewise source integrals,
+  frozen intervals, owned copies, replacement, failed-refresh rejection before
+  state/time changes, retry and global budgets. This is a source-only driver;
+  it does not yet call EM or the main DG/PX controller during timesteps.
+  [Results, expectations and plots](exchange-timestep-results.md). The optional
+  axisymmetric CPU catalog now contains 81 checks; default catalogs are unchanged.
+
+### Bitwise DG evolution with prescribed electrical power and force
+
+`SourceRankInvariance_cpu` compares native initial fields, zero-source RHS control,
+power/force RHS and all four fixed RK4 steps for the production Euler and CNS DG
+operators. A stretched periodic P5 mesh has a nonconstant moving state and
+nonuniform prescribed rates. One, two and four ranks use cuts in two directions.
+Original element/reference-node IDs define identical source inputs and output
+ordering. **Every stored DOF must be bitwise identical to its one-rank reference;
+no numerical tolerance is used.** Controls require a source effect and actual
+state evolution. This is prescribed-source DG reproducibility, separate from
+Flux's global iterative solve. The existing `RankInvariance_cpu` unforced checks
+remain unchanged. CUDA builds also register `SourceRankInvariance_cuda` for
+within-backend partition comparison. [Detailed results](source-rank-results.md).
+
+### Actual EM solve during controlled source timesteps
+
+`FluxRefreshTimestep_1Rank` and `FluxRefreshTimestep_2Rank` (optional Flux harness)
+transfer prescribed conductivity through cached shared-mesh maps, solve an actual
+manufactured frequency-domain EM problem, conservatively project its power/force,
+and advance the real owned-source RHS with MFEM RK4. Check power/force and fluid
+energy/momentum changes against independent closed RF formulas, clip requested
+steps at refresh times, hold sources fixed between refreshes, reject failed
+conductivity/load updates on all ranks, and recover after valid retries.
+The source-only driver has no LTE feedback or production DG/PX controller hookup.
+Both rank counts use the same expectations and tolerances.
+[Detailed expectations, results and plots](flux-refresh-timestep-results.md).
+
+### LTE conductivity feedback from evolving state
+
+`FluxLTEFeedback_1Rank` and `FluxLTEFeedback_2Rank` (optional Flux harness) reconstruct
+the evolving conservative nodal state, evaluate electrical conductivity through
+the standard LTE model/table, transfer it through cached maps, solve actual
+manufactured EM fields and advance owned energy sources using MFEM RK4. Compare
+each history to the independent finite-refresh formula and require first-order
+convergence toward the continuous solution as EM refresh intervals shrink. Check
+zero mean force, unchanged density/momentum, power/energy budgets, frozen source
+intervals, collective rejection of an invalid LTE state on one rank and recovery.
+This is a synthetic-table source-only fixture, not a real-material coil or DG/PX
+operating calculation. [Results and plots](lte-feedback-results.md).
+
+### Actual axisymmetric DG receiver for EM exchange
+
+`FluxDGReceiver_1Rank` and `FluxDGReceiver_2Rank` (optional Flux harness,
+axisymmetric build) attach the owned EM source to the production P2 LLF/LFR
+Euler DG operator, including physical walls, interelement faces and axisymmetric
+geometric terms. Evolving DG state supplies LTE conductivity to actual manufactured
+Flux solves through cached shared-mesh maps. Check a uniform case against the
+independent finite-refresh temperature formula and a nonuniform case that must
+develop transport and motion. Compare actual DG source-on/off RHS increments with
+nodal delivered power/force and independent donor integrals. Require closed-domain
+mass and total-energy budgets, physical weight agreement, frozen intervals and
+failed-refresh rejection/recovery. This connects the real operator in a controlled
+fixture; the main Simulation/PX controller and configuration are subsequent work.
+[Results and plots](dg-receiver-results.md).
+
+### Exchange ownership and refresh scheduling
+
+`FluxExchangeController_1Rank` and `FluxExchangeController_2Rank` (optional Flux
+harness) use the reusable owner/scheduler with Flux's normal coil Solve path.
+Require the absorbed-power target and projected power, correct clipping of 0.07 s
+steps at 0.1 s refresh boundaries, an unchanged clock after failed updates, rejection
+of mismatched rank arguments, unusable sources/reports after failure, atomic
+failure when only one rank cannot accept delivery, retry, and snapshot lifetime.
+The existing actual DG receiver now uses the same component's manufactured-load
+refresh and timestep limits, retaining its numerical expectations.
+[API and lifetime](flux-exchange.md); [results and plots](exchange-controller-results.md).
+
+### Shared EM parent and fluid startup
+
+`SharedFluidMesh_1Rank` and `SharedFluidMesh_2Rank` (optional Flux harness)
+extract half of an annular EM domain, retain local element ownership and parent
+lifetime, preserve applicable named groups, and require explicit names for new
+fluid cut boundaries. Compare revolved volume and every named surface area with
+analytic geometry. Check balanced partitions and a partition with one empty-fluid
+rank. Require a normal coil refresh to deliver the 0.02 W target into the fluid
+receiver, including the empty rank. Reject missing attributes, unnamed cuts and
+inconsistent rank selections/names. Check that fluid cuts leave the EM parent's
+boundary list unchanged.
+
+`FluxDGSharedParent_1Rank` and `FluxDGSharedParent_2Rank` (optional Flux harness,
+axisymmetric build) run the same uniform/nonuniform DG tests and unchanged
+acceptance limits as `FluxDGReceiver`, with the EM parent extended beyond the
+fluid and zero exterior conductivity. Both ranks own fluid cells in these DG
+cases. The original whole-parent cases remain separately registered.
+[API](shared-fluid-mesh.md); [results and plots](shared-fluid-mesh-results.md).
+These checks do not exercise main PX startup. The empty-fluid DG case is registered separately below.
+
+
+### DG advancement with an empty-fluid rank
+
+`FluxDGEmptyFluid_2Rank` (optional Flux harness, axisymmetric build) runs the actual
+P2 LLF Euler/LTE receiver with all 16 fluid cells on rank zero and only EM exterior
+cells on rank one. The empty-fluid rank must construct/finalize its operator,
+retain polynomial metadata, have zero state entries and zero local stability
+rate, participate in global mass/energy diagnostics, receive empty source
+packets, reject failed collective refreshes, and advance through every RK4 step.
+The same uniform-heating formula, nonuniform force comparisons, 1e-8 conservation
+limits and failed-refresh recovery checks apply as in the nonempty-rank cases.
+No dummy fluid cells are inserted. The cache diagnostic checks exact array sizes
+for both empty and nonempty layouts. [Results and plots](dg-empty-fluid-results.md).
+
+`SourceTerms_CPU`/`SourceTerms_MPI_CPU` and `ElectromagneticPowerSource_CPU` also
+check a zero-element mesh with an attribute marker and no element-attribute array.
+It must initialize and evaluate safely; a nonempty mesh with the same missing
+array must be rejected.
+
+### Normal shared-parent fluid startup
+
+`FluidDomainConfigTests` checks optional selection parsing, positive integer
+volume IDs, a named cut and supported dimensionality. Actual mesh support and
+attribute presence are checked at extraction rather than duplicated in the parser.
+
+`Shared-parent fluid domain startup` (`integration-fluid-domain`, registered in
+`scripts/run_tests.py`) launches the actual executable through `run_theseus.sh`.
+Compare whole-domain startup, serial selected fluid, two-rank selected fluid and
+explicit whole-parent selection. A single selected cell inside a 16-cell parent
+guarantees an empty-fluid rank on two ranks without constraining partitioning.
+Require analytic initial mass/energy for the selected volume, all checkpoint
+states to follow uniform prescribed heating, zero velocity, correct global
+state-entry counts, zero entries on the empty rank and final-time completion.
+The energy-gain relative limit is 1e-8 in both rank configurations. Check missing
+attributes, unnamed/unconfigured cuts and unsupported nonconforming input reject.
+This exercises normal startup with the build's subcell-blending path enabled.
+It does not run Flux in Simulation. [API](fluid-domain-startup.md);
+[results and plots](fluid-domain-results.md).
+
+`StateTestingSuite` also checks valid offsets for empty equation-block views in
+2-D/3-D, including scalars. Empty-block point zero must still fail normal index
+validation. This covers the component views used by normal empty-rank startup.
+
+### Actual LTE / coil runtime exchange
+
+`FluxRuntimeConfigTests` checks optional/explicit EM input, required coil and
+refresh parameters, LTE material requirements, invalid parameters and absolute/
+relative solver stopping choices.
+
+`LTE Flux runtime exchange` (`integration-flux-runtime`, central runner) launches
+normal Simulation through `run_theseus.sh`. Standard LTE air11 state supplies
+conductivity to actual coil solves, then owned sources feed the actual Euler DG
+operator. Check one/two ranks (including an empty-fluid rank), source composition
+with an independent analytic heater, and higher EM order P8. Require four correctly
+timed successful refreshes, positive changing LTE conductivity, target EM power,
+closed fluid mass and independently integrated checkpoint energy gain within 1e-8.
+Both rank counts use the same limits. A separate single-refresh P14/original-mesh
+versus P8/uniformly-refined comparison must agree in normalized current within
+1e-3. This catches spatial-resolution errors that power normalization can hide;
+coarse P3/P8 currents are shown separately as unresolved diagnostics.
+Nonconverged initial solves and neutral
+insulating material must stop before fluid advancement. When a second executable
+is supplied, a build without Flux must reject EM input clearly. Discovery follows
+the actual build capability, and full runs can enable it with `--flux-dir`.
+[API](runtime-flux.md); [results and plots](runtime-flux-results.md).
+
+`ElectricalConductivity_standard_CPU` and `_sutherland_CPU` additionally exercise
+the host `GasModelInterface` point-property overload against the same independent
+analytic conductivity function, for standard/Helmholtz tables and moving states.
+The original typed/direct/device checks remain. `TestRunnerTests` checks discovery
+from the added Flux build capability alongside its existing PLATO checks.
+
+
+`LTE Flux checkpoint restart` (`integration-flux-restart`, central runner) runs
+actual standard LTE air11 / coil / DG simulations through `run_theseus.sh`.
+With the same fixed fluid timestep and MPI layout, restarting at cycle zero,
+between refreshes or exactly at an EM event must reproduce every remaining
+fluid and EM checkpoint byte for byte. The combined refresh history must match
+without early, duplicate or skipped solves. One and two ranks include an empty
+fluid rank; a second restart verifies the original schedule is retained. The
+independent closed-receiver energy gain must agree with 20 W × time within 1e-8.
+Missing/truncated sidecars, nonfinite rates, invalid or rank-inconsistent clocks,
+changed EM parameters/mesh, disabled coupling and missing coupling metadata must
+stop before advancement. Discovery requires the same actual Flux/PLATO build
+capability as the runtime exchange test. [Usage](runtime-flux.md);
+[results and plots](flux-restart-results.md).
+
+`FluxExchangeController_1Rank` and `_2Rank` also check saving/restoring the initial
+empty source and later held rates/clock, rejecting bad clock/packet data
+collectively, exact rate copying, and rebuilding fields at the next event.
+A restored held source supports stepping, while field snapshots and solve reports
+are unavailable until that new solve. No material callback is needed to restore.
+`FluxRuntimeConfigTests` additionally checks accepting restart input and comparing
+EM calculation parameters independently of optional history logging.
+
+
+## Partially overlapping EM and fluid domains
+
+| Test | What it tests and what must happen |
+|---|---|
+| `SharedSiblingMesh_1Rank` | Extracts independent EM and fluid meshes from a common root. Straight and cubic geometry retain the correct cells and ownership. A real coil solve deposits 0.02 W into shared cells within relative `1e-10`; fluid-only power and both forces, including their source RHS entries, must be exactly zero. Invalid/disjoint/unknown selections are rejected, and the fluid view retains root/EM lifetime. |
+| `SharedSiblingMesh_2Rank` | The same checks under three layouts, including a rank owning fluid but no EM cells and a layout with no fluid cells on one rank. Limits are unchanged. |
+| `SharedSiblingMesh_3Rank` | Puts EM-only, shared and fluid-only cells on separate ranks and checks the same behavior with both straight and cubic geometry. |
+| `FluxRuntimeConfigTests` | Also checks optional EM volume selection: positive integer IDs, canonical ordering and inclusion in checkpoint parameters. Missing selection retains the existing whole-root EM behavior. |
+| `integration-flux-sibling-runtime` | Central-runner integration test. The normal executable evaluates LTE conductivity only in four shared cells, delivers 20 W to the twelve-cell DG fluid, preserves total energy, gives eight fluid-only cells exactly zero EM sources, refreshes at the required times and restarts byte-identically on one/two ranks. Changed EM selection or saved EM geometry is rejected. |
+
+The runtime source budget uses relative `1e-10`. Total-energy gain must agree
+with `20 W * elapsed time` within `1e-9 J + 1e-8 * abs(expected gain)`; this includes
+floating-point cancellation when subtracting the initial stored fluid energy.
+Restart compares each rank with its uninterrupted counterpart byte for byte.
+The [results report and plots](sibling-runtime-results.md) explain the setup,
+expectations and actual outcomes. These are registered checks; the full suite
+has not been rerun for this source revision.
+
+
+## Retained physical fluid surfaces and curved DG exchange
+
+| Registered check | Expected behavior |
+|---|---|
+| `PhysicalFluidSurfaces_1Rank` | MFEM-native interior surfaces with Inlet/Outlet/InnerWall/OuterWall names become the correct fluid boundaries, with no generated cut name. Straight/cubic meshes before/after refinement preserve their revolved surface areas and outward normals to `1e-10`. The EM cut creates no fluid boundary. |
+| `PhysicalFluidSurfaces_2Rank` | Same requirements when physical surfaces cross ranks or lie on a shared interface. Same limits as serial. |
+| `integration-flux-curved-surfaces` | The normal executable runs the native labeled root with P3 DG and actual LTE/Flux feedback. Straight serial, cubic serial and cubic two-rank cases deliver 20 W within relative `1e-10`, give fluid-only cells exactly zero EM sources and satisfy whole-fluid energy gain within `1e-9 J + 1e-8*abs(expected gain)`. Curved restarts must be byte-identical, including state, sources and schedule. All four labeled surfaces use slip walls in this closed verification case; physical feed/outlet models are not being tested. |
+
+[Setup, expectations, measurements and plots](physical-fluid-surfaces.md).
+
+## Constructed PX shared root and EM exterior
+
+| Registered test | What it tests and what must happen |
+|---|---|
+| `PXDomainGeneration` | Generates a conforming cubic shared root from the supplied corrected coarse fluid mesh. Preserves every fluid boundary edge, checks the exterior triangulation's coverage/manifold structure and rejects invalid curved cells. Supplies the CTest fixture for both audits. |
+| `PXDomain_1Rank` | Compares all extracted fluid cells with the original geometry to `1e-12` m; checks connectivity, physical labels/areas/normals, independent inlet dimensions, coil containment and dense positive curved Jacobians. Runs a constant-conductivity EM solve and requires the source sum to match the configured target within relative `1e-8`, with exactly zero power/forces in fluid-only cells. |
+| `PXDomain_2Rank` | Same physical requirements and limits with shared-root MPI ownership. |
+| `integration-px-coupling-startup` | Normal executable: generate the PX root, evaluate LTE conductivity only in shared fluid cells, solve the deck coil problem and advance one finite P3 DG step on one/two ranks. The requested power must be met and fluid-only held sources must be exactly zero. This uses closed slip boundaries for verification, not physical feeds/outflow. |
+
+`SharedFluidMesh_{1,2}Rank` and `SharedSiblingMesh_{1,2,3}Rank` also retain rejection
+of triangular fluid cells. Triangles are now permitted only outside the selected
+fluid domain, allowing the EM exterior to use them.
+[Construction, expected behavior, measurements and plots](px-coupling-domain.md).
+
+## PX research tools retained outside physical regression runs
+
+The physical domain/resolution campaigns are not registered with CTest or the
+central runner. Run them explicitly using [the research recipe](../studies/px-em/README.md).
+The same settings, numerical criteria, failed legacy-boundary results and measured
+plots remain available. The normal suite builds their executables and tests the
+reusable helpers below, so ongoing changes still exercise the research tools.
+
+| Registered test | What it checks |
+|---|---|
+| `PXExteriorGeometryTests` | Synthetic exterior attachments, retained vertices, boundary intersections and invalid-cut rejection. |
+| `PXEMStudyReaderTests` | Physical-volume norms and rejection of malformed, moved, duplicate or redistributed samples even at unchanged total heating. |
+| `PXSnapshotInterpolationTests` | Bilinear interpolation, native locations, no extrapolation, physical-volume quadrature and rejection of wrong pressure/conductivity. |
+| `PXSnapshotPLATOTests` | Pressure/conductivity agreement with the production LTE table builder and invalid-state rejection. |
+| `PXSnapshotEMMaterialTests` | Independent conductivity interpolation values and extrapolation rejection. |
+| `PXSnapshotEMLocatorTests` | Triangle/quad reference maps, physical positions and invalid/outside-probe rejection. |
+| `PXSnapshotEMComparisonTests` | Correct field comparison and rejection of redistributed heat, bad material projection and partition disagreement. |
+| `PXEMExteriorTests` | Conforming exterior extension, unchanged interior, grading, orientation and invalid-geometry rejection. |
+| `PXSnapshotDomainComparisonTests` | Known source changes, resolution effects and rejection of excessive spatial source differences. |
+| `PXLinearResidualTests` | Actual absolute/relative residual requirements; a backend convergence flag alone cannot establish success. |
+| `PXSnapshotFarReferenceComparisonTests` | Each source component and reference stability tested separately; false convergence, invalid power and nonfinite data rejected. |
+
+Historical physical CTest results in the reports describe their original runs.
+They have not been deleted or converted to passes. Physical setup/solve/compare
+commands now run through the standalone recipe, with unchanged checker criteria.
+
+## Sustained full-device PX coupling and restart
+
+`integration-px-coupling-startup` retains its original one-step checks and adds
+32-step serial/two-rank evolution with four EM refreshes and restart at step5.
+It checks exact event scheduling/held-source identity, LTE overlap-only sampling,
+finite evolving state, conservative curved-mesh power/energy, exactly zero
+fluid-only source components and byte-identical same-partition restart.
+`PXDomain_{1,2}Rank` also export independent curved DG quadrature weights keyed
+by parent-cell ID for checkpoint budget integration.
+[Inputs, criteria, reproduction and results](px-coupling-evolution.md).
+Focused execution passes on one and two ranks:32 steps, four refreshes and
+byte-identical restart from step5. Maximum energy error4.9532e-11J is below
+the unchanged acceptance bound. Full suites were not rerun for this extension.
+
+## Compact exchange CPU reference
+
+| Registered tests | What they test |
+|---|---|
+| `CompactFluxExchange_{1,2,3}Rank` | Straight/curved partial-overlap material, EM field, projected rates and source RHS agree with the established dense path; power is conservative; empty local domains, wrong/replayed tags, shape/nonfinite failures and recovery are exercised; controller schedule and failed-publication state agree. |
+| `PXCompactFluxExchange_{1,2}Rank` | The same material/field/source/RHS comparison and invalid-input checks on the actual coarse full-device PX mesh, with two nonuniform conductivity inputs. |
+
+Source-rate comparisons use `1e-12 + 1e-8*abs(reference)` and integrated power uses
+relative1e-10. Existing tests/limits remain unchanged. Independent captures from
+the committed library/header installation additionally compare final receiver
+arrays. [API, limits and results](compact-exchange.md). Focused result:19 Flux and17
+Theseus checks PASS;30 independently captured committed-reference rate arrays
+are byte-identical. No GPU runtime or speedup is implied by CPU equivalence.
+
+## Conserved-state-first compact conductivity sampler
+
+`CompactConductivitySampler_{1,2,3}Rank` checks the MFEM kernel on CPU against
+host LTE property evaluation: original/Helmholtz tables, p1/p3, both vector-storage
+orderings, curved partial overlap, empty-domain ranks, changing state, zero sigma,
+invalid state/layout/table/tag rejection. A non-nodal synthetic example independently
+checks both sampling sequences. `CompactConductivitySampler_CUDA` is registered
+only for a matching CUDA build; execution is pending on GPU hardware.
+[Algorithm, memory behavior, criteria and results](compact-conductivity-sampling.md).
+
+Focused sampler result:14 affected CPU checks PASS;96 measured sampling cases
+have maximum sigma difference5.3291e-15S/m. CUDA execution remains pending.
+
+## Compact runtime refresh
+
+The normal EM-enabled simulation now samples conductivity with the concrete RHS
+LTE model and uses compact transfer. `CompactFluxExchange_{1,2,3}Rank` additionally
+checks the sampled producer identity, rejection of a producer failure on one rank,
+invalidation of held sources, unchanged clock and successful retry against the
+coefficient/dense source reference. These checks use the existing source bounds.
+
+The registered integrated checks `flux-runtime`, `flux-sibling-runtime`,
+`flux-restart` and `px-coupling-startup` exercise this production path through the
+normal executable: repeated refresh, fluid energy budget, empty domains,
+sibling-domain exchange, restart equality, and full PX startup/evolution.
+[Method, exact CPU baseline comparison and results](compact-runtime-refresh.md).
+
+Current compact-runtime result:14 focused CTest checks and all four integrated
+checks PASS. With matching compiler floating-point settings,60 saved-baseline
+checkpoint payload comparisons and all refresh histories agree exactly. PX
+passes32 steps/four refreshes and exact same-partition restart on one/two ranks.
+Full suite remains deferred. The failed mismatched-build comparison is retained
+and explained in the linked report; no numerical limits were changed.
+
+## Compact source scatter
+
+`ElectromagneticPowerSource_CPU` and the conditional
+`ElectromagneticPowerSource_CUDA` now also test compact return scatter against
+independent dense arrays and analytic source RHS entries, requiring exact equality.
+They cover1/4/16 nodes per cell, repeated and changed/reordered maps, signed rates,
+empty overlap/fluid domains, independence from caller storage, reinitialization,
+invalid input rejection and recovery. Existing parcel/energy/component tests remain.
+The compact Flux, controller, receiver, runtime and restart checks exercise this
+scatter through source delivery. [Algorithm and results](compact-source-scatter.md).
+
+Compact source scatter focused result:17 CTests and all four integration checks
+PASS.21 measured held-rate/RHS cases and60 saved CPU runtime payload comparisons
+have zero difference; histories match exactly. PX compact return is527,232 bytes
+versus1,522,944 dense bytes per refresh. Figures/data are in the linked scatter
+report. Full suite remains deferred; no GPU timing is claimed.
+
+## Normal CPU worker runtime and launcher
+
+`flux-worker-runtime` is registered in the central integrated checks as exact CPU
+backend/transport equivalence. It tests normal launcher rank expansion and role
+split, exact parallel mesh/configuration handoff, repeated refresh/source delivery,
+state/source/history equality, worker restart, the actual coarse PX one-step
+startup, and failure exits. It deliberately runs CPU for this comparison and does
+not substitute for GPU execution coverage.
+
+`WorkerTimerCommunicators` checks fluid-only scoped/timestep timer collectives
+with4 job ranks and timing barriers enabled. Worker ranks do not participate in
+those fluid collectives. `FluxRuntimeConfigTests` additionally checks selection
+and rejection of execution modes. [Usage, expectations and results](cpu-worker-runtime.md).
+
+CPU worker runtime result:18 focused numerical/config/timer CTests, three runner/
+launcher/parser checks and four integration checks PASS.157 checkpoint/rank
+comparisons have byte-identical states and held sources; histories match. Six
+mesh/configuration handoffs verify identity, including coarse mixed-cell PX.
+Maximum relative power error1.155e-14 meets the existing1e-10 limit. No-Flux build
+and fluid-domain regression also PASS. Figures/data are in the runtime report;
+full suite is deferred, and CUDA execution is not claimed by the CPU check.
+
+## CUDA fluid with CPU Flux workers
+
+[Focused device test inventory and workflow](flux-worker-cuda-testing.md) describes
+kernel checks, actual rank/device evidence, CPU/device comparisons, independent
+power integration and exact checkpoint restart. [Current results and plots](flux-worker-device-results.md)
+show the CPU workflow self-check; hardware CUDA execution is pending.
+
+## Ordinary C++ callers of electromagnetic device kernels
+
+`ElectromagneticPowerHostCaller_CPU` and `ElectromagneticPowerHostCaller_CUDA`
+verify source calls from an ordinary C++ translation unit linked to the compiled
+EM implementation. They require exact compact scatter and energy/momentum rates,
+including zero forcing in fluid-only cells. The CUDA test is registered only for
+CUDA builds. See [source compilation and execution](em-source-compilation.md).
+
+## Returned DeltaAI worker campaign
+
+[Recorded HPC outcomes and logging regression](flux-worker-hpc-results.md) separates
+passing kernel/CPU checks from the coupled CUDA abort and blocked comparisons.
+The existing worker runtime integration now includes a successful debug-device
+case with conductivity history enabled, valid extrema and unchanged power bounds.
+
+## Workflow environment loading
+
+`FluxWorkflowEnvironmentTests` sources an editable workflow file in a fresh Bash
+child, checks imported site settings and exported edited paths (including spaces),
+and checks that a missing site file fails visibly. It does not require fixed
+user paths, campaign names, compiler names or scheduler resources. The existing
+`HPCBuildEnvironmentTests` checks that the build consumes the caller's environment.
+
+## Fixed-input EM kernel stress agreement
+
+`EMExchangeStress_CPU`, `EMExchangeStress_DEBUG` and `EMExchangeStress_CUDA` are
+optional under the existing kernel-stress build switch. They check analytic and
+host/backend conductivity, exact compact rates, independent source application,
+packet ownership, map changes, guards and large batches. They do not run the
+unresolved Flux projection test. [Inventory and commands](em-exchange-kernel-stress.md).

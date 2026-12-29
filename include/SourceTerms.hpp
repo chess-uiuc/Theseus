@@ -170,7 +170,7 @@ namespace Theseus::Sources
       if (mesh.elements < 0 || mesh.dofs <= 0 || mesh.dimension < 1
           || mesh.dimension > Theseus::MAXDIM || mesh.equations < mesh.dimension + 2
           || mesh.layout.dim != mesh.dimension
-          || (mesh.attribute_marker && !mesh.element_attributes))
+          || (mesh.elements > 0 && mesh.attribute_marker && !mesh.element_attributes))
         {
           throw std::invalid_argument("Invalid source mesh dimensions");
         }

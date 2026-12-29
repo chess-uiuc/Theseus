@@ -502,3 +502,17 @@ build = "axisymmetric"
 requires = ["python", "pyvista"]
 stages = ["prepare", "run", "compare"]
 order = 420
+
+[[suite]]
+id = "flux-worker-device-checks"
+title = "Focused CPU worker / CUDA fluid coupling"
+
+[[test]]
+id = "flux-worker-device"
+title = "CPU/CUDA worker coupling, power delivery and restart"
+script = "tests/recipes/integration/flux-worker-device.sh"
+suites = ["flux-worker-device-checks"]
+build = "axisymmetric"
+requires = ["python"]
+stages = ["run"]
+order = 430

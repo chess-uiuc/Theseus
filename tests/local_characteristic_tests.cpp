@@ -364,7 +364,7 @@ void CheckVariableCaloricLTE()
   data.rho_grid.SetSize(9);
   data.T_grid.SetSize(17);
   data.e_grid.SetSize(17);
-  data.lte_table.SetSize(9 * 9 * 17);
+  data.lte_table.SetSize(Theseus::LTETable::Layout{}.num_properties * 9 * 17);
   data.inv_table.SetSize(9 * 17);
   for (int i = 0; i < 9; ++i)
     {
@@ -463,7 +463,7 @@ void CheckLTE()
   data.rho_grid.SetSize(9);
   data.T_grid.SetSize(17);
   data.e_grid.SetSize(17);
-  data.lte_table.SetSize(9 * 9 * 17);
+  data.lte_table.SetSize(Theseus::LTETable::Layout{}.num_properties * 9 * 17);
   data.inv_table.SetSize(9 * 17);
   for (int i = 0; i < 9; ++i)
     {

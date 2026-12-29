@@ -92,6 +92,7 @@ the CUDA toolchain.
 | hypre and METIS | Dependencies used by the MFEM installation |
 | GKlib | Support library built by the helper script for METIS |
 | PLATO and thermodynamic database | LTE support |
+| Flux (optional) | Axisymmetric EM coupling; required with `THESEUS_WITH_FLUX=ON` |
 
 ### Installing TPLs
 
@@ -109,7 +110,7 @@ be selected independently with `INSTALL_<PACKAGE>=YES` or `NO`:
 | Selection | Default |
 | --- | --- |
 | `INSTALL_GKLIB`, `INSTALL_METIS`, `INSTALL_HYPRE`, `INSTALL_MFEM` | `YES` |
-| `INSTALL_PLATO`, `INSTALL_DATABASE` | `NO` |
+| `INSTALL_PLATO`, `INSTALL_DATABASE`, `INSTALL_FLUX` | `NO` |
 
 For example, install hypre alongside an existing MFEM and METIS installation:
 
@@ -141,6 +142,18 @@ opt-in; [LTE support](lte-support.md) covers their installation and Theseus conf
 | `HIP_ARCH` | Target HIP architecture | Unset |
 | `CC`, `CXX`, `FC` | C, C++, and Fortran compiler wrappers | `mpicc`, `mpicxx`, `mpif90` |
 
+Use `--only` to select a short list instead of setting every `INSTALL_*` switch:
+
+```bash
+bash /path/to/Theseus/scripts/install-deps.sh all --only hypre,mfem
+```
+
+Supported package names are `gklib`, `metis`, `hypre`, `mfem`, `plato`, `database`
+and `flux`. The selection replaces the default package set; dependencies that
+are not selected must already be installed. Selected packages run in dependency
+order, regardless of list order. Existing `INSTALL_*` switches remain supported
+when `--only` is absent.
+
 The installer accepts `prepare` to fetch sources and `build` to build prepared
 sources. With no argument it performs both. Logs and a dependency manifest are
 written under `$TPL_DIR/logs` by default.
@@ -165,6 +178,7 @@ be a branch, tag, or commit accepted by `git fetch`:
 | MFEM | `MFEM_REPO` | `MFEM_REF` | `master` |
 | PLATO | `PLATO_REPO` | `PLATO_REF` | `main` |
 | Thermodynamic database | `THERMO_DATABASE_REPO` | `THERMO_DATABASE_REF` | `main` |
+| Flux | `FLUX_REPO` (required for prepare) | `FLUX_REF` | `HEAD` |
 
 A repository setting accepts a Git URL or a local repository path. For example,
 to build an MFEM branch from a local repository:
@@ -178,3 +192,73 @@ Repository settings select the source for a new clone. Existing source clones
 use their configured `origin`. The helper fetches the requested revision and
 checks it out with a detached HEAD. The dependency manifest records the selected
 commit IDs.
+
+
+## Installing only Flux against existing TPLs
+
+Use the same MFEM/MPI/HYPRE installation as Theseus. Flux's CPU workers use host
+execution with that installation, including when MFEM supports CUDA. You do not
+need a second CPU-only MFEM. The Flux install builds the axisymmetric library and
+standalone driver; legacy preCICE programs, legacy reference builds and Flux's
+own test executables are not part of this installation step.
+
+Load your compiler environment first. On DeltaAI keep the site's Cray wrappers
+(`CC=cc`, `CXX=CC`, `FC=ftn`) and existing GPU-aware MPI settings. The installer
+honors these variables. Set a local Flux Git repository now; the same `FLUX_REPO`
+setting can point to its remote repository when one is available.
+
+```bash
+export THESEUS_SOURCE=/path/to/Theseus
+export FLUX_REPO=/path/to/Flux-library
+export FLUX_REF=73f943fb96fe8fe41ca721d3249c02af6c3949cb
+export TPL_DIR=/path/to/dependency-work
+export PREFIX=/path/to/flux-install
+export CMAKE_PREFIX_PATH=/path/to/existing-tpls
+export FLUX_BUILD_TYPE=Debug
+export JOBS=4
+
+# Fetch only Flux at the chosen Git revision.
+bash "$THESEUS_SOURCE/scripts/install-deps.sh" prepare --only flux
+# Build/install the prepared source without fetching or changing its revision.
+bash "$THESEUS_SOURCE/scripts/install-deps.sh" build --only flux
+```
+
+`all --only flux` combines those actions. Repeating `prepare` fetches the selected
+repository/revision; repeating `build` incrementally rebuilds the prepared source.
+Use a full commit ID, branch or tag accepted by `git fetch`. Preparation uses
+committed Git content, not uncommitted edits in the source repository. `build`
+can run without `FLUX_REPO` once the source exists at `$SRC_DIR/Flux`. It performs
+no fetch. Missing prepared source fails with an explicit error.
+
+`PREFIX` may also be your existing writable TPL install prefix. Skipped packages
+are neither fetched nor rebuilt. A separate prefix, as above, keeps Flux isolated;
+pass both prefixes to Theseus. CMake handles `lib` or `lib64` package locations.
+`FLUX_BUILD_TYPE` defaults to `Release`; choose `Debug` for correctness checks.
+Logs and selected-source/cache metadata are under `$TPL_DIR/logs` and
+`$TPL_DIR/deps-cache-input.txt`.
+
+Configure the hybrid executable using the installed package:
+
+```bash
+cmake -S "$THESEUS_SOURCE" -B /path/to/theseus-build \
+  -DCMAKE_C_COMPILER="$CC" -DCMAKE_CXX_COMPILER="$CXX" \
+  -DCMAKE_PREFIX_PATH="$PREFIX;$CMAKE_PREFIX_PATH" \
+  -DCMAKE_BUILD_TYPE=Debug -DAXISYMMETRIC=ON \
+  -DTHESEUS_WITH_FLUX=ON -DTHESEUS_WITH_PLATO=ON \
+  -DPLATO_DB_PATH=/path/to/existing-tpls/database \
+  -DENABLE_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=90
+cmake --build /path/to/theseus-build --parallel "$JOBS" --target theseus
+```
+
+Architecture90 above is for DeltaAI GH200; select the architecture for your
+hardware. The explicit database path avoids depending on which prefix appears
+first. `main.cpp` remains ordinary C++; the existing CUDA translation units and
+source-kernel target are compiled with CUDA.
+
+`THESEUS_WITH_FLUX=OFF` keeps the runtime dependency optional. With it enabled,
+CMake requires the installed `Flux` package and its `Flux::Axisymmetric` target;
+configuration fails if it is missing. The installer does not silently enable
+coupling or fall back to a build without it. See the
+[coupling diagrams](flux-theseus-coupling.md) and
+[runtime launch instructions](cpu-worker-runtime.md) for `cpu_workers` configuration,
+rank counts, exchanges and checkpoint behavior.

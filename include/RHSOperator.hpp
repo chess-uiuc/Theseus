@@ -14,6 +14,9 @@
 #include "SourceTerms.hpp"
 #include "dgsem_cache_utilities.hpp"
 #include "bc_cache_utilities.hpp"
+#ifdef THESEUS_WITH_FLUX
+#include "coupling/CompactConductivitySampler.hpp"
+#endif
 
 namespace Theseus
 {
@@ -60,10 +63,10 @@ namespace Theseus
       eta(eta_), indicator(indicator_),
       num_equations(vfes->GetVDim()),
       dim(pmesh->SpaceDimension()),
-      order(vfes->GetElementOrder(0)),
+      order(vfes->GetTypicalFE()->GetOrder()),
       num_elements(pmesh->GetNE()),
       num_dofs_scalar(vfes_->GetTrueVSize()/vfes_->GetVDim()),
-      Ndofs(vfes->GetFE(0)->GetDof()),
+      Ndofs(vfes->GetTypicalFE()->GetDof()),
       modalThreshold(0.5 * std::pow(10.0, -1.8 * std::pow(order, 0.25))),
       alpha_min(alpha_min), alpha_max(alpha_max)
     {
@@ -120,6 +123,15 @@ namespace Theseus
     virtual std::string FlowModelName() const {
       return std::string("RHSOperatorBase::FlowModel: NONE");
     }
+#ifdef THESEUS_WITH_FLUX
+    virtual void SampleElectricalConductivity(
+      const Coupling::CompactConductivitySampler &sampler,
+      const mfem::ParGridFunction &state, std::uint64_t refresh_id, double time,
+      flux::CompactConductivityBuffer &output) const
+    {
+      throw std::logic_error("This RHS operator does not supply LTE conductivity");
+    }
+#endif
     virtual const GasModelInterface& GetGasModelInterface() const
     {
       MFEM_ABORT("RHSOperatorBase::GetGasModelInterface() called on base class.");
@@ -195,6 +207,22 @@ namespace Theseus
     {
       return *gas_interface;
     }
+#ifdef THESEUS_WITH_FLUX
+    void SampleElectricalConductivity(
+      const Coupling::CompactConductivitySampler &sampler,
+      const mfem::ParGridFunction &state, std::uint64_t refresh_id, double time,
+      flux::CompactConductivityBuffer &output) const override
+    {
+      if constexpr (std::is_same_v<Gas, LTEGas> || std::is_same_v<Gas, LTEHelmholtzGas>)
+        {
+          sampler.Sample(state, device_cache.gas, refresh_id, time, output);
+        }
+      else
+        {
+          throw std::logic_error("EM coupling requires an LTE gas model");
+        }
+    }
+#endif
     void FetchRestrictions(const mfem::Vector &pu, mfem::Vector &uVol,
 			   mfem::Vector &uInt, mfem::Vector &uBnd) const;
   };

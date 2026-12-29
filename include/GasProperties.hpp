@@ -14,11 +14,12 @@ namespace Theseus
     bool sound_speed = false;
     bool viscosity = false;
     bool thermal_conductivity = false;
+    bool electrical_conductivity = false;
 
     bool Empty() const
     {
       return !pressure && !temperature && !sound_speed &&
-             !viscosity && !thermal_conductivity;
+             !viscosity && !thermal_conductivity && !electrical_conductivity;
     }
   };
 
@@ -30,6 +31,7 @@ namespace Theseus
     mfem::real_t sound_speed = 0;
     mfem::real_t viscosity = 0;
     mfem::real_t thermal_conductivity = 0;
+    mfem::real_t electrical_conductivity = 0; // S/m
   };
 
 }

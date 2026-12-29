@@ -1,13 +1,13 @@
 # Helmholtz LTE developer reference
 
-`LTEHelmholtzTable.hpp` defines a six-plane table with six property planes. `LTEHelmholtzEOS.hpp` evaluates its thermodynamics and
+`LTEHelmholtzTable.hpp` defines a seven-plane table. `LTEHelmholtzEOS.hpp` evaluates its thermodynamics and
 the symmetric discrete gradients used by LTEEC. For runtime configuration and transport choices, see [Using Helmholtz LTE](helmholtz-eos.md).
 
 ## Storage and ownership
 
 `Theseus::HelmholtzTable::Data` reuses the LTE owner vectors. Its forward table
-has exactly six property-major planes: mass-specific Helmholtz free energy H,
-physical derivatives H_rho, H_T, H_rhoT, dynamic viscosity and thermal conductivity.
+has exactly seven property-major planes: mass-specific Helmholtz free energy H,
+physical derivatives H_rho, H_T, H_rhoT, dynamic viscosity, thermal conductivity and electrical conductivity [S/m].
 The flat index is `property*nx*ny + temperature_index*nx + density_index`.
 Density is contiguous. Density and temperature grids must be finite, positive
 and strictly increasing; the inverse energy grid must be finite and strictly

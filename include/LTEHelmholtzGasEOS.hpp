@@ -126,6 +126,10 @@ namespace Theseus
         {
           return sample.template transport<HelmholtzTable::Layout::mu_idx>(tables);
         }
+      if (property == tables.L.sigma_idx)
+        {
+          return sample.template transport<HelmholtzTable::Layout::sigma_idx>(tables);
+        }
       Require(property == tables.L.lambda_idx);
       return sample.template transport<HelmholtzTable::Layout::lambda_idx>(tables);
     }

@@ -22,11 +22,13 @@ cmake --build "$THESEUS_BUILD" --target \
   helmholtz_mean_stress_tests_reference \
   helmholtz_mean_stress_tests_channel \
   lteec_flux_stress_tests_standard \
-  lteec_flux_stress_tests_sutherland -j 2
+  lteec_flux_stress_tests_sutherland \
+  em_exchange_stress_tests -j 2
 ctest --test-dir "$THESEUS_BUILD" -L kernel-stress --output-on-failure
 ```
 
-A CPU build registers five entries. A CUDA build also registers four CUDA entries;
+A CPU build registers seven entries, including EM exchange CPU/debug checks.
+A CUDA build also registers five CUDA entries;
 run them inside a GPU allocation. CUDA entries fail if the CUDA backend is not
 selected. To select just those device entries:
 
@@ -52,6 +54,7 @@ executable files may remain in a reused build directory but are no longer select
 | `HelmholtzMeanStress_channel_CPU/CUDA` | Fifteen actual close-state channel pairs with literal corner jets and independent 80-digit reference means; same batch, reversal, host/backend and guard coverage. |
 | `LTEECFlux_stress_standard_CPU/CUDA` | Analytic volume/face flux and entropy checks, Lax helper, viscous-face heat-conduction assembly, orientation and guards. Dimensions 1–3, orders 2/7/15/31/63/127 and face/point execution patterns, repeated four times. |
 | `LTEECFlux_stress_sutherland_CPU/CUDA` | The same fixture compiled with Sutherland viscosity, exercising that transport path while retaining tabulated conductivity. |
+| `EMExchangeStress_CPU/DEBUG/CUDA` | Fixed-input legacy/Helmholtz conductivity versus analytic and host references; exact compact scatter; energy/momentum application; packet ownership; repeated maps/allocations and exact guards. [Coverage and HPC commands](em-exchange-kernel-stress.md). |
 
 The largest 3D face invocation has 16,384 points. The mean fixtures test valid,
 selected close states; they are not an exhaustive EOS-domain or extreme-state
@@ -65,10 +68,14 @@ flux/helper/assembly comparisons use `1e-10 * max(1, abs(host_value))`. Output
 guards must remain exactly equal to their sentinel value. Any failed check or
 nonfinite output returns a failing exit code; no failures are converted to skips.
 
-Each executable accepts `[cpu|cuda] [quick|full]`. CTest selects `full`. `quick`
+Mean/flux executables accept `[cpu|cuda] [quick|full]`. The EM exchange executable
+also accepts `debug`, which exercises MFEM memory migration without CUDA hardware.
+CTest selects `full`. `quick`
 uses smaller batches/repetition counts for development; it is not the full stress
 coverage. Successful output reports check counts, reference error where applicable,
-and the maximum host/backend scaled difference. Detailed successful CTest output
+and the maximum host/backend scaled difference. EM exchange comparisons use
+`1e-10 + 1e-10*abs(reference)` and require exact scatter/guards.
+Detailed successful CTest output
 is available in `Testing/Temporary/LastTest.log` inside the build directory.
 
 ## Reference provenance

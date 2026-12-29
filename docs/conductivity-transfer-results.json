@@ -1,0 +1,1611 @@
+{
+  "date": "2026-12-23",
+  "recorded_run": "iteration-032",
+  "status": "PASS",
+  "scope": "Standalone shared-mesh conductivity transfer; no Theseus timestep/source integration",
+  "full_suite_run": false,
+  "current_focused_passed": 21,
+  "current_focused_failed": 0,
+  "current_focused_blocked": 0,
+  "current_focused_skipped": 0,
+  "package_focused_counts": {
+    "Flux-library": 12,
+    "Theseus-flux-coupling": 9
+  },
+  "maximum_sigma_absolute_error_S_per_m": 1.1546319456101628e-14,
+  "maximum_error_fractions": {
+    "sigma_fraction": 2.25005199657365e-05,
+    "field_fraction": 0.008916656517455223,
+    "budget_relative_error": 4.890107715911206e-11,
+    "source_fraction": 0.043329594913063305,
+    "cell_fraction": 4.080093577167331e-08
+  },
+  "mpi_comparison": {
+    "samples_per_run": 6144,
+    "maximum_sigma_difference": 0,
+    "maximum_sigma_fraction": 0,
+    "maximum_source_fraction": 0.005194225904295839
+  },
+  "source_measurements": [
+    {
+      "ranks": 1,
+      "table": 0.0,
+      "geometry": 0.0,
+      "ownership": 0.0,
+      "update": 0.0,
+      "sigma_fraction": 1.1102230246251563e-06,
+      "field_fraction": 0.002203967438013941,
+      "budget_relative_error": 1.4092902860941996e-11,
+      "source_fraction": 0.0071166814589144955,
+      "cell_fraction": 2.119839211402708e-08,
+      "heat_W": 0.37739016648854584,
+      "expected_heat_W": 0.3773901664885127,
+      "axial_N": 0.07713731961830514,
+      "expected_axial_N": 0.07713731961939223,
+      "radial_N": -0.2735599071747764,
+      "expected_radial_N": -0.2735599071729393
+    },
+    {
+      "ranks": 1,
+      "table": 0.0,
+      "geometry": 0.0,
+      "ownership": 0.0,
+      "update": 1.0,
+      "sigma_fraction": 2.870879740444849e-06,
+      "field_fraction": 0.0025167581444425196,
+      "budget_relative_error": 3.240257335521145e-11,
+      "source_fraction": 0.015557678096911635,
+      "cell_fraction": 3.086052688364982e-08,
+      "heat_W": 0.5498191944262206,
+      "expected_heat_W": 0.5498191944267831,
+      "axial_N": 0.11395285852495526,
+      "expected_axial_N": 0.11395285852864763,
+      "radial_N": -0.4048686626159115,
+      "expected_radial_N": -0.40486866261595017
+    },
+    {
+      "ranks": 1,
+      "table": 0.0,
+      "geometry": 0.0,
+      "ownership": 0.0,
+      "update": 2.0,
+      "sigma_fraction": 0.0,
+      "field_fraction": 0.0028828439193825136,
+      "budget_relative_error": 0.0,
+      "source_fraction": 0.0,
+      "cell_fraction": 0.0,
+      "heat_W": 0.0,
+      "expected_heat_W": 0.0,
+      "axial_N": 0.0,
+      "expected_axial_N": 0.0,
+      "radial_N": 0.0,
+      "expected_radial_N": 0.0
+    },
+    {
+      "ranks": 1,
+      "table": 1.0,
+      "geometry": 0.0,
+      "ownership": 0.0,
+      "update": 0.0,
+      "sigma_fraction": 2.25005199657365e-05,
+      "field_fraction": 0.00220318995958091,
+      "budget_relative_error": 1.4096141243890394e-11,
+      "source_fraction": 0.007103334656632795,
+      "cell_fraction": 2.322678965343985e-08,
+      "heat_W": 0.37739016648854573,
+      "expected_heat_W": 0.3773901664885127,
+      "axial_N": 0.07713731961830489,
+      "expected_axial_N": 0.07713731961939223,
+      "radial_N": -0.2735599071747764,
+      "expected_radial_N": -0.2735599071729393
+    },
+    {
+      "ranks": 1,
+      "table": 1.0,
+      "geometry": 0.0,
+      "ownership": 0.0,
+      "update": 1.0,
+      "sigma_fraction": 1.1102230246251564e-05,
+      "field_fraction": 0.0025173956436598845,
+      "budget_relative_error": 3.240427834999454e-11,
+      "source_fraction": 0.015563789811082189,
+      "cell_fraction": 2.7292705927424682e-08,
+      "heat_W": 0.549819194426221,
+      "expected_heat_W": 0.5498191944267831,
+      "axial_N": 0.11395285852495507,
+      "expected_axial_N": 0.11395285852864763,
+      "radial_N": -0.4048686626159114,
+      "expected_radial_N": -0.40486866261595017
+    },
+    {
+      "ranks": 1,
+      "table": 1.0,
+      "geometry": 0.0,
+      "ownership": 0.0,
+      "update": 2.0,
+      "sigma_fraction": 0.0,
+      "field_fraction": 0.0028828439193825136,
+      "budget_relative_error": 0.0,
+      "source_fraction": 0.0,
+      "cell_fraction": 0.0,
+      "heat_W": 0.0,
+      "expected_heat_W": 0.0,
+      "axial_N": 0.0,
+      "expected_axial_N": 0.0,
+      "radial_N": 0.0,
+      "expected_radial_N": 0.0
+    },
+    {
+      "ranks": 1,
+      "table": 0.0,
+      "geometry": 0.0,
+      "ownership": 1.0,
+      "update": 0.0,
+      "sigma_fraction": 1.1102230246251563e-06,
+      "field_fraction": 0.002203967438013941,
+      "budget_relative_error": 1.4092902860941996e-11,
+      "source_fraction": 0.0071166814589144955,
+      "cell_fraction": 2.119839211402708e-08,
+      "heat_W": 0.37739016648854584,
+      "expected_heat_W": 0.3773901664885127,
+      "axial_N": 0.07713731961830514,
+      "expected_axial_N": 0.07713731961939223,
+      "radial_N": -0.2735599071747764,
+      "expected_radial_N": -0.2735599071729393
+    },
+    {
+      "ranks": 1,
+      "table": 0.0,
+      "geometry": 0.0,
+      "ownership": 1.0,
+      "update": 1.0,
+      "sigma_fraction": 2.870879740444849e-06,
+      "field_fraction": 0.0025167581444425196,
+      "budget_relative_error": 3.240257335521145e-11,
+      "source_fraction": 0.015557678096911635,
+      "cell_fraction": 3.086052688364982e-08,
+      "heat_W": 0.5498191944262206,
+      "expected_heat_W": 0.5498191944267831,
+      "axial_N": 0.11395285852495526,
+      "expected_axial_N": 0.11395285852864763,
+      "radial_N": -0.4048686626159115,
+      "expected_radial_N": -0.40486866261595017
+    },
+    {
+      "ranks": 1,
+      "table": 0.0,
+      "geometry": 0.0,
+      "ownership": 1.0,
+      "update": 2.0,
+      "sigma_fraction": 0.0,
+      "field_fraction": 0.0028828439193825136,
+      "budget_relative_error": 0.0,
+      "source_fraction": 0.0,
+      "cell_fraction": 0.0,
+      "heat_W": 0.0,
+      "expected_heat_W": 0.0,
+      "axial_N": 0.0,
+      "expected_axial_N": 0.0,
+      "radial_N": 0.0,
+      "expected_radial_N": 0.0
+    },
+    {
+      "ranks": 1,
+      "table": 1.0,
+      "geometry": 0.0,
+      "ownership": 1.0,
+      "update": 0.0,
+      "sigma_fraction": 2.25005199657365e-05,
+      "field_fraction": 0.00220318995958091,
+      "budget_relative_error": 1.4096141243890394e-11,
+      "source_fraction": 0.007103334656632795,
+      "cell_fraction": 2.322678965343985e-08,
+      "heat_W": 0.37739016648854573,
+      "expected_heat_W": 0.3773901664885127,
+      "axial_N": 0.07713731961830489,
+      "expected_axial_N": 0.07713731961939223,
+      "radial_N": -0.2735599071747764,
+      "expected_radial_N": -0.2735599071729393
+    },
+    {
+      "ranks": 1,
+      "table": 1.0,
+      "geometry": 0.0,
+      "ownership": 1.0,
+      "update": 1.0,
+      "sigma_fraction": 1.1102230246251564e-05,
+      "field_fraction": 0.0025173956436598845,
+      "budget_relative_error": 3.240427834999454e-11,
+      "source_fraction": 0.015563789811082189,
+      "cell_fraction": 2.7292705927424682e-08,
+      "heat_W": 0.549819194426221,
+      "expected_heat_W": 0.5498191944267831,
+      "axial_N": 0.11395285852495507,
+      "expected_axial_N": 0.11395285852864763,
+      "radial_N": -0.4048686626159114,
+      "expected_radial_N": -0.40486866261595017
+    },
+    {
+      "ranks": 1,
+      "table": 1.0,
+      "geometry": 0.0,
+      "ownership": 1.0,
+      "update": 2.0,
+      "sigma_fraction": 0.0,
+      "field_fraction": 0.0028828439193825136,
+      "budget_relative_error": 0.0,
+      "source_fraction": 0.0,
+      "cell_fraction": 0.0,
+      "heat_W": 0.0,
+      "expected_heat_W": 0.0,
+      "axial_N": 0.0,
+      "expected_axial_N": 0.0,
+      "radial_N": 0.0,
+      "expected_radial_N": 0.0
+    },
+    {
+      "ranks": 1,
+      "table": 0.0,
+      "geometry": 1.0,
+      "ownership": 0.0,
+      "update": 0.0,
+      "sigma_fraction": 1.7014912254791674e-06,
+      "field_fraction": 0.0036611930609817952,
+      "budget_relative_error": 1.4397130947927722e-11,
+      "source_fraction": 0.024846653012393586,
+      "cell_fraction": 2.4231428566755457e-08,
+      "heat_W": 0.37739016648914014,
+      "expected_heat_W": 0.3773901664885127,
+      "axial_N": 0.07713731961828167,
+      "expected_axial_N": 0.07713731961939223,
+      "radial_N": -0.2735599071713106,
+      "expected_radial_N": -0.2735599071729393
+    },
+    {
+      "ranks": 1,
+      "table": 0.0,
+      "geometry": 1.0,
+      "ownership": 0.0,
+      "update": 1.0,
+      "sigma_fraction": 1.5789838572446668e-06,
+      "field_fraction": 0.00267160633929133,
+      "budget_relative_error": 6.600521946703413e-12,
+      "source_fraction": 0.023655683027143132,
+      "cell_fraction": 3.5790238004897665e-08,
+      "heat_W": 0.5498191944274277,
+      "expected_heat_W": 0.5498191944267831,
+      "axial_N": 0.11395285852789548,
+      "expected_axial_N": 0.11395285852864763,
+      "radial_N": -0.404868662614597,
+      "expected_radial_N": -0.40486866261595017
+    },
+    {
+      "ranks": 1,
+      "table": 0.0,
+      "geometry": 1.0,
+      "ownership": 0.0,
+      "update": 2.0,
+      "sigma_fraction": 0.0,
+      "field_fraction": 0.0012058477194926795,
+      "budget_relative_error": 0.0,
+      "source_fraction": 0.0,
+      "cell_fraction": 0.0,
+      "heat_W": 0.0,
+      "expected_heat_W": 0.0,
+      "axial_N": 0.0,
+      "expected_axial_N": 0.0,
+      "radial_N": 0.0,
+      "expected_radial_N": 0.0
+    },
+    {
+      "ranks": 1,
+      "table": 1.0,
+      "geometry": 1.0,
+      "ownership": 0.0,
+      "update": 0.0,
+      "sigma_fraction": 2.25005199657365e-05,
+      "field_fraction": 0.0036599786529415367,
+      "budget_relative_error": 1.440972465939372e-11,
+      "source_fraction": 0.02483639554052432,
+      "cell_fraction": 2.2028404130324063e-08,
+      "heat_W": 0.37739016648914026,
+      "expected_heat_W": 0.3773901664885127,
+      "axial_N": 0.0771373196182807,
+      "expected_axial_N": 0.07713731961939223,
+      "radial_N": -0.27355990717131184,
+      "expected_radial_N": -0.2735599071729393
+    },
+    {
+      "ranks": 1,
+      "table": 1.0,
+      "geometry": 1.0,
+      "ownership": 0.0,
+      "update": 1.0,
+      "sigma_fraction": 1.4046617343189327e-05,
+      "field_fraction": 0.002670886292046221,
+      "budget_relative_error": 6.602714082853099e-12,
+      "source_fraction": 0.023651544920418027,
+      "cell_fraction": 4.0800935771103046e-08,
+      "heat_W": 0.5498191944274295,
+      "expected_heat_W": 0.5498191944267831,
+      "axial_N": 0.11395285852789523,
+      "expected_axial_N": 0.11395285852864763,
+      "radial_N": -0.4048686626145981,
+      "expected_radial_N": -0.40486866261595017
+    },
+    {
+      "ranks": 1,
+      "table": 1.0,
+      "geometry": 1.0,
+      "ownership": 0.0,
+      "update": 2.0,
+      "sigma_fraction": 0.0,
+      "field_fraction": 0.0012058477194926795,
+      "budget_relative_error": 0.0,
+      "source_fraction": 0.0,
+      "cell_fraction": 0.0,
+      "heat_W": 0.0,
+      "expected_heat_W": 0.0,
+      "axial_N": 0.0,
+      "expected_axial_N": 0.0,
+      "radial_N": 0.0,
+      "expected_radial_N": 0.0
+    },
+    {
+      "ranks": 1,
+      "table": 0.0,
+      "geometry": 1.0,
+      "ownership": 1.0,
+      "update": 0.0,
+      "sigma_fraction": 1.7014912254791674e-06,
+      "field_fraction": 0.0036611930609817952,
+      "budget_relative_error": 1.4397130947927722e-11,
+      "source_fraction": 0.024846653012393586,
+      "cell_fraction": 2.4231428566755457e-08,
+      "heat_W": 0.37739016648914014,
+      "expected_heat_W": 0.3773901664885127,
+      "axial_N": 0.07713731961828167,
+      "expected_axial_N": 0.07713731961939223,
+      "radial_N": -0.2735599071713106,
+      "expected_radial_N": -0.2735599071729393
+    },
+    {
+      "ranks": 1,
+      "table": 0.0,
+      "geometry": 1.0,
+      "ownership": 1.0,
+      "update": 1.0,
+      "sigma_fraction": 1.5789838572446668e-06,
+      "field_fraction": 0.00267160633929133,
+      "budget_relative_error": 6.600521946703413e-12,
+      "source_fraction": 0.023655683027143132,
+      "cell_fraction": 3.5790238004897665e-08,
+      "heat_W": 0.5498191944274277,
+      "expected_heat_W": 0.5498191944267831,
+      "axial_N": 0.11395285852789548,
+      "expected_axial_N": 0.11395285852864763,
+      "radial_N": -0.404868662614597,
+      "expected_radial_N": -0.40486866261595017
+    },
+    {
+      "ranks": 1,
+      "table": 0.0,
+      "geometry": 1.0,
+      "ownership": 1.0,
+      "update": 2.0,
+      "sigma_fraction": 0.0,
+      "field_fraction": 0.0012058477194926795,
+      "budget_relative_error": 0.0,
+      "source_fraction": 0.0,
+      "cell_fraction": 0.0,
+      "heat_W": 0.0,
+      "expected_heat_W": 0.0,
+      "axial_N": 0.0,
+      "expected_axial_N": 0.0,
+      "radial_N": 0.0,
+      "expected_radial_N": 0.0
+    },
+    {
+      "ranks": 1,
+      "table": 1.0,
+      "geometry": 1.0,
+      "ownership": 1.0,
+      "update": 0.0,
+      "sigma_fraction": 2.25005199657365e-05,
+      "field_fraction": 0.0036599786529415367,
+      "budget_relative_error": 1.440972465939372e-11,
+      "source_fraction": 0.02483639554052432,
+      "cell_fraction": 2.2028404130324063e-08,
+      "heat_W": 0.37739016648914026,
+      "expected_heat_W": 0.3773901664885127,
+      "axial_N": 0.0771373196182807,
+      "expected_axial_N": 0.07713731961939223,
+      "radial_N": -0.27355990717131184,
+      "expected_radial_N": -0.2735599071729393
+    },
+    {
+      "ranks": 1,
+      "table": 1.0,
+      "geometry": 1.0,
+      "ownership": 1.0,
+      "update": 1.0,
+      "sigma_fraction": 1.4046617343189327e-05,
+      "field_fraction": 0.002670886292046221,
+      "budget_relative_error": 6.602714082853099e-12,
+      "source_fraction": 0.023651544920418027,
+      "cell_fraction": 4.0800935771103046e-08,
+      "heat_W": 0.5498191944274295,
+      "expected_heat_W": 0.5498191944267831,
+      "axial_N": 0.11395285852789523,
+      "expected_axial_N": 0.11395285852864763,
+      "radial_N": -0.4048686626145981,
+      "expected_radial_N": -0.40486866261595017
+    },
+    {
+      "ranks": 1,
+      "table": 1.0,
+      "geometry": 1.0,
+      "ownership": 1.0,
+      "update": 2.0,
+      "sigma_fraction": 0.0,
+      "field_fraction": 0.0012058477194926795,
+      "budget_relative_error": 0.0,
+      "source_fraction": 0.0,
+      "cell_fraction": 0.0,
+      "heat_W": 0.0,
+      "expected_heat_W": 0.0,
+      "axial_N": 0.0,
+      "expected_axial_N": 0.0,
+      "radial_N": 0.0,
+      "expected_radial_N": 0.0
+    },
+    {
+      "ranks": 2,
+      "table": 0.0,
+      "geometry": 0.0,
+      "ownership": 0.0,
+      "update": 0.0,
+      "sigma_fraction": 1.1102230246251563e-06,
+      "field_fraction": 0.0012270281669861441,
+      "budget_relative_error": 2.0599174024603625e-11,
+      "source_fraction": 0.01222929248535257,
+      "cell_fraction": 3.412225935713019e-08,
+      "heat_W": 0.37739016648822266,
+      "expected_heat_W": 0.3773901664885127,
+      "axial_N": 0.07713731962098119,
+      "expected_axial_N": 0.07713731961939223,
+      "radial_N": -0.27355990717369605,
+      "expected_radial_N": -0.2735599071729393
+    },
+    {
+      "ranks": 2,
+      "table": 0.0,
+      "geometry": 0.0,
+      "ownership": 0.0,
+      "update": 1.0,
+      "sigma_fraction": 2.870879740444849e-06,
+      "field_fraction": 0.00245591506771813,
+      "budget_relative_error": 2.4097909122810763e-11,
+      "source_fraction": 0.017839743139758935,
+      "cell_fraction": 2.4626841090694595e-08,
+      "heat_W": 0.549819194426874,
+      "expected_heat_W": 0.5498191944267831,
+      "axial_N": 0.11395285853139366,
+      "expected_axial_N": 0.11395285852864763,
+      "radial_N": -0.404868662618048,
+      "expected_radial_N": -0.40486866261595017
+    },
+    {
+      "ranks": 2,
+      "table": 0.0,
+      "geometry": 0.0,
+      "ownership": 0.0,
+      "update": 2.0,
+      "sigma_fraction": 0.0,
+      "field_fraction": 0.004894041332284701,
+      "budget_relative_error": 0.0,
+      "source_fraction": 0.0,
+      "cell_fraction": 0.0,
+      "heat_W": 0.0,
+      "expected_heat_W": 0.0,
+      "axial_N": 0.0,
+      "expected_axial_N": 0.0,
+      "radial_N": 0.0,
+      "expected_radial_N": 0.0
+    },
+    {
+      "ranks": 2,
+      "table": 1.0,
+      "geometry": 0.0,
+      "ownership": 0.0,
+      "update": 0.0,
+      "sigma_fraction": 2.25005199657365e-05,
+      "field_fraction": 0.001225406330254875,
+      "budget_relative_error": 2.0593596809525824e-11,
+      "source_fraction": 0.012225826978351945,
+      "cell_fraction": 3.087945973188936e-08,
+      "heat_W": 0.3773901664882225,
+      "expected_heat_W": 0.3773901664885127,
+      "axial_N": 0.07713731962098076,
+      "expected_axial_N": 0.07713731961939223,
+      "radial_N": -0.2735599071736966,
+      "expected_radial_N": -0.2735599071729393
+    },
+    {
+      "ranks": 2,
+      "table": 1.0,
+      "geometry": 0.0,
+      "ownership": 0.0,
+      "update": 1.0,
+      "sigma_fraction": 1.1102230246251564e-05,
+      "field_fraction": 0.0024579919207687448,
+      "budget_relative_error": 2.4093646635853044e-11,
+      "source_fraction": 0.01784242860508131,
+      "cell_fraction": 2.2132269252137574e-08,
+      "heat_W": 0.549819194426874,
+      "expected_heat_W": 0.5498191944267831,
+      "axial_N": 0.11395285853139317,
+      "expected_axial_N": 0.11395285852864763,
+      "radial_N": -0.4048686626180492,
+      "expected_radial_N": -0.40486866261595017
+    },
+    {
+      "ranks": 2,
+      "table": 1.0,
+      "geometry": 0.0,
+      "ownership": 0.0,
+      "update": 2.0,
+      "sigma_fraction": 0.0,
+      "field_fraction": 0.004894041332284701,
+      "budget_relative_error": 0.0,
+      "source_fraction": 0.0,
+      "cell_fraction": 0.0,
+      "heat_W": 0.0,
+      "expected_heat_W": 0.0,
+      "axial_N": 0.0,
+      "expected_axial_N": 0.0,
+      "radial_N": 0.0,
+      "expected_radial_N": 0.0
+    },
+    {
+      "ranks": 2,
+      "table": 0.0,
+      "geometry": 0.0,
+      "ownership": 1.0,
+      "update": 0.0,
+      "sigma_fraction": 1.1102230246251563e-06,
+      "field_fraction": 0.004237833122160367,
+      "budget_relative_error": 3.093087500114373e-11,
+      "source_fraction": 0.019207888235724883,
+      "cell_fraction": 3.412225935720457e-08,
+      "heat_W": 0.3773901664884516,
+      "expected_heat_W": 0.3773901664885127,
+      "axial_N": 0.0771373196170063,
+      "expected_axial_N": 0.07713731961939223,
+      "radial_N": -0.2735599071711542,
+      "expected_radial_N": -0.2735599071729393
+    },
+    {
+      "ranks": 2,
+      "table": 0.0,
+      "geometry": 0.0,
+      "ownership": 1.0,
+      "update": 1.0,
+      "sigma_fraction": 2.870879740444849e-06,
+      "field_fraction": 0.00891662916317491,
+      "budget_relative_error": 4.8895962174762787e-11,
+      "source_fraction": 0.043329594913063305,
+      "cell_fraction": 3.3198403879572284e-08,
+      "heat_W": 0.5498191944278789,
+      "expected_heat_W": 0.5498191944267831,
+      "axial_N": 0.1139528585230758,
+      "expected_axial_N": 0.11395285852864763,
+      "radial_N": -0.40486866260927445,
+      "expected_radial_N": -0.40486866261595017
+    },
+    {
+      "ranks": 2,
+      "table": 0.0,
+      "geometry": 0.0,
+      "ownership": 1.0,
+      "update": 2.0,
+      "sigma_fraction": 0.0,
+      "field_fraction": 0.0010022277395422279,
+      "budget_relative_error": 0.0,
+      "source_fraction": 0.0,
+      "cell_fraction": 0.0,
+      "heat_W": 0.0,
+      "expected_heat_W": 0.0,
+      "axial_N": 0.0,
+      "expected_axial_N": 0.0,
+      "radial_N": 0.0,
+      "expected_radial_N": 0.0
+    },
+    {
+      "ranks": 2,
+      "table": 1.0,
+      "geometry": 0.0,
+      "ownership": 1.0,
+      "update": 0.0,
+      "sigma_fraction": 2.25005199657365e-05,
+      "field_fraction": 0.004238124911341915,
+      "budget_relative_error": 3.092781652835913e-11,
+      "source_fraction": 0.01920466229851072,
+      "cell_fraction": 2.0316921049519542e-08,
+      "heat_W": 0.3773901664884517,
+      "expected_heat_W": 0.3773901664885127,
+      "axial_N": 0.07713731961700654,
+      "expected_axial_N": 0.07713731961939223,
+      "radial_N": -0.2735599071711542,
+      "expected_radial_N": -0.2735599071729393
+    },
+    {
+      "ranks": 2,
+      "table": 1.0,
+      "geometry": 0.0,
+      "ownership": 1.0,
+      "update": 1.0,
+      "sigma_fraction": 1.1102230246251564e-05,
+      "field_fraction": 0.008916656517455223,
+      "budget_relative_error": 4.890107715911206e-11,
+      "source_fraction": 0.04332884504882662,
+      "cell_fraction": 2.175728196163085e-08,
+      "heat_W": 0.5498191944278796,
+      "expected_heat_W": 0.5498191944267831,
+      "axial_N": 0.11395285852307521,
+      "expected_axial_N": 0.11395285852864763,
+      "radial_N": -0.4048686626092753,
+      "expected_radial_N": -0.40486866261595017
+    },
+    {
+      "ranks": 2,
+      "table": 1.0,
+      "geometry": 0.0,
+      "ownership": 1.0,
+      "update": 2.0,
+      "sigma_fraction": 0.0,
+      "field_fraction": 0.0010022277395422279,
+      "budget_relative_error": 0.0,
+      "source_fraction": 0.0,
+      "cell_fraction": 0.0,
+      "heat_W": 0.0,
+      "expected_heat_W": 0.0,
+      "axial_N": 0.0,
+      "expected_axial_N": 0.0,
+      "radial_N": 0.0,
+      "expected_radial_N": 0.0
+    },
+    {
+      "ranks": 2,
+      "table": 0.0,
+      "geometry": 1.0,
+      "ownership": 0.0,
+      "update": 0.0,
+      "sigma_fraction": 1.7014912254791674e-06,
+      "field_fraction": 0.003641629557687669,
+      "budget_relative_error": 1.4093442591433395e-11,
+      "source_fraction": 0.032395507739106225,
+      "cell_fraction": 2.59966184738665e-08,
+      "heat_W": 0.3773901664881427,
+      "expected_heat_W": 0.3773901664885127,
+      "axial_N": 0.0771373196183051,
+      "expected_axial_N": 0.07713731961939223,
+      "radial_N": -0.27355990717268164,
+      "expected_radial_N": -0.2735599071729393
+    },
+    {
+      "ranks": 2,
+      "table": 0.0,
+      "geometry": 1.0,
+      "ownership": 0.0,
+      "update": 1.0,
+      "sigma_fraction": 1.5789838572446668e-06,
+      "field_fraction": 0.003380289019301747,
+      "budget_relative_error": 1.4880341969407664e-11,
+      "source_fraction": 0.04017923282689621,
+      "cell_fraction": 4.0410084111666514e-08,
+      "heat_W": 0.5498191944258948,
+      "expected_heat_W": 0.5498191944267831,
+      "axial_N": 0.11395285852695197,
+      "expected_axial_N": 0.11395285852864763,
+      "radial_N": -0.40486866261561405,
+      "expected_radial_N": -0.40486866261595017
+    },
+    {
+      "ranks": 2,
+      "table": 0.0,
+      "geometry": 1.0,
+      "ownership": 0.0,
+      "update": 2.0,
+      "sigma_fraction": 0.0,
+      "field_fraction": 0.0019214443889003566,
+      "budget_relative_error": 0.0,
+      "source_fraction": 0.0,
+      "cell_fraction": 0.0,
+      "heat_W": 0.0,
+      "expected_heat_W": 0.0,
+      "axial_N": 0.0,
+      "expected_axial_N": 0.0,
+      "radial_N": 0.0,
+      "expected_radial_N": 0.0
+    },
+    {
+      "ranks": 2,
+      "table": 1.0,
+      "geometry": 1.0,
+      "ownership": 0.0,
+      "update": 0.0,
+      "sigma_fraction": 2.25005199657365e-05,
+      "field_fraction": 0.00364138742306174,
+      "budget_relative_error": 1.4092722950778196e-11,
+      "source_fraction": 0.03239879222036731,
+      "cell_fraction": 3.0610828086374206e-08,
+      "heat_W": 0.37739016648814233,
+      "expected_heat_W": 0.3773901664885127,
+      "axial_N": 0.07713731961830515,
+      "expected_axial_N": 0.07713731961939223,
+      "radial_N": -0.2735599071726813,
+      "expected_radial_N": -0.2735599071729393
+    },
+    {
+      "ranks": 2,
+      "table": 1.0,
+      "geometry": 1.0,
+      "ownership": 0.0,
+      "update": 1.0,
+      "sigma_fraction": 1.4046617343189327e-05,
+      "field_fraction": 0.0033812070701600577,
+      "budget_relative_error": 1.487607948244994e-11,
+      "source_fraction": 0.04018574989228639,
+      "cell_fraction": 4.080093577167331e-08,
+      "heat_W": 0.5498191944258919,
+      "expected_heat_W": 0.5498191944267831,
+      "axial_N": 0.11395285852695246,
+      "expected_axial_N": 0.11395285852864763,
+      "radial_N": -0.4048686626156127,
+      "expected_radial_N": -0.40486866261595017
+    },
+    {
+      "ranks": 2,
+      "table": 1.0,
+      "geometry": 1.0,
+      "ownership": 0.0,
+      "update": 2.0,
+      "sigma_fraction": 0.0,
+      "field_fraction": 0.0019214443889003566,
+      "budget_relative_error": 0.0,
+      "source_fraction": 0.0,
+      "cell_fraction": 0.0,
+      "heat_W": 0.0,
+      "expected_heat_W": 0.0,
+      "axial_N": 0.0,
+      "expected_axial_N": 0.0,
+      "radial_N": 0.0,
+      "expected_radial_N": 0.0
+    },
+    {
+      "ranks": 2,
+      "table": 0.0,
+      "geometry": 1.0,
+      "ownership": 1.0,
+      "update": 0.0,
+      "sigma_fraction": 1.7014912254791674e-06,
+      "field_fraction": 0.0028443411445395646,
+      "budget_relative_error": 8.993529178196027e-12,
+      "source_fraction": 0.01448877250107065,
+      "cell_fraction": 3.709036823161025e-08,
+      "heat_W": 0.3773901664882931,
+      "expected_heat_W": 0.3773901664885127,
+      "axial_N": 0.07713731962008596,
+      "expected_axial_N": 0.07713731961939223,
+      "radial_N": -0.27355990717270806,
+      "expected_radial_N": -0.2735599071729393
+    },
+    {
+      "ranks": 2,
+      "table": 0.0,
+      "geometry": 1.0,
+      "ownership": 1.0,
+      "update": 1.0,
+      "sigma_fraction": 1.5789838572446668e-06,
+      "field_fraction": 0.0047431753606691105,
+      "budget_relative_error": 1.7946166160084658e-11,
+      "source_fraction": 0.029501923720589608,
+      "cell_fraction": 2.2188100925190397e-08,
+      "heat_W": 0.5498191944272284,
+      "expected_heat_W": 0.5498191944267831,
+      "axial_N": 0.11395285853069265,
+      "expected_axial_N": 0.11395285852864763,
+      "radial_N": -0.4048686626140983,
+      "expected_radial_N": -0.40486866261595017
+    },
+    {
+      "ranks": 2,
+      "table": 0.0,
+      "geometry": 1.0,
+      "ownership": 1.0,
+      "update": 2.0,
+      "sigma_fraction": 0.0,
+      "field_fraction": 0.005347982678070705,
+      "budget_relative_error": 0.0,
+      "source_fraction": 0.0,
+      "cell_fraction": 0.0,
+      "heat_W": 0.0,
+      "expected_heat_W": 0.0,
+      "axial_N": 0.0,
+      "expected_axial_N": 0.0,
+      "radial_N": 0.0,
+      "expected_radial_N": 0.0
+    },
+    {
+      "ranks": 2,
+      "table": 1.0,
+      "geometry": 1.0,
+      "ownership": 1.0,
+      "update": 0.0,
+      "sigma_fraction": 2.25005199657365e-05,
+      "field_fraction": 0.0028438199968819885,
+      "budget_relative_error": 8.98723232246303e-12,
+      "source_fraction": 0.01449004879401776,
+      "cell_fraction": 2.59966184744261e-08,
+      "heat_W": 0.3773901664882933,
+      "expected_heat_W": 0.3773901664885127,
+      "axial_N": 0.07713731962008548,
+      "expected_axial_N": 0.07713731961939223,
+      "radial_N": -0.27355990717270756,
+      "expected_radial_N": -0.2735599071729393
+    },
+    {
+      "ranks": 2,
+      "table": 1.0,
+      "geometry": 1.0,
+      "ownership": 1.0,
+      "update": 1.0,
+      "sigma_fraction": 1.4046617343189327e-05,
+      "field_fraction": 0.0047456657262578885,
+      "budget_relative_error": 1.7940564034368796e-11,
+      "source_fraction": 0.029486338997645856,
+      "cell_fraction": 3.76116938822356e-08,
+      "heat_W": 0.5498191944272288,
+      "expected_heat_W": 0.5498191944267831,
+      "axial_N": 0.11395285853069201,
+      "expected_axial_N": 0.11395285852864763,
+      "radial_N": -0.4048686626140958,
+      "expected_radial_N": -0.40486866261595017
+    },
+    {
+      "ranks": 2,
+      "table": 1.0,
+      "geometry": 1.0,
+      "ownership": 1.0,
+      "update": 2.0,
+      "sigma_fraction": 0.0,
+      "field_fraction": 0.005347982678070705,
+      "budget_relative_error": 0.0,
+      "source_fraction": 0.0,
+      "cell_fraction": 0.0,
+      "heat_W": 0.0,
+      "expected_heat_W": 0.0,
+      "axial_N": 0.0,
+      "expected_axial_N": 0.0,
+      "radial_N": 0.0,
+      "expected_radial_N": 0.0
+    }
+  ],
+  "tests": {
+    "Flux-library": [
+      {
+        "name": "FluxSourceProjection_1Rank",
+        "expected": "PASS",
+        "observed": "PASS"
+      },
+      {
+        "name": "FluxSharedDG_1Rank",
+        "expected": "PASS",
+        "observed": "PASS"
+      },
+      {
+        "name": "FluxSourceDelivery_1Rank",
+        "expected": "PASS",
+        "observed": "PASS"
+      },
+      {
+        "name": "FluxVolumeSources_1Rank",
+        "expected": "PASS",
+        "observed": "PASS"
+      },
+      {
+        "name": "FluxMagneticStorage_1Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxGeometry_triangle_1Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxGeometry_stretched-quad_1Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxGeometry_stretched-triangle_1Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxFiniteLoad_1Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxConductingSolenoid_1Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxFiniteCoil_1Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxCoilField_1Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxCoilBoundary_element-local_1Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxRecoveredBoundary_1Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxSharedForce_1Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxBoundaryPowerBalance_production_1Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxBoundaryEnergy_1Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxTaggedPower_1Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxElementMaterial_1Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxVariableConductivity_1Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxLibraryCPU_1Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxMagneticAnalytical_1Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxOperatorMMS_1Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxCylinderSkinEffect_1Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxSourceProjection_2Rank",
+        "expected": "PASS",
+        "observed": "PASS"
+      },
+      {
+        "name": "FluxSharedDG_2Rank",
+        "expected": "PASS",
+        "observed": "PASS"
+      },
+      {
+        "name": "FluxSourceDelivery_2Rank",
+        "expected": "PASS",
+        "observed": "PASS"
+      },
+      {
+        "name": "FluxVolumeSources_2Rank",
+        "expected": "PASS",
+        "observed": "PASS"
+      },
+      {
+        "name": "FluxMagneticStorage_2Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxGeometry_triangle_2Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxGeometry_stretched-quad_2Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxGeometry_stretched-triangle_2Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxFiniteLoad_2Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxConductingSolenoid_2Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxFiniteCoil_2Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxCoilField_2Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxCoilBoundary_element-local_2Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxRecoveredBoundary_2Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxSharedForce_2Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxBoundaryPowerBalance_production_2Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxBoundaryEnergy_2Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxTaggedPower_2Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxElementMaterial_2Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxVariableConductivity_2Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxLibraryCPU_2Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxMagneticAnalytical_2Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxOperatorMMS_2Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxCylinderSkinEffect_2Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxFiniteLoadConvergenceAndPartitions",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxConductingSolenoidPartitionAgreement",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxFiniteCoilPartitionAgreement",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxLibraryCallerCommunicator",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxInstalledConsumer",
+        "expected": "PASS",
+        "observed": "PASS"
+      },
+      {
+        "name": "FluxLegacyParity_P1_1Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxLegacyParity_P1_2Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxLegacyParity_P2_1Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxLegacyParity_P2_2Rank",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxLegacySuppliedExample",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxRegularSuppliedExample",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxProductionDriver",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxGeometry_triangle_PartitionAgreement",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxGeometry_stretched-quad_PartitionAgreement",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxGeometry_stretched-triangle_PartitionAgreement",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "FluxVolumeSourcesPartitionAgreement",
+        "expected": "PASS",
+        "observed": "PASS"
+      },
+      {
+        "name": "FluxSourceDeliveryPartitionAgreement",
+        "expected": "PASS",
+        "observed": "PASS"
+      },
+      {
+        "name": "FluxSharedDGPartitionAgreement",
+        "expected": "PASS",
+        "observed": "PASS"
+      }
+    ],
+    "Theseus-flux-coupling": [
+      {
+        "name": "LocalCharacteristic_CPU",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "NumericalFluxRegressionCheckerTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "DependencyInstallTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "TestRunnerTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "RunTheseusHarnessTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "CompareVizTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "PerformanceTimerParserTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "ComparePerformanceTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "UnitTestingInfrastructure",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "SingleUnitTestInfrastructure",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "GasPhysicsTestingSuite",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "StateTestingSuite",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "ProgressReportTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "OutputIntervalsTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "OutputScheduleTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "VisualizationConfigTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "VisualizationMeshTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "CheckpointConfigTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "TimeStepControlTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "AxisymmetryConfigTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "AxisymmetricGeometryTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "RiemannTestingSuite",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "ThermoTableTestingSuite",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "RadialProfileTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "PhysicalStateConversionTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "PhysicalStatePLATOTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "GasPropertyTests_standard",
+        "expected": "PASS",
+        "observed": "PASS"
+      },
+      {
+        "name": "GasPropertyTests_sutherland",
+        "expected": "PASS",
+        "observed": "PASS"
+      },
+      {
+        "name": "VisualizationFieldsTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "ViscousVolumeTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "ViscousInvariantTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "NormalViscousFaces_standard_CPU",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "NormalViscousFaces_sutherland_CPU",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "LTETGVComparisonContractTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "HelmholtzInterpolation_CPU",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "HelmholtzEOS_CPU",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "HelmholtzGas_standard_CPU",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "HelmholtzGas_sutherland_CPU",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "HelmholtzGas_AIR5",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "LTEECFlux_standard_CPU",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "LTEECFlux_sutherland_CPU",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "ChannelFlowInitialCondition_CPU",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "ChannelFlowCheckerTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "SourceTerms_CPU",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "SourceTerms_MPI_CPU",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "SourceKernelLanguageTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "LTEPressureAbort_CPU",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "TrigonometricEuler_CPU",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "TrigonometricEulerStudyTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "MMSErrorNormTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "EulerOrientationAnalysisTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "EulerSurveyPreparationTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "CNSTransportMismatch_CPU",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "CNSMMSStudyTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "TrigonometricSutherland_CPU",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "SutherlandTransportMismatch_CPU",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "CNSMatrixStudyTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "MMSDocumentationTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "AxisymmetricFreestreamCheckerTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "AnnularCouetteTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "AnnularCouetteCheckerTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "PipePoiseuilleTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "PipePoiseuilleCheckerTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "RinglebTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "RinglebCheckerTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "AxisymmetricMMSTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "AxisymmetricMMSReferenceTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "CanonicalFaceGeometryTests",
+        "expected": "PASS",
+        "observed": "NOT RUN"
+      },
+      {
+        "name": "ElectricalConductivity_standard_CPU",
+        "expected": "PASS",
+        "observed": "PASS"
+      },
+      {
+        "name": "ElectricalConductivity_sutherland_CPU",
+        "expected": "PASS",
+        "observed": "PASS"
+      },
+      {
+        "name": "ElectricalConductivity_PLATO",
+        "expected": "PASS",
+        "observed": "PASS"
+      },
+      {
+        "name": "FluxConductivityTransfer_1Rank",
+        "expected": "PASS",
+        "observed": "PASS"
+      },
+      {
+        "name": "FluxConductivityTransfer_2Rank",
+        "expected": "PASS",
+        "observed": "PASS"
+      },
+      {
+        "name": "FluxConductivityTransferReaderTests",
+        "expected": "PASS",
+        "observed": "PASS"
+      },
+      {
+        "name": "FluxConductivityTransferPartitionAgreement",
+        "expected": "PASS",
+        "observed": "PASS"
+      }
+    ]
+  },
+  "failed_prior_result": {
+    "junit": "theseus-build/transfer-final.xml",
+    "test": "FluxConductivityTransferPartitionAgreement",
+    "cause": "CSV writer emitted two new diagnostics without matching header entries. Fixed header; reader now rejects malformed row/header column counts. No numerical tolerance changed."
+  }
+}

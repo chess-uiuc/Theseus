@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "scope": "Focused local Flux TPL installation; no fluid simulation or full suite",
+  "theseus_parent_commit": "8f95189bf320aa45de47a5ef572d86c72a195900",
+  "installed_flux_commit": "73f943fb96fe8fe41ca721d3249c02af6c3949cb",
+  "ctest_entries": 4,
+  "unit_cases": {
+    "DependencyInstallTests": 13,
+    "FluxPackageDiscoveryTests": 3,
+    "HPCBuildEnvironmentTests": 3,
+    "FluxWorkflowEnvironmentTests": 2
+  },
+  "ctest_seconds": 30.41,
+  "real_install": "PASS",
+  "offline_prepared_build": "PASS",
+  "theseus_configure": "PASS",
+  "installed_ordinary_cpp_consumer": "PASS",
+  "required_flux_unavailable": "expected configuration failure confirmed",
+  "optional_flux_unavailable": "successful configuration confirmed",
+  "source_sha256": {
+    "scripts/install-deps.sh": "8654dedca2022322a2395bbca612ae79a43499a1b566612bc91c57eb47cf4288",
+    "tests/CMakeLists.txt": "e43febc39c6e722e1875a2a2c5ffb55df5385302f081ff42cb2e420b7a1aee90",
+    "tests/dependency_install_tests.py": "2f9385d8cf9b62259c5c0cb02f00cc9023104d01ca613670fbdd99d8025134b4",
+    "tests/flux_package_discovery_tests.py": "d84e07069d89dc70c3200fd3454dec9f1296eab28fc0cc5bb1ec0d180cda5b77"
+  },
+  "evidence_directory": "ValidationRuns/flux-library/iteration-083",
+  "cuda_mfem_installer_trial": "Not run; requires HPC hardware/environment"
+}

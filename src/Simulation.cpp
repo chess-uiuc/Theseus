@@ -5,6 +5,8 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 #include "Simulation.hpp"
+#include "coupling/FluidDomainConfig.hpp"
+#include "coupling/FluxRuntimeConfig.hpp"
 #include "TimeStepControl.hpp"
 #include "AxisymmetryConfig.hpp"
 #include "SimFactory.hpp"
@@ -43,9 +45,17 @@ namespace
 namespace Theseus
 {
 
-  Simulation& Simulation::SimulationCreate(std::string device_cfg)
+  Simulation& Simulation::SimulationCreate(std::string device_cfg, MPI_Comm comm
+#ifdef THESEUS_WITH_FLUX
+                                            , std::shared_ptr<Coupling::CPUWorkerJob> job
+#endif
+                                            )
   {
-    static Simulation sim(device_cfg);
+    static Simulation sim(device_cfg, comm
+#ifdef THESEUS_WITH_FLUX
+                          , std::move(job)
+#endif
+                          );
     return sim;
   }
 
@@ -66,15 +76,28 @@ namespace Theseus
     }
   }
 
-  Simulation::Simulation(std::string device_cfg)
+  Simulation::Simulation(std::string device_cfg, MPI_Comm comm
+#ifdef THESEUS_WITH_FLUX
+                           , std::shared_ptr<Coupling::CPUWorkerJob> job
+#endif
+                           )
+#ifdef THESEUS_WITH_FLUX
+      : worker_job(std::move(job)), communicator(comm)
+#else
+      : communicator(comm)
+#endif
   {
-    mfem::Mpi::Init();
-    numProcs = mfem::Mpi::WorldSize();
-    myRank = mfem::Mpi::WorldRank();
+    if (!mfem::Mpi::IsInitialized())
+      {
+        mfem::Mpi::Init();
+      }
+    MPI_Comm_size(communicator, &numProcs);
+    MPI_Comm_rank(communicator, &myRank);
+    ScopedTimer::SetCommunicator(communicator);
     mfem::Hypre::Init();
     InitDevice(device_cfg);
 
-    if (mfem::Mpi::Root())
+    if ((myRank == 0))
       {
         std::cout << "================================================" << std::endl;
         std::cout << "Theseus Simulation with " << numProcs << " MPI ranks" << std::endl;
@@ -94,7 +117,7 @@ namespace Theseus
 
   Simulation::~Simulation()
   {
-    if (mfem::Mpi::Root())
+    if ((myRank == 0))
       {
         std::cout << "================================================" << std::endl;
         std::cout << "Theseus Simulation completed" << std::endl;
@@ -113,13 +136,16 @@ namespace Theseus
         return 1;
       }
 
+#ifdef THESEUS_WITH_FLUX
+    em_runtime.reset();
+#endif
     nlohmann::json config;
     config_file >> config;
     auto runtime = config["runTime"];
     try
       {
         const auto warnings = NormalizeOutputConfiguration(runtime);
-        if (mfem::Mpi::Root())
+        if ((myRank == 0))
           {
             for (const auto &warning : warnings)
               {
@@ -129,9 +155,37 @@ namespace Theseus
       }
     catch (const std::exception &error)
       {
-        if (mfem::Mpi::Root())
+        if ((myRank == 0))
           {
             std::cerr << "Invalid output configuration: " << error.what() << std::endl;
+          }
+        return 1;
+      }
+
+    Coupling::FluidDomainConfig fluid_domain;
+    Coupling::FluxRuntimeConfig em_config;
+    try
+      {
+        fluid_domain = Coupling::FluidDomainConfig::FromRuntime(runtime);
+        em_config = Coupling::FluxRuntimeConfig::FromRuntime(runtime);
+        if (em_config.enabled && !em_config.cpu_workers &&
+            mfem::Device::Allows(mfem::Backend::DEVICE_MASK))
+          {
+            throw std::invalid_argument("Device Theseus EM coupling requires em_coupling.execution=cpu_workers");
+          }
+        checkpoint_uses_em = em_config.enabled;
+#ifndef THESEUS_WITH_FLUX
+        if (em_config.enabled)
+          {
+            throw std::invalid_argument("EM runtime requires a build with THESEUS_WITH_FLUX=ON");
+          }
+#endif
+      }
+    catch (const std::exception &error)
+      {
+        if ((myRank == 0))
+          {
+            std::cerr << "Invalid startup configuration: " << error.what() << std::endl;
           }
         return 1;
       }
@@ -147,7 +201,7 @@ namespace Theseus
       }
     catch (const std::exception &error)
       {
-        if (mfem::Mpi::Root())
+        if ((myRank == 0))
           {
             std::cerr << "Invalid axisymmetry configuration: "
                       << error.what() << std::endl;
@@ -183,7 +237,7 @@ namespace Theseus
       }
     catch (const std::exception &error)
       {
-        if (mfem::Mpi::Root())
+        if ((myRank == 0))
           {
             std::cerr << "Invalid checkpoint configuration: " << error.what() << std::endl;
           }
@@ -195,7 +249,7 @@ namespace Theseus
         std::filesystem::create_directories(checkpoint_config.Directory(), ec);
         if (ec)
           {
-            if (mfem::Mpi::Root())
+            if ((myRank == 0))
               {
                 std::cerr << "Failed to create checkpoint directory "
                           << checkpoint_config.Directory() << ": " << ec.message() << std::endl;
@@ -218,7 +272,7 @@ namespace Theseus
           }
         catch (const std::invalid_argument &error)
           {
-            if (mfem::Mpi::Root())
+            if ((myRank == 0))
               {
                 std::cerr << "Invalid visualization configuration: " << error.what() << std::endl;
               }
@@ -236,7 +290,7 @@ namespace Theseus
     if (nancheck)
       {
         nancheck_steps = runtime.value("nancheck_steps", debug_simulation ? 1 : 1000);
-        if(mfem::Mpi::Root()){
+        if((myRank == 0)){
           std::cout << "Checking for NANs every " << nancheck_steps << " steps" << std::endl;
         }
       }
@@ -359,7 +413,7 @@ namespace Theseus
     if (runtime.contains("ser_ref_levels"))
       {
         ref_levels = runtime.value("ser_ref_levels", 0);
-        if(mfem::Mpi::Root()){
+        if((myRank == 0)){
           std::cout << "Serial mesh refinement levels: " << ref_levels << std::endl;
         }
         for (int lev = 0; lev < ref_levels; lev++)
@@ -369,7 +423,7 @@ namespace Theseus
       }
     mesh->FinalizeTopology();
 
-    if (mesh->GetNE() < mfem::Mpi::WorldSize())
+    if (mesh->GetNE() < numProcs)
       {
         std::cerr << "Error: Number of elements is less than number of processors." << std::endl;
         return 1;
@@ -402,7 +456,7 @@ namespace Theseus
       }
     catch (const std::exception &error)
       {
-        if (mfem::Mpi::Root())
+        if ((myRank == 0))
           {
             std::cerr << "Invalid axisymmetric mesh: "
                       << error.what() << std::endl;
@@ -411,7 +465,7 @@ namespace Theseus
         return 1;
       }
 #endif
-    pmesh = std::make_shared<mfem::ParMesh>(MPI_COMM_WORLD, *mesh);
+    pmesh = std::make_shared<mfem::ParMesh>(communicator, *mesh);
     mesh->Clear();
     delete mesh;
 
@@ -421,12 +475,42 @@ namespace Theseus
     if (runtime.contains("par_ref_levels"))
       {
         ref_levels = runtime.value("par_ref_levels", 0);
-        if(mfem::Mpi::Root()){
+        if((myRank == 0)){
           std::cout << "Parallel mesh refinement levels: " << ref_levels << std::endl;
         }
         for (int lev = 0; lev < ref_levels; lev++)
           {
             pmesh->UniformRefinement();
+          }
+      }
+
+    if (fluid_domain.enabled)
+      {
+        try
+          {
+            shared_meshes = Coupling::SharedFluidMesh::Create(
+              pmesh, fluid_domain.attributes, fluid_domain.cut_boundary_name, em_config.attributes);
+            bool has_cut = false;
+            for (int attribute : shared_meshes->Fluid().bdr_attributes)
+              {
+                has_cut = has_cut || pmesh->bdr_attributes.Find(attribute) < 0;
+              }
+            const auto boundaries = runtime.value("conditions", nlohmann::json::object())
+              .value("boundary_conditions", nlohmann::json::object());
+            if (has_cut && !boundaries.contains(fluid_domain.cut_boundary_name))
+              {
+                throw std::invalid_argument("Fluid cut has no configured boundary condition: "
+                                            + fluid_domain.cut_boundary_name);
+              }
+            pmesh = shared_meshes->FluidMesh();
+          }
+        catch (const std::exception &error)
+          {
+            if ((myRank == 0))
+              {
+                std::cerr << "Fluid domain extraction failed: " << error.what() << std::endl;
+              }
+            return 1;
           }
       }
 
@@ -489,7 +573,7 @@ namespace Theseus
       grad_u[idim] = std::make_shared<mfem::ParGridFunction>(vfes.get());
 
 #ifdef SUBCELL_FV_BLENDING
-    mfem::Geometry::Type gtype = vfes->GetFE(0)->GetGeomType();
+    mfem::Geometry::Type gtype = vfes->GetTypicalFE()->GetGeomType();
     eta = std::make_shared<mfem::ParGridFunction>(fes0.get());
     alpha = std::make_shared<mfem::ParGridFunction>(fes0.get());
     indicator = std::make_shared<Prandtl::PerssonPeraireIndicator>
@@ -595,7 +679,7 @@ namespace Theseus
               }
             else if (type == "no-slip-adiabatic")
               {
-                // if(debug_simulation && mfem::Mpi::Root()){
+                // if(debug_simulation && (myRank == 0)){
                 //  std::cout << "Detected noslip boundary... configuring." << std::endl;
                 // }
                 bc_descr.type = int(Theseus::BCType::NoSlipAdiab);
@@ -767,7 +851,7 @@ namespace Theseus
                     Ostr << bc_vector_data[ivec] << " ";
                   }
                   Ostr << "]" << std::endl;
-                  if(debug_simulation && mfem::Mpi::Root()){
+                  if(debug_simulation && (myRank == 0)){
                     std::cout << Ostr.str();
                   }
                   rhsOp->AddBdrFaceMarker(bdr_marker_vector.back());
@@ -1031,9 +1115,36 @@ namespace Theseus
     rhsOp->SetBCDescriptorData(bc_descriptors, bc_scalar_data, bc_vector_data, boundary_names);
     try
       {
-        rhsOp->SetSources(Theseus::Sources::CreateConfigured(
-          runtime, num_equations, dim, AxisymmetricGeometry::enabled));
+        auto sources = Theseus::Sources::CreateConfigured(
+          runtime, num_equations, dim, AxisymmetricGeometry::enabled);
+#ifdef THESEUS_WITH_FLUX
+        Sources::ElectromagneticPowerSource *em_source = nullptr;
+        if (em_config.enabled)
+          {
+            if (!sources)
+              {
+                sources = std::make_unique<Sources::System>();
+              }
+            auto owned_source = std::make_unique<Sources::ElectromagneticPowerSource>();
+            em_source = owned_source.get();
+            sources->Add(std::move(owned_source));
+          }
+#endif
+        rhsOp->SetSources(std::move(sources));
         rhsOp->Finalize(t);
+#ifdef THESEUS_WITH_FLUX
+        if (em_config.enabled)
+          {
+            em_runtime = std::make_unique<Coupling::FluxRuntime>(
+              *shared_meshes, em_config, order, *em_source, *sol,
+              *rhsOp, t, output_file_path,
+              checkpoint_config.LoadEnabled() ? ti : -1, worker_job.get(), runtime);
+            if (checkpoint_config.LoadEnabled())
+              {
+                em_runtime->LoadCheckpoint(checkpoint_config.CycleDirectory(ti), t, ti);
+              }
+          }
+#endif
       }
     catch (const std::exception &error)
       {
@@ -1045,7 +1156,7 @@ namespace Theseus
       std::cout << "Theseus RHS Operator finalized." << std::endl;
     }
 
-    if (mfem::Mpi::Root())
+    if ((myRank == 0))
       {
         std::cout << "The Number of Equations being Solved: " << num_equations << std::endl
                   << "The Total Number of Order " << order << " Elements in the Simulation: "
@@ -1148,7 +1259,7 @@ namespace Theseus
 
   void Simulation::Run()
   {
-    if (mfem::Mpi::Root())
+    if ((myRank == 0))
       {
         std::cout << "================================================" << std::endl
                   << "Theseus::Simulation Running " << std::endl
@@ -1162,7 +1273,7 @@ namespace Theseus
     };
     OutputSchedule visualization_schedule(visualization_config.Intervals(), t, ti, 0.0);
     OutputSchedule checkpoint_schedule(checkpoint_config.Intervals(), t, ti, 0.0);
-    if (mfem::Mpi::Root())
+    if ((myRank == 0))
       {
         const auto print_schedule = [](const char *name, bool enabled,
                                        const std::filesystem::path &directory,
@@ -1238,12 +1349,12 @@ namespace Theseus
         MFEM_VERIFY(stability.TotalRate() > 0.0,
                     "The stability rate must be positive for variable timestepping.");
         dt = cfl / stability.TotalRate();
-        if(mfem::Mpi::Root()){
+        if((myRank == 0)){
           std::cout << "Target CFL: " << cfl << std::endl
                     << "Initial Timestep DT: " << dt << std::endl;
         }
       } else {
-      if(mfem::Mpi::Root()){
+      if((myRank == 0)){
         std::cout << "Fixed Timestep DT: " << dt << std::endl;
       }
     }
@@ -1255,7 +1366,7 @@ namespace Theseus
         mfem::tic_toc.Start();
       }
 
-    if (mfem::Mpi::Root())
+    if ((myRank == 0))
       {
         std::cout << "Total Mass:           " << diag0.mass << std::endl
                   << "Total Energy:         " << diag0.en << std::endl
@@ -1263,7 +1374,7 @@ namespace Theseus
       }
     // Rank zero selects both outputs before any rank starts writing.
     int initial_output[2] = {0, 0};
-    if (mfem::Mpi::Root() && !checkpoint_config.LoadEnabled())
+    if ((myRank == 0) && !checkpoint_config.LoadEnabled())
       {
         initial_output[0] = visualize;
         initial_output[1] = checkpoint_config.SaveEnabled();
@@ -1271,7 +1382,7 @@ namespace Theseus
     MPI_Bcast(initial_output, 2, MPI_INT, 0, pmesh->GetComm());
     if (initial_output[0])
       {
-        if(mfem::Mpi::Root()){
+        if((myRank == 0)){
           std::cout << "Writing initial soln..." << std::endl;
         }
         {
@@ -1282,7 +1393,7 @@ namespace Theseus
           SaveVisualization();
           visualization_schedule.RecordWrite(t, ti, elapsed_wallclock());
         }
-        if(mfem::Mpi::Root()){
+        if((myRank == 0)){
           std::cout << "Done writing initial soln." << std::endl;
         }
       }
@@ -1295,11 +1406,11 @@ namespace Theseus
       }
     done = TimeEventReached(t, t_final) || StepLimitReached(ti, nsteps_max);
 
-    if(mfem::Mpi::Root()){
+    if((myRank == 0)){
       std::cout << "Timestepping ..." << std::endl;
     }
     {
-      TimestepTimer timestep_timer;
+      TimestepTimer timestep_timer(pmesh->GetComm());
       ScopedTimer timestepping_timer("Timestepping");
       auto last_report_time = std::chrono::steady_clock::now();
       int last_report_cycle = ti;
@@ -1309,7 +1420,7 @@ namespace Theseus
           if (debug_simulation)
             {
               MPI_Barrier(pmesh->GetComm());
-              if(mfem::Mpi::Root()){
+              if((myRank == 0)){
                 std::cout << "############################################"
                           << std::endl
                           << "[TIME STEP = " << ti << ", TIME = " << t << "]"
@@ -1319,14 +1430,27 @@ namespace Theseus
               }
             }
 
+#ifdef THESEUS_WITH_FLUX
+          if (em_runtime)
+            {
+              em_runtime->RefreshIfDue(t);
+            }
+#endif
           // Preserve the nominal fixed/variable step.  Only dt_real is shortened
-          // to land exactly on time-based output and checkpoint events.
+          // to land exactly on output, checkpoint and EM refresh events.
           const mfem::real_t next_visualization = visualize
             ? visualization_schedule.NextTime() : mfem::infinity();
           const mfem::real_t next_checkpoint = checkpoint_config.SaveEnabled()
             ? checkpoint_schedule.NextTime() : mfem::infinity();
           dt_real = LimitTimeStepToEvents(dt, t,
                                           {t_final, next_visualization, next_checkpoint});
+
+#ifdef THESEUS_WITH_FLUX
+          if (em_runtime)
+            {
+              dt_real = em_runtime->LimitStep(t, dt_real);
+            }
+#endif
 
           // Perform the time step
           if(ti > 1){
@@ -1364,7 +1488,7 @@ namespace Theseus
               } else {
                 nominal_cfl = stability.CFL(dt_fixed);
                 actual_cfl = stability.CFL(dt_real);
-                if (mfem::Mpi::Root())
+                if ((myRank == 0))
                   {
                     std::cout << "Estimated CFL: " << nominal_cfl;
                     if (dt_real < dt_fixed)
@@ -1373,7 +1497,7 @@ namespace Theseus
                   }
               }
 
-              if(debug_simulation && mfem::Mpi::Root()){
+              if(debug_simulation && (myRank == 0)){
                 std::cout << "Stability rates (volume, surface, diffusive, total): ("
                           << stability.advective_rate << ", "
                           << stability.surface_rate << ", "
@@ -1403,7 +1527,7 @@ namespace Theseus
           if (visualize || checkpoint_config.SaveEnabled())
             {
               int output_due[2] = {0, 0};
-              if (mfem::Mpi::Root())
+              if ((myRank == 0))
                 {
                   const double wallclock = elapsed_wallclock();
                   output_due[0] = visualize && visualization_schedule.StepsSinceWrite(ti)
@@ -1431,7 +1555,7 @@ namespace Theseus
             {
               mfem::real_t ke0 = diag0.ke;
               if(ke0 == 0.0){ ke0 = 1.0; };
-              if (mfem::Mpi::Root())
+              if ((myRank == 0))
                 {
                   const auto report_time = std::chrono::steady_clock::now();
                   const double elapsed_seconds =
@@ -1460,7 +1584,7 @@ namespace Theseus
         }
       timestep_timer.Finalize();
     }
-    if(mfem::Mpi::Root()){
+    if((myRank == 0)){
       std::cout << "Timestepping done." << std::endl;
     }
     if (exact_solution)
@@ -1477,7 +1601,7 @@ namespace Theseus
           sol->ComputeLpError(1.0, *exact_solution, &cylindrical_weight);
         const mfem::real_t l2_error =
           sol->ComputeLpError(2.0, *exact_solution, &cylindrical_weight);
-        if (mfem::Mpi::Root())
+        if ((myRank == 0))
           {
             std::cout << "Exact L1 Error: " << l1_error << std::endl
                       << "Exact L2 Error: " << l2_error << std::endl;
@@ -1490,7 +1614,7 @@ namespace Theseus
     // u_final.SetTime(1.0);
     // mfem::ParGridFunction u_final_gf(vfes.get());
     // u_final_gf.ProjectCoefficient(u_final);
-    // if (mfem::Mpi::Root())
+    // if ((myRank == 0))
     // {
     //     std::cout << "L1 Error: " << error_L1 << std::endl;
     //     std::cout << "L2 Error: " << error_L2 << std::endl;
@@ -1501,7 +1625,7 @@ namespace Theseus
     if (clock_simulation)
       {
         mfem::tic_toc.Stop();
-        if (mfem::Mpi::Root())
+        if ((myRank == 0))
           {
             std::cout << "================================================" << std::endl
                       << "Theseus Simulation Completed in " << mfem::tic_toc.RealTime()
@@ -1511,7 +1635,7 @@ namespace Theseus
       }
     else
       {
-        if (mfem::Mpi::Root())
+        if ((myRank == 0))
           {
             std::cout << "================================================" << std::endl
                       << "Theseus Simulation Completed" << std::endl
@@ -1576,6 +1700,12 @@ namespace Theseus
 
     nlohmann::json metadata;
     metadata_stream >> metadata;
+    MFEM_VERIFY(metadata.contains("em_coupling") == checkpoint_uses_em,
+                "Checkpoint and current run must both enable EM coupling or both disable it");
+    if (checkpoint_uses_em)
+      {
+        MFEM_VERIFY(metadata.at("em_coupling") == 1, "Unsupported EM checkpoint version");
+      }
     const int stored_cycle = metadata.value("cycle", 0);
     MFEM_VERIFY(stored_cycle == requested_cycle,
                 "Checkpoint cycle mismatch: requested " << requested_cycle
@@ -1588,7 +1718,7 @@ namespace Theseus
       {
         current_format = CheckpointConfig::ValidateMetadata(
                                                             metadata, CurrentCheckpointCompatibility());
-        if (!current_format && mfem::Mpi::Root())
+        if (!current_format && (myRank == 0))
           {
             std::cerr << "Warning: loading a legacy checkpoint without compatibility metadata; "
                       << "the MPI layout and discretization cannot be verified." << std::endl;
@@ -1643,7 +1773,7 @@ namespace Theseus
       }
 
     MPI_Barrier(pmesh->GetComm());
-    if (mfem::Mpi::Root())
+    if ((myRank == 0))
       {
         std::cout << "Checkpoint loaded from " << checkpoint_config.CycleDirectory(ti)
                   << " at cycle " << ti << ", time " << t << std::endl;
@@ -1675,17 +1805,27 @@ namespace Theseus
     MFEM_VERIFY(checkpoint_stream,
                 "Failed while writing checkpoint state: " << rank_file);
 
+#ifdef THESEUS_WITH_FLUX
+    if (em_runtime)
+      {
+        em_runtime->SaveCheckpoint(cycle_directory, t, ti);
+      }
+#endif
+
     // Publish the metadata only after every rank's state file is complete.
     MPI_Barrier(pmesh->GetComm());
-    if (mfem::Mpi::Root())
+    if ((myRank == 0))
       {
         const auto metadata_file = checkpoint_config.MetadataFile(ti);
         std::ofstream metadata_stream(metadata_file);
         MFEM_VERIFY(metadata_stream,
                     "Failed to open checkpoint metadata for writing: " << metadata_file);
-        metadata_stream << std::setw(2)
-                        << CheckpointConfig::Metadata(t, ti, compatibility)
-                        << std::endl;
+        auto metadata = CheckpointConfig::Metadata(t, ti, compatibility);
+        if (checkpoint_uses_em)
+          {
+            metadata["em_coupling"] = 1;
+          }
+        metadata_stream << std::setw(2) << metadata << std::endl;
         metadata_stream.close();
         MFEM_VERIFY(metadata_stream,
                     "Failed while writing checkpoint metadata: " << metadata_file);

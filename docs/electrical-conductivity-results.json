@@ -1,0 +1,1678 @@
+{
+  "status": "PASS",
+  "date": "2026-12-22",
+  "source_base_revision": "720a3a6bee7c7a0f78cc9902879e17eb6cc3c4a3",
+  "branch": "flux-coupling-px-simulation",
+  "uncommitted": true,
+  "scope": "LTE electrical-conductivity storage and gas-property exposure, focused CPU tests",
+  "full_suite_run": false,
+  "focused_passed": 21,
+  "focused_failed": 0,
+  "focused_blocked": 0,
+  "focused_skipped": 0,
+  "registered_ctest_this_configuration": 71,
+  "elapsed_seconds": 5.0751731,
+  "absolute_tolerance_S_per_m": 1e-10,
+  "relative_tolerance": 1e-10,
+  "maximum_analytical_absolute_error_S_per_m": 8.881784197001252e-16,
+  "maximum_fraction_of_allowance": 1.447133881385133e-06,
+  "maximum_PLATO_node_absolute_error_S_per_m": 0.0,
+  "analytical_measurements": [
+    {
+      "table": "legacy",
+      "rho": 1.0,
+      "T": 100.0,
+      "expected_S_per_m": 7.0,
+      "host_S_per_m": 7.0,
+      "direct_S_per_m": 7.0,
+      "kernel_S_per_m": 7.0,
+      "variant": "standard"
+    },
+    {
+      "table": "legacy",
+      "rho": 1.5,
+      "T": 100.0,
+      "expected_S_per_m": 8.5,
+      "host_S_per_m": 8.5,
+      "direct_S_per_m": 8.5,
+      "kernel_S_per_m": 8.5,
+      "variant": "standard"
+    },
+    {
+      "table": "legacy",
+      "rho": 2.0,
+      "T": 100.0,
+      "expected_S_per_m": 10.0,
+      "host_S_per_m": 10.0,
+      "direct_S_per_m": 10.0,
+      "kernel_S_per_m": 10.0,
+      "variant": "standard"
+    },
+    {
+      "table": "legacy",
+      "rho": 2.5,
+      "T": 100.0,
+      "expected_S_per_m": 11.5,
+      "host_S_per_m": 11.5,
+      "direct_S_per_m": 11.5,
+      "kernel_S_per_m": 11.5,
+      "variant": "standard"
+    },
+    {
+      "table": "legacy",
+      "rho": 3.0,
+      "T": 100.0,
+      "expected_S_per_m": 13.0,
+      "host_S_per_m": 13.0,
+      "direct_S_per_m": 13.0,
+      "kernel_S_per_m": 13.0,
+      "variant": "standard"
+    },
+    {
+      "table": "legacy",
+      "rho": 1.0,
+      "T": 150.0,
+      "expected_S_per_m": 9.0,
+      "host_S_per_m": 9.0,
+      "direct_S_per_m": 9.0,
+      "kernel_S_per_m": 9.0,
+      "variant": "standard"
+    },
+    {
+      "table": "legacy",
+      "rho": 1.5,
+      "T": 150.0,
+      "expected_S_per_m": 10.75,
+      "host_S_per_m": 10.75,
+      "direct_S_per_m": 10.75,
+      "kernel_S_per_m": 10.75,
+      "variant": "standard"
+    },
+    {
+      "table": "legacy",
+      "rho": 2.0,
+      "T": 150.0,
+      "expected_S_per_m": 12.5,
+      "host_S_per_m": 12.5,
+      "direct_S_per_m": 12.5,
+      "kernel_S_per_m": 12.5,
+      "variant": "standard"
+    },
+    {
+      "table": "legacy",
+      "rho": 2.5,
+      "T": 150.0,
+      "expected_S_per_m": 14.25,
+      "host_S_per_m": 14.25,
+      "direct_S_per_m": 14.25,
+      "kernel_S_per_m": 14.25,
+      "variant": "standard"
+    },
+    {
+      "table": "legacy",
+      "rho": 3.0,
+      "T": 150.0,
+      "expected_S_per_m": 16.0,
+      "host_S_per_m": 16.0,
+      "direct_S_per_m": 16.0,
+      "kernel_S_per_m": 16.0,
+      "variant": "standard"
+    },
+    {
+      "table": "legacy",
+      "rho": 1.0,
+      "T": 200.0,
+      "expected_S_per_m": 11.0,
+      "host_S_per_m": 11.0,
+      "direct_S_per_m": 11.0,
+      "kernel_S_per_m": 11.0,
+      "variant": "standard"
+    },
+    {
+      "table": "legacy",
+      "rho": 1.5,
+      "T": 200.0,
+      "expected_S_per_m": 13.0,
+      "host_S_per_m": 13.0,
+      "direct_S_per_m": 13.0,
+      "kernel_S_per_m": 13.0,
+      "variant": "standard"
+    },
+    {
+      "table": "legacy",
+      "rho": 2.0,
+      "T": 200.0,
+      "expected_S_per_m": 15.0,
+      "host_S_per_m": 15.0,
+      "direct_S_per_m": 15.0,
+      "kernel_S_per_m": 15.0,
+      "variant": "standard"
+    },
+    {
+      "table": "legacy",
+      "rho": 2.5,
+      "T": 200.0,
+      "expected_S_per_m": 17.0,
+      "host_S_per_m": 17.0,
+      "direct_S_per_m": 17.0,
+      "kernel_S_per_m": 17.0,
+      "variant": "standard"
+    },
+    {
+      "table": "legacy",
+      "rho": 3.0,
+      "T": 200.0,
+      "expected_S_per_m": 19.0,
+      "host_S_per_m": 19.0,
+      "direct_S_per_m": 19.0,
+      "kernel_S_per_m": 19.0,
+      "variant": "standard"
+    },
+    {
+      "table": "legacy",
+      "rho": 1.0,
+      "T": 250.0,
+      "expected_S_per_m": 13.0,
+      "host_S_per_m": 13.0,
+      "direct_S_per_m": 13.0,
+      "kernel_S_per_m": 13.0,
+      "variant": "standard"
+    },
+    {
+      "table": "legacy",
+      "rho": 1.5,
+      "T": 250.0,
+      "expected_S_per_m": 15.25,
+      "host_S_per_m": 15.25,
+      "direct_S_per_m": 15.25,
+      "kernel_S_per_m": 15.25,
+      "variant": "standard"
+    },
+    {
+      "table": "legacy",
+      "rho": 2.0,
+      "T": 250.0,
+      "expected_S_per_m": 17.5,
+      "host_S_per_m": 17.5,
+      "direct_S_per_m": 17.5,
+      "kernel_S_per_m": 17.5,
+      "variant": "standard"
+    },
+    {
+      "table": "legacy",
+      "rho": 2.5,
+      "T": 250.0,
+      "expected_S_per_m": 19.75,
+      "host_S_per_m": 19.75,
+      "direct_S_per_m": 19.75,
+      "kernel_S_per_m": 19.75,
+      "variant": "standard"
+    },
+    {
+      "table": "legacy",
+      "rho": 3.0,
+      "T": 250.0,
+      "expected_S_per_m": 22.0,
+      "host_S_per_m": 22.0,
+      "direct_S_per_m": 22.0,
+      "kernel_S_per_m": 22.0,
+      "variant": "standard"
+    },
+    {
+      "table": "legacy",
+      "rho": 1.0,
+      "T": 300.0,
+      "expected_S_per_m": 15.0,
+      "host_S_per_m": 15.0,
+      "direct_S_per_m": 15.0,
+      "kernel_S_per_m": 15.0,
+      "variant": "standard"
+    },
+    {
+      "table": "legacy",
+      "rho": 1.5,
+      "T": 300.0,
+      "expected_S_per_m": 17.5,
+      "host_S_per_m": 17.5,
+      "direct_S_per_m": 17.5,
+      "kernel_S_per_m": 17.5,
+      "variant": "standard"
+    },
+    {
+      "table": "legacy",
+      "rho": 2.0,
+      "T": 300.0,
+      "expected_S_per_m": 20.0,
+      "host_S_per_m": 20.0,
+      "direct_S_per_m": 20.0,
+      "kernel_S_per_m": 20.0,
+      "variant": "standard"
+    },
+    {
+      "table": "legacy",
+      "rho": 2.5,
+      "T": 300.0,
+      "expected_S_per_m": 22.5,
+      "host_S_per_m": 22.5,
+      "direct_S_per_m": 22.5,
+      "kernel_S_per_m": 22.5,
+      "variant": "standard"
+    },
+    {
+      "table": "legacy",
+      "rho": 3.0,
+      "T": 300.0,
+      "expected_S_per_m": 25.0,
+      "host_S_per_m": 25.0,
+      "direct_S_per_m": 25.0,
+      "kernel_S_per_m": 25.0,
+      "variant": "standard"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 0.5,
+      "T": 2.0,
+      "expected_S_per_m": 2.07,
+      "host_S_per_m": 2.0699999999999994,
+      "direct_S_per_m": 2.0699999999999994,
+      "kernel_S_per_m": 2.0699999999999994,
+      "variant": "standard"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 0.875,
+      "T": 2.0,
+      "expected_S_per_m": 2.8275,
+      "host_S_per_m": 2.8274999999999997,
+      "direct_S_per_m": 2.8274999999999997,
+      "kernel_S_per_m": 2.8274999999999997,
+      "variant": "standard"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 1.25,
+      "T": 2.0,
+      "expected_S_per_m": 3.585,
+      "host_S_per_m": 3.585,
+      "direct_S_per_m": 3.585,
+      "kernel_S_per_m": 3.585,
+      "variant": "standard"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 1.625,
+      "T": 2.0,
+      "expected_S_per_m": 4.342499999999999,
+      "host_S_per_m": 4.342499999999999,
+      "direct_S_per_m": 4.342499999999999,
+      "kernel_S_per_m": 4.342499999999999,
+      "variant": "standard"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 2.0,
+      "T": 2.0,
+      "expected_S_per_m": 5.1,
+      "host_S_per_m": 5.1,
+      "direct_S_per_m": 5.1,
+      "kernel_S_per_m": 5.1,
+      "variant": "standard"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 0.5,
+      "T": 2.75,
+      "expected_S_per_m": 2.09625,
+      "host_S_per_m": 2.09625,
+      "direct_S_per_m": 2.09625,
+      "kernel_S_per_m": 2.09625,
+      "variant": "standard"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 0.875,
+      "T": 2.75,
+      "expected_S_per_m": 2.8565625,
+      "host_S_per_m": 2.8565625,
+      "direct_S_per_m": 2.8565625,
+      "kernel_S_per_m": 2.8565625,
+      "variant": "standard"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 1.25,
+      "T": 2.75,
+      "expected_S_per_m": 3.616875,
+      "host_S_per_m": 3.6168750000000003,
+      "direct_S_per_m": 3.6168750000000003,
+      "kernel_S_per_m": 3.6168750000000003,
+      "variant": "standard"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 1.625,
+      "T": 2.75,
+      "expected_S_per_m": 4.3771875,
+      "host_S_per_m": 4.3771875,
+      "direct_S_per_m": 4.3771875,
+      "kernel_S_per_m": 4.3771875,
+      "variant": "standard"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 2.0,
+      "T": 2.75,
+      "expected_S_per_m": 5.137499999999999,
+      "host_S_per_m": 5.1375,
+      "direct_S_per_m": 5.1375,
+      "kernel_S_per_m": 5.1375,
+      "variant": "standard"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 0.5,
+      "T": 3.5,
+      "expected_S_per_m": 2.1225,
+      "host_S_per_m": 2.1225,
+      "direct_S_per_m": 2.1225,
+      "kernel_S_per_m": 2.1225,
+      "variant": "standard"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 0.875,
+      "T": 3.5,
+      "expected_S_per_m": 2.885625,
+      "host_S_per_m": 2.885625,
+      "direct_S_per_m": 2.885625,
+      "kernel_S_per_m": 2.885625,
+      "variant": "standard"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 1.25,
+      "T": 3.5,
+      "expected_S_per_m": 3.64875,
+      "host_S_per_m": 3.64875,
+      "direct_S_per_m": 3.64875,
+      "kernel_S_per_m": 3.64875,
+      "variant": "standard"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 1.625,
+      "T": 3.5,
+      "expected_S_per_m": 4.411875,
+      "host_S_per_m": 4.411875,
+      "direct_S_per_m": 4.411875,
+      "kernel_S_per_m": 4.411875,
+      "variant": "standard"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 2.0,
+      "T": 3.5,
+      "expected_S_per_m": 5.175000000000001,
+      "host_S_per_m": 5.175000000000001,
+      "direct_S_per_m": 5.175000000000001,
+      "kernel_S_per_m": 5.175000000000001,
+      "variant": "standard"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 0.5,
+      "T": 4.25,
+      "expected_S_per_m": 2.14875,
+      "host_S_per_m": 2.1487499999999997,
+      "direct_S_per_m": 2.1487499999999997,
+      "kernel_S_per_m": 2.1487499999999997,
+      "variant": "standard"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 0.875,
+      "T": 4.25,
+      "expected_S_per_m": 2.9146875,
+      "host_S_per_m": 2.9146875000000003,
+      "direct_S_per_m": 2.9146875000000003,
+      "kernel_S_per_m": 2.9146875000000003,
+      "variant": "standard"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 1.25,
+      "T": 4.25,
+      "expected_S_per_m": 3.680625,
+      "host_S_per_m": 3.680625,
+      "direct_S_per_m": 3.680625,
+      "kernel_S_per_m": 3.680625,
+      "variant": "standard"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 1.625,
+      "T": 4.25,
+      "expected_S_per_m": 4.446562500000001,
+      "host_S_per_m": 4.446562500000001,
+      "direct_S_per_m": 4.446562500000001,
+      "kernel_S_per_m": 4.446562500000001,
+      "variant": "standard"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 2.0,
+      "T": 4.25,
+      "expected_S_per_m": 5.2125,
+      "host_S_per_m": 5.2125,
+      "direct_S_per_m": 5.2125,
+      "kernel_S_per_m": 5.2125,
+      "variant": "standard"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 0.5,
+      "T": 5.0,
+      "expected_S_per_m": 2.175,
+      "host_S_per_m": 2.175,
+      "direct_S_per_m": 2.175,
+      "kernel_S_per_m": 2.175,
+      "variant": "standard"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 0.875,
+      "T": 5.0,
+      "expected_S_per_m": 2.94375,
+      "host_S_per_m": 2.9437499999999996,
+      "direct_S_per_m": 2.9437499999999996,
+      "kernel_S_per_m": 2.9437499999999996,
+      "variant": "standard"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 1.25,
+      "T": 5.0,
+      "expected_S_per_m": 3.7125,
+      "host_S_per_m": 3.7125,
+      "direct_S_per_m": 3.7125,
+      "kernel_S_per_m": 3.7125,
+      "variant": "standard"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 1.625,
+      "T": 5.0,
+      "expected_S_per_m": 4.48125,
+      "host_S_per_m": 4.48125,
+      "direct_S_per_m": 4.48125,
+      "kernel_S_per_m": 4.48125,
+      "variant": "standard"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 2.0,
+      "T": 5.0,
+      "expected_S_per_m": 5.25,
+      "host_S_per_m": 5.25,
+      "direct_S_per_m": 5.25,
+      "kernel_S_per_m": 5.25,
+      "variant": "standard"
+    },
+    {
+      "table": "legacy",
+      "rho": 1.0,
+      "T": 100.0,
+      "expected_S_per_m": 7.0,
+      "host_S_per_m": 7.0,
+      "direct_S_per_m": 7.0,
+      "kernel_S_per_m": 7.0,
+      "variant": "sutherland"
+    },
+    {
+      "table": "legacy",
+      "rho": 1.5,
+      "T": 100.0,
+      "expected_S_per_m": 8.5,
+      "host_S_per_m": 8.5,
+      "direct_S_per_m": 8.5,
+      "kernel_S_per_m": 8.5,
+      "variant": "sutherland"
+    },
+    {
+      "table": "legacy",
+      "rho": 2.0,
+      "T": 100.0,
+      "expected_S_per_m": 10.0,
+      "host_S_per_m": 10.0,
+      "direct_S_per_m": 10.0,
+      "kernel_S_per_m": 10.0,
+      "variant": "sutherland"
+    },
+    {
+      "table": "legacy",
+      "rho": 2.5,
+      "T": 100.0,
+      "expected_S_per_m": 11.5,
+      "host_S_per_m": 11.5,
+      "direct_S_per_m": 11.5,
+      "kernel_S_per_m": 11.5,
+      "variant": "sutherland"
+    },
+    {
+      "table": "legacy",
+      "rho": 3.0,
+      "T": 100.0,
+      "expected_S_per_m": 13.0,
+      "host_S_per_m": 13.0,
+      "direct_S_per_m": 13.0,
+      "kernel_S_per_m": 13.0,
+      "variant": "sutherland"
+    },
+    {
+      "table": "legacy",
+      "rho": 1.0,
+      "T": 150.0,
+      "expected_S_per_m": 9.0,
+      "host_S_per_m": 9.0,
+      "direct_S_per_m": 9.0,
+      "kernel_S_per_m": 9.0,
+      "variant": "sutherland"
+    },
+    {
+      "table": "legacy",
+      "rho": 1.5,
+      "T": 150.0,
+      "expected_S_per_m": 10.75,
+      "host_S_per_m": 10.75,
+      "direct_S_per_m": 10.75,
+      "kernel_S_per_m": 10.75,
+      "variant": "sutherland"
+    },
+    {
+      "table": "legacy",
+      "rho": 2.0,
+      "T": 150.0,
+      "expected_S_per_m": 12.5,
+      "host_S_per_m": 12.5,
+      "direct_S_per_m": 12.5,
+      "kernel_S_per_m": 12.5,
+      "variant": "sutherland"
+    },
+    {
+      "table": "legacy",
+      "rho": 2.5,
+      "T": 150.0,
+      "expected_S_per_m": 14.25,
+      "host_S_per_m": 14.25,
+      "direct_S_per_m": 14.25,
+      "kernel_S_per_m": 14.25,
+      "variant": "sutherland"
+    },
+    {
+      "table": "legacy",
+      "rho": 3.0,
+      "T": 150.0,
+      "expected_S_per_m": 16.0,
+      "host_S_per_m": 16.0,
+      "direct_S_per_m": 16.0,
+      "kernel_S_per_m": 16.0,
+      "variant": "sutherland"
+    },
+    {
+      "table": "legacy",
+      "rho": 1.0,
+      "T": 200.0,
+      "expected_S_per_m": 11.0,
+      "host_S_per_m": 11.0,
+      "direct_S_per_m": 11.0,
+      "kernel_S_per_m": 11.0,
+      "variant": "sutherland"
+    },
+    {
+      "table": "legacy",
+      "rho": 1.5,
+      "T": 200.0,
+      "expected_S_per_m": 13.0,
+      "host_S_per_m": 13.0,
+      "direct_S_per_m": 13.0,
+      "kernel_S_per_m": 13.0,
+      "variant": "sutherland"
+    },
+    {
+      "table": "legacy",
+      "rho": 2.0,
+      "T": 200.0,
+      "expected_S_per_m": 15.0,
+      "host_S_per_m": 15.0,
+      "direct_S_per_m": 15.0,
+      "kernel_S_per_m": 15.0,
+      "variant": "sutherland"
+    },
+    {
+      "table": "legacy",
+      "rho": 2.5,
+      "T": 200.0,
+      "expected_S_per_m": 17.0,
+      "host_S_per_m": 17.0,
+      "direct_S_per_m": 17.0,
+      "kernel_S_per_m": 17.0,
+      "variant": "sutherland"
+    },
+    {
+      "table": "legacy",
+      "rho": 3.0,
+      "T": 200.0,
+      "expected_S_per_m": 19.0,
+      "host_S_per_m": 19.0,
+      "direct_S_per_m": 19.0,
+      "kernel_S_per_m": 19.0,
+      "variant": "sutherland"
+    },
+    {
+      "table": "legacy",
+      "rho": 1.0,
+      "T": 250.0,
+      "expected_S_per_m": 13.0,
+      "host_S_per_m": 13.0,
+      "direct_S_per_m": 13.0,
+      "kernel_S_per_m": 13.0,
+      "variant": "sutherland"
+    },
+    {
+      "table": "legacy",
+      "rho": 1.5,
+      "T": 250.0,
+      "expected_S_per_m": 15.25,
+      "host_S_per_m": 15.25,
+      "direct_S_per_m": 15.25,
+      "kernel_S_per_m": 15.25,
+      "variant": "sutherland"
+    },
+    {
+      "table": "legacy",
+      "rho": 2.0,
+      "T": 250.0,
+      "expected_S_per_m": 17.5,
+      "host_S_per_m": 17.5,
+      "direct_S_per_m": 17.5,
+      "kernel_S_per_m": 17.5,
+      "variant": "sutherland"
+    },
+    {
+      "table": "legacy",
+      "rho": 2.5,
+      "T": 250.0,
+      "expected_S_per_m": 19.75,
+      "host_S_per_m": 19.75,
+      "direct_S_per_m": 19.75,
+      "kernel_S_per_m": 19.75,
+      "variant": "sutherland"
+    },
+    {
+      "table": "legacy",
+      "rho": 3.0,
+      "T": 250.0,
+      "expected_S_per_m": 22.0,
+      "host_S_per_m": 22.0,
+      "direct_S_per_m": 22.0,
+      "kernel_S_per_m": 22.0,
+      "variant": "sutherland"
+    },
+    {
+      "table": "legacy",
+      "rho": 1.0,
+      "T": 300.0,
+      "expected_S_per_m": 15.0,
+      "host_S_per_m": 15.0,
+      "direct_S_per_m": 15.0,
+      "kernel_S_per_m": 15.0,
+      "variant": "sutherland"
+    },
+    {
+      "table": "legacy",
+      "rho": 1.5,
+      "T": 300.0,
+      "expected_S_per_m": 17.5,
+      "host_S_per_m": 17.5,
+      "direct_S_per_m": 17.5,
+      "kernel_S_per_m": 17.5,
+      "variant": "sutherland"
+    },
+    {
+      "table": "legacy",
+      "rho": 2.0,
+      "T": 300.0,
+      "expected_S_per_m": 20.0,
+      "host_S_per_m": 20.0,
+      "direct_S_per_m": 20.0,
+      "kernel_S_per_m": 20.0,
+      "variant": "sutherland"
+    },
+    {
+      "table": "legacy",
+      "rho": 2.5,
+      "T": 300.0,
+      "expected_S_per_m": 22.5,
+      "host_S_per_m": 22.5,
+      "direct_S_per_m": 22.5,
+      "kernel_S_per_m": 22.5,
+      "variant": "sutherland"
+    },
+    {
+      "table": "legacy",
+      "rho": 3.0,
+      "T": 300.0,
+      "expected_S_per_m": 25.0,
+      "host_S_per_m": 25.0,
+      "direct_S_per_m": 25.0,
+      "kernel_S_per_m": 25.0,
+      "variant": "sutherland"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 0.5,
+      "T": 2.0,
+      "expected_S_per_m": 2.07,
+      "host_S_per_m": 2.0699999999999994,
+      "direct_S_per_m": 2.0699999999999994,
+      "kernel_S_per_m": 2.0699999999999994,
+      "variant": "sutherland"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 0.875,
+      "T": 2.0,
+      "expected_S_per_m": 2.8275,
+      "host_S_per_m": 2.8274999999999997,
+      "direct_S_per_m": 2.8274999999999997,
+      "kernel_S_per_m": 2.8274999999999997,
+      "variant": "sutherland"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 1.25,
+      "T": 2.0,
+      "expected_S_per_m": 3.585,
+      "host_S_per_m": 3.585,
+      "direct_S_per_m": 3.585,
+      "kernel_S_per_m": 3.585,
+      "variant": "sutherland"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 1.625,
+      "T": 2.0,
+      "expected_S_per_m": 4.342499999999999,
+      "host_S_per_m": 4.342499999999999,
+      "direct_S_per_m": 4.342499999999999,
+      "kernel_S_per_m": 4.342499999999999,
+      "variant": "sutherland"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 2.0,
+      "T": 2.0,
+      "expected_S_per_m": 5.1,
+      "host_S_per_m": 5.1,
+      "direct_S_per_m": 5.1,
+      "kernel_S_per_m": 5.1,
+      "variant": "sutherland"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 0.5,
+      "T": 2.75,
+      "expected_S_per_m": 2.09625,
+      "host_S_per_m": 2.09625,
+      "direct_S_per_m": 2.09625,
+      "kernel_S_per_m": 2.09625,
+      "variant": "sutherland"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 0.875,
+      "T": 2.75,
+      "expected_S_per_m": 2.8565625,
+      "host_S_per_m": 2.8565625,
+      "direct_S_per_m": 2.8565625,
+      "kernel_S_per_m": 2.8565625,
+      "variant": "sutherland"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 1.25,
+      "T": 2.75,
+      "expected_S_per_m": 3.616875,
+      "host_S_per_m": 3.6168750000000003,
+      "direct_S_per_m": 3.6168750000000003,
+      "kernel_S_per_m": 3.6168750000000003,
+      "variant": "sutherland"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 1.625,
+      "T": 2.75,
+      "expected_S_per_m": 4.3771875,
+      "host_S_per_m": 4.3771875,
+      "direct_S_per_m": 4.3771875,
+      "kernel_S_per_m": 4.3771875,
+      "variant": "sutherland"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 2.0,
+      "T": 2.75,
+      "expected_S_per_m": 5.137499999999999,
+      "host_S_per_m": 5.1375,
+      "direct_S_per_m": 5.1375,
+      "kernel_S_per_m": 5.1375,
+      "variant": "sutherland"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 0.5,
+      "T": 3.5,
+      "expected_S_per_m": 2.1225,
+      "host_S_per_m": 2.1225,
+      "direct_S_per_m": 2.1225,
+      "kernel_S_per_m": 2.1225,
+      "variant": "sutherland"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 0.875,
+      "T": 3.5,
+      "expected_S_per_m": 2.885625,
+      "host_S_per_m": 2.885625,
+      "direct_S_per_m": 2.885625,
+      "kernel_S_per_m": 2.885625,
+      "variant": "sutherland"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 1.25,
+      "T": 3.5,
+      "expected_S_per_m": 3.64875,
+      "host_S_per_m": 3.64875,
+      "direct_S_per_m": 3.64875,
+      "kernel_S_per_m": 3.64875,
+      "variant": "sutherland"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 1.625,
+      "T": 3.5,
+      "expected_S_per_m": 4.411875,
+      "host_S_per_m": 4.411875,
+      "direct_S_per_m": 4.411875,
+      "kernel_S_per_m": 4.411875,
+      "variant": "sutherland"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 2.0,
+      "T": 3.5,
+      "expected_S_per_m": 5.175000000000001,
+      "host_S_per_m": 5.175000000000001,
+      "direct_S_per_m": 5.175000000000001,
+      "kernel_S_per_m": 5.175000000000001,
+      "variant": "sutherland"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 0.5,
+      "T": 4.25,
+      "expected_S_per_m": 2.14875,
+      "host_S_per_m": 2.1487499999999997,
+      "direct_S_per_m": 2.1487499999999997,
+      "kernel_S_per_m": 2.1487499999999997,
+      "variant": "sutherland"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 0.875,
+      "T": 4.25,
+      "expected_S_per_m": 2.9146875,
+      "host_S_per_m": 2.9146875000000003,
+      "direct_S_per_m": 2.9146875000000003,
+      "kernel_S_per_m": 2.9146875000000003,
+      "variant": "sutherland"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 1.25,
+      "T": 4.25,
+      "expected_S_per_m": 3.680625,
+      "host_S_per_m": 3.680625,
+      "direct_S_per_m": 3.680625,
+      "kernel_S_per_m": 3.680625,
+      "variant": "sutherland"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 1.625,
+      "T": 4.25,
+      "expected_S_per_m": 4.446562500000001,
+      "host_S_per_m": 4.446562500000001,
+      "direct_S_per_m": 4.446562500000001,
+      "kernel_S_per_m": 4.446562500000001,
+      "variant": "sutherland"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 2.0,
+      "T": 4.25,
+      "expected_S_per_m": 5.2125,
+      "host_S_per_m": 5.2125,
+      "direct_S_per_m": 5.2125,
+      "kernel_S_per_m": 5.2125,
+      "variant": "sutherland"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 0.5,
+      "T": 5.0,
+      "expected_S_per_m": 2.175,
+      "host_S_per_m": 2.175,
+      "direct_S_per_m": 2.175,
+      "kernel_S_per_m": 2.175,
+      "variant": "sutherland"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 0.875,
+      "T": 5.0,
+      "expected_S_per_m": 2.94375,
+      "host_S_per_m": 2.9437499999999996,
+      "direct_S_per_m": 2.9437499999999996,
+      "kernel_S_per_m": 2.9437499999999996,
+      "variant": "sutherland"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 1.25,
+      "T": 5.0,
+      "expected_S_per_m": 3.7125,
+      "host_S_per_m": 3.7125,
+      "direct_S_per_m": 3.7125,
+      "kernel_S_per_m": 3.7125,
+      "variant": "sutherland"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 1.625,
+      "T": 5.0,
+      "expected_S_per_m": 4.48125,
+      "host_S_per_m": 4.48125,
+      "direct_S_per_m": 4.48125,
+      "kernel_S_per_m": 4.48125,
+      "variant": "sutherland"
+    },
+    {
+      "table": "helmholtz",
+      "rho": 2.0,
+      "T": 5.0,
+      "expected_S_per_m": 5.25,
+      "host_S_per_m": 5.25,
+      "direct_S_per_m": 5.25,
+      "kernel_S_per_m": 5.25,
+      "variant": "sutherland"
+    }
+  ],
+  "plato_node_measurements": [
+    {
+      "mixture": "air5",
+      "table": "legacy",
+      "rho": 0.001,
+      "T": 300.0,
+      "expected_S_per_m": 0.0,
+      "stored_S_per_m": 0.0
+    },
+    {
+      "mixture": "air5",
+      "table": "helmholtz",
+      "rho": 0.001,
+      "T": 300.0,
+      "expected_S_per_m": 0.0,
+      "stored_S_per_m": 0.0
+    },
+    {
+      "mixture": "air5",
+      "table": "legacy",
+      "rho": 0.0031622776601683794,
+      "T": 300.0,
+      "expected_S_per_m": 0.0,
+      "stored_S_per_m": 0.0
+    },
+    {
+      "mixture": "air5",
+      "table": "helmholtz",
+      "rho": 0.0031622776601683794,
+      "T": 300.0,
+      "expected_S_per_m": 0.0,
+      "stored_S_per_m": 0.0
+    },
+    {
+      "mixture": "air5",
+      "table": "legacy",
+      "rho": 0.01,
+      "T": 300.0,
+      "expected_S_per_m": 0.0,
+      "stored_S_per_m": 0.0
+    },
+    {
+      "mixture": "air5",
+      "table": "helmholtz",
+      "rho": 0.01,
+      "T": 300.0,
+      "expected_S_per_m": 0.0,
+      "stored_S_per_m": 0.0
+    },
+    {
+      "mixture": "air5",
+      "table": "legacy",
+      "rho": 0.001,
+      "T": 7650.0,
+      "expected_S_per_m": 0.0,
+      "stored_S_per_m": 0.0
+    },
+    {
+      "mixture": "air5",
+      "table": "helmholtz",
+      "rho": 0.001,
+      "T": 7650.0,
+      "expected_S_per_m": 0.0,
+      "stored_S_per_m": 0.0
+    },
+    {
+      "mixture": "air5",
+      "table": "legacy",
+      "rho": 0.0031622776601683794,
+      "T": 7650.0,
+      "expected_S_per_m": 0.0,
+      "stored_S_per_m": 0.0
+    },
+    {
+      "mixture": "air5",
+      "table": "helmholtz",
+      "rho": 0.0031622776601683794,
+      "T": 7650.0,
+      "expected_S_per_m": 0.0,
+      "stored_S_per_m": 0.0
+    },
+    {
+      "mixture": "air5",
+      "table": "legacy",
+      "rho": 0.01,
+      "T": 7650.0,
+      "expected_S_per_m": 0.0,
+      "stored_S_per_m": 0.0
+    },
+    {
+      "mixture": "air5",
+      "table": "helmholtz",
+      "rho": 0.01,
+      "T": 7650.0,
+      "expected_S_per_m": 0.0,
+      "stored_S_per_m": 0.0
+    },
+    {
+      "mixture": "air5",
+      "table": "legacy",
+      "rho": 0.001,
+      "T": 15000.0,
+      "expected_S_per_m": 0.0,
+      "stored_S_per_m": 0.0
+    },
+    {
+      "mixture": "air5",
+      "table": "helmholtz",
+      "rho": 0.001,
+      "T": 15000.0,
+      "expected_S_per_m": 0.0,
+      "stored_S_per_m": 0.0
+    },
+    {
+      "mixture": "air5",
+      "table": "legacy",
+      "rho": 0.0031622776601683794,
+      "T": 15000.0,
+      "expected_S_per_m": 0.0,
+      "stored_S_per_m": 0.0
+    },
+    {
+      "mixture": "air5",
+      "table": "helmholtz",
+      "rho": 0.0031622776601683794,
+      "T": 15000.0,
+      "expected_S_per_m": 0.0,
+      "stored_S_per_m": 0.0
+    },
+    {
+      "mixture": "air5",
+      "table": "legacy",
+      "rho": 0.01,
+      "T": 15000.0,
+      "expected_S_per_m": 0.0,
+      "stored_S_per_m": 0.0
+    },
+    {
+      "mixture": "air5",
+      "table": "helmholtz",
+      "rho": 0.01,
+      "T": 15000.0,
+      "expected_S_per_m": 0.0,
+      "stored_S_per_m": 0.0
+    },
+    {
+      "mixture": "air11",
+      "table": "legacy",
+      "rho": 0.001,
+      "T": 300.0,
+      "expected_S_per_m": 3.9005706886477595e-33,
+      "stored_S_per_m": 3.9005706886477595e-33
+    },
+    {
+      "mixture": "air11",
+      "table": "helmholtz",
+      "rho": 0.001,
+      "T": 300.0,
+      "expected_S_per_m": 3.9005706886477595e-33,
+      "stored_S_per_m": 3.9005706886477595e-33
+    },
+    {
+      "mixture": "air11",
+      "table": "legacy",
+      "rho": 0.0031622776601683794,
+      "T": 300.0,
+      "expected_S_per_m": 3.900208979124123e-33,
+      "stored_S_per_m": 3.900208979124123e-33
+    },
+    {
+      "mixture": "air11",
+      "table": "helmholtz",
+      "rho": 0.0031622776601683794,
+      "T": 300.0,
+      "expected_S_per_m": 3.900208979124123e-33,
+      "stored_S_per_m": 3.900208979124123e-33
+    },
+    {
+      "mixture": "air11",
+      "table": "legacy",
+      "rho": 0.01,
+      "T": 300.0,
+      "expected_S_per_m": 3.899844744138331e-33,
+      "stored_S_per_m": 3.899844744138331e-33
+    },
+    {
+      "mixture": "air11",
+      "table": "helmholtz",
+      "rho": 0.01,
+      "T": 300.0,
+      "expected_S_per_m": 3.899844744138331e-33,
+      "stored_S_per_m": 3.899844744138331e-33
+    },
+    {
+      "mixture": "air11",
+      "table": "legacy",
+      "rho": 0.001,
+      "T": 7650.0,
+      "expected_S_per_m": 1096.2936236050482,
+      "stored_S_per_m": 1096.2936236050482
+    },
+    {
+      "mixture": "air11",
+      "table": "helmholtz",
+      "rho": 0.001,
+      "T": 7650.0,
+      "expected_S_per_m": 1096.2936236050482,
+      "stored_S_per_m": 1096.2936236050482
+    },
+    {
+      "mixture": "air11",
+      "table": "legacy",
+      "rho": 0.0031622776601683794,
+      "T": 7650.0,
+      "expected_S_per_m": 877.2271197523322,
+      "stored_S_per_m": 877.2271197523322
+    },
+    {
+      "mixture": "air11",
+      "table": "helmholtz",
+      "rho": 0.0031622776601683794,
+      "T": 7650.0,
+      "expected_S_per_m": 877.2271197523322,
+      "stored_S_per_m": 877.2271197523322
+    },
+    {
+      "mixture": "air11",
+      "table": "legacy",
+      "rho": 0.01,
+      "T": 7650.0,
+      "expected_S_per_m": 657.9716002479721,
+      "stored_S_per_m": 657.9716002479721
+    },
+    {
+      "mixture": "air11",
+      "table": "helmholtz",
+      "rho": 0.01,
+      "T": 7650.0,
+      "expected_S_per_m": 657.9716002479721,
+      "stored_S_per_m": 657.9716002479721
+    },
+    {
+      "mixture": "air11",
+      "table": "legacy",
+      "rho": 0.001,
+      "T": 15000.0,
+      "expected_S_per_m": 6694.472879536799,
+      "stored_S_per_m": 6694.472879536799
+    },
+    {
+      "mixture": "air11",
+      "table": "helmholtz",
+      "rho": 0.001,
+      "T": 15000.0,
+      "expected_S_per_m": 6694.472879536799,
+      "stored_S_per_m": 6694.472879536799
+    },
+    {
+      "mixture": "air11",
+      "table": "legacy",
+      "rho": 0.0031622776601683794,
+      "T": 15000.0,
+      "expected_S_per_m": 7436.048046611474,
+      "stored_S_per_m": 7436.048046611474
+    },
+    {
+      "mixture": "air11",
+      "table": "helmholtz",
+      "rho": 0.0031622776601683794,
+      "T": 15000.0,
+      "expected_S_per_m": 7436.048046611474,
+      "stored_S_per_m": 7436.048046611474
+    },
+    {
+      "mixture": "air11",
+      "table": "legacy",
+      "rho": 0.01,
+      "T": 15000.0,
+      "expected_S_per_m": 8127.433279622571,
+      "stored_S_per_m": 8127.433279622571
+    },
+    {
+      "mixture": "air11",
+      "table": "helmholtz",
+      "rho": 0.01,
+      "T": 15000.0,
+      "expected_S_per_m": 8127.433279622571,
+      "stored_S_per_m": 8127.433279622571
+    }
+  ],
+  "zero_plane_refresh_host_direct_kernel": "PASS",
+  "device_test_status": "CPU MFEM kernel executed; CUDA compilation/runtime pending",
+  "tests": [
+    {
+      "name": "LocalCharacteristic_CPU",
+      "expected": "PASS",
+      "observed": "PASS"
+    },
+    {
+      "name": "NumericalFluxRegressionCheckerTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "DependencyInstallTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "TestRunnerTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "RunTheseusHarnessTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "CompareVizTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "PerformanceTimerParserTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "ComparePerformanceTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "UnitTestingInfrastructure",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "SingleUnitTestInfrastructure",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "GasPhysicsTestingSuite",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "StateTestingSuite",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "ProgressReportTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "OutputIntervalsTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "OutputScheduleTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "VisualizationConfigTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "VisualizationMeshTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "CheckpointConfigTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "TimeStepControlTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "AxisymmetryConfigTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "AxisymmetricGeometryTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "RiemannTestingSuite",
+      "expected": "PASS",
+      "observed": "PASS"
+    },
+    {
+      "name": "ThermoTableTestingSuite",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "RadialProfileTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "PhysicalStateConversionTests",
+      "expected": "PASS",
+      "observed": "PASS"
+    },
+    {
+      "name": "PhysicalStatePLATOTests",
+      "expected": "PASS",
+      "observed": "PASS"
+    },
+    {
+      "name": "GasPropertyTests_standard",
+      "expected": "PASS",
+      "observed": "PASS"
+    },
+    {
+      "name": "GasPropertyTests_sutherland",
+      "expected": "PASS",
+      "observed": "PASS"
+    },
+    {
+      "name": "VisualizationFieldsTests",
+      "expected": "PASS",
+      "observed": "PASS"
+    },
+    {
+      "name": "ViscousVolumeTests",
+      "expected": "PASS",
+      "observed": "PASS"
+    },
+    {
+      "name": "ViscousInvariantTests",
+      "expected": "PASS",
+      "observed": "PASS"
+    },
+    {
+      "name": "NormalViscousFaces_standard_CPU",
+      "expected": "PASS",
+      "observed": "PASS"
+    },
+    {
+      "name": "NormalViscousFaces_sutherland_CPU",
+      "expected": "PASS",
+      "observed": "PASS"
+    },
+    {
+      "name": "LTETGVComparisonContractTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "HelmholtzInterpolation_CPU",
+      "expected": "PASS",
+      "observed": "PASS"
+    },
+    {
+      "name": "HelmholtzEOS_CPU",
+      "expected": "PASS",
+      "observed": "PASS"
+    },
+    {
+      "name": "HelmholtzGas_standard_CPU",
+      "expected": "PASS",
+      "observed": "PASS"
+    },
+    {
+      "name": "HelmholtzGas_sutherland_CPU",
+      "expected": "PASS",
+      "observed": "PASS"
+    },
+    {
+      "name": "HelmholtzGas_AIR5",
+      "expected": "PASS",
+      "observed": "PASS"
+    },
+    {
+      "name": "LTEECFlux_standard_CPU",
+      "expected": "PASS",
+      "observed": "PASS"
+    },
+    {
+      "name": "LTEECFlux_sutherland_CPU",
+      "expected": "PASS",
+      "observed": "PASS"
+    },
+    {
+      "name": "ChannelFlowInitialCondition_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "ChannelFlowCheckerTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "SourceTerms_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "SourceTerms_MPI_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "SourceKernelLanguageTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "LTEPressureAbort_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "TrigonometricEuler_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "TrigonometricEulerStudyTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "MMSErrorNormTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "EulerOrientationAnalysisTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "EulerSurveyPreparationTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "CNSTransportMismatch_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "CNSMMSStudyTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "TrigonometricSutherland_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "SutherlandTransportMismatch_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "CNSMatrixStudyTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "MMSDocumentationTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "AxisymmetricFreestreamCheckerTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "AnnularCouetteTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "AnnularCouetteCheckerTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "PipePoiseuilleTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "PipePoiseuilleCheckerTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "RinglebTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "RinglebCheckerTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "AxisymmetricMMSTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "AxisymmetricMMSReferenceTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "CanonicalFaceGeometryTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "ElectricalConductivity_standard_CPU",
+      "expected": "PASS",
+      "observed": "PASS"
+    },
+    {
+      "name": "ElectricalConductivity_sutherland_CPU",
+      "expected": "PASS",
+      "observed": "PASS"
+    },
+    {
+      "name": "ElectricalConductivity_PLATO",
+      "expected": "PASS",
+      "observed": "PASS"
+    }
+  ],
+  "initial_regression_failure": {
+    "test": "HelmholtzEOS_CPU",
+    "cause": "Missed hard-coded fixture allocation of24 entries for six planes; seven-plane schema requires28. Corrected allocation to layout-derived size; unchanged EOS checks now pass.",
+    "evidence": "build/electrical-final.xml"
+  },
+  "final_evidence": "build/electrical-final-v2.xml",
+  "implementation_inputs_match": true
+}

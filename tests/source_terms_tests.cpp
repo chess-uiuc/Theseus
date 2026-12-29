@@ -400,6 +400,13 @@ namespace
     zero.Add(std::make_unique<PointSource<MMSModel>>(MMSModel{}));
     zero.Initialize(mesh);
     zero.AddStage(Stage{}, nullptr);
+    mfem::Array<int> marker(1);
+    marker[0] = 1;
+    mesh.attribute_marker = marker.Read();
+    zero.Initialize(mesh);
+    zero.AddStage(Stage{}, nullptr);
+    mesh.elements = 1;
+    Reject([&] { zero.Initialize(mesh); });
   }
 
 }

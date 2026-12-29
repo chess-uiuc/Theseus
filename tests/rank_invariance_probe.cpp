@@ -3,6 +3,7 @@
 #include "EulerOperator.hpp"
 #include "NSOperator.hpp"
 #include "RoeFlux.hpp"
+#include "sources/ElectromagneticPower.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -85,7 +86,9 @@ void Save(const std::string &path, mfem::ParFiniteElementSpace &space,
 int main(int argc, char **argv)
 {
   mfem::Mpi::Init(argc, argv);
-  MFEM_VERIFY(argc == 6, "Usage: probe backend x|y euler|cns moving|rest|wave output-prefix");
+  MFEM_VERIFY(argc == 6 || argc == 7, "Usage: probe backend x|y euler|cns moving|rest|wave output-prefix [power-force]");
+  const bool prescribed_power = argc == 7;
+  MFEM_VERIFY(!prescribed_power || std::string(argv[6]) == "power-force", "Unknown source mode");
   const std::string backend = argv[1], layout = argv[2], physics = argv[3], state_name = argv[4];
   mfem::Device device(backend.c_str());
   MFEM_VERIFY(backend != "cuda" || mfem::Device::Allows(mfem::Backend::CUDA), "CUDA unavailable");
@@ -158,6 +161,15 @@ int main(int argc, char **argv)
       op = std::make_unique<Theseus::NSOperator<Physics>>(
           space, nullptr, pmesh, nullptr, nullptr, gradients, nullptr, gas, "CPG1", "Roe", 0.);
     }
+  Theseus::Sources::ElectromagneticPowerSource *power_source = nullptr;
+  if (prescribed_power)
+    {
+      auto sources = std::make_unique<Theseus::Sources::System>();
+      auto owned = std::make_unique<Theseus::Sources::ElectromagneticPowerSource>();
+      power_source = owned.get();
+      sources->Add(std::move(owned));
+      op->SetSources(std::move(sources));
+    }
   op->Finalize();
   mfem::ParGridFunction state(space.get());
   mfem::VectorFunctionCoefficient initial(components,
@@ -177,18 +189,55 @@ int main(int argc, char **argv)
   const std::string prefix = argv[5];
   Save(prefix + ".initial", *space, local_ids, u);
   op->SetStepSize(timestep);
+  if (prescribed_power)
+    {
+      const int nodes = (degree + 1) * (degree + 1);
+      mfem::Vector rates(pmesh->GetNE() * 3 * nodes);
+      rates = 0.0;
+      power_source->Update(rates);
+      op->Mult(u, rhs);
+      Save(prefix + ".unforced-rhs", *space, local_ids, rhs);
+      // Binary fractions use only original element/node identity. No MPI
+      // reduction, coordinate interpolation or EM solve can perturb input bits.
+      for (int e = 0; e < pmesh->GetNE(); ++e)
+        {
+          for (int node = 0; node < nodes; ++node)
+            {
+              rates[(e * 3 + 0) * nodes + node] = 8. + std::ldexp(double(local_ids[e]), -8)
+                                                   + std::ldexp(double(node), -10);
+              rates[(e * 3 + 1) * nodes + node] = .5 + std::ldexp(double(local_ids[e]), -12);
+              rates[(e * 3 + 2) * nodes + node] = -.25 + std::ldexp(double(node), -12);
+            }
+        }
+      power_source->Update(rates);
+    }
   op->Mult(u, rhs);
   Save(prefix + ".rhs", *space, local_ids, rhs);
-  mfem::ForwardEulerSolver solver;
-  solver.Init(*op);
   double time = 0., dt = timestep;
-  solver.Step(u, time, dt);
-  MFEM_VERIFY(time == timestep && dt == timestep, "Unexpected step size");
+  if (prescribed_power)
+    {
+      mfem::RK4Solver solver;
+      solver.Init(*op);
+      for (int step = 1; step <= 4; ++step)
+        {
+          solver.Step(u, time, dt);
+          MFEM_VERIFY(time == step * timestep && dt == timestep, "Unexpected step size");
+          Save(prefix + ".step" + std::to_string(step), *space, local_ids, u);
+        }
+    }
+  else
+    {
+      mfem::ForwardEulerSolver solver;
+      solver.Init(*op);
+      solver.Step(u, time, dt);
+      MFEM_VERIFY(time == timestep && dt == timestep, "Unexpected step size");
+    }
   Save(prefix + ".final", *space, local_ids, u);
   if (rank == 0)
     {
       std::cout << physics << ' ' << state_name << ' ' << layout << " ranks=" << ranks
-                << " P5 dt=" << timestep << " one Forward Euler step\n";
+                << " P5 dt=" << timestep
+                << (prescribed_power ? " four RK4 steps with prescribed power/force\n" : " one Forward Euler step\n");
     }
   return 0;
 }

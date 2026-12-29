@@ -17,6 +17,8 @@ set(EXTRA_LINK_LIBRARIES "" CACHE STRING "Extra libraries to append to final exe
 project(Theseus)
 
 option(BUILD_TESTING "Build unit tests" ON)
+option(THESEUS_WITH_FLUX "Enable installed Flux in the axisymmetric runtime" OFF)
+option(THESEUS_TEST_FLUX_COUPLING "Build the optional installed-Flux shared-mesh harness" OFF)
 option(THESEUS_BUILD_KERNEL_STRESS "Build optional numerical kernel stress tests" OFF)
 if(THESEUS_BUILD_KERNEL_STRESS AND NOT BUILD_TESTING)
   message(FATAL_ERROR "THESEUS_BUILD_KERNEL_STRESS requires BUILD_TESTING=ON")
@@ -104,6 +106,14 @@ endif()
 find_package(MPI REQUIRED COMPONENTS CXX)
 
 add_executable(theseus src/main.cpp)
+if(THESEUS_WITH_FLUX)
+  if(NOT AXISYMMETRIC)
+    message(FATAL_ERROR "THESEUS_WITH_FLUX requires AXISYMMETRIC=ON")
+  endif()
+  find_package(Flux REQUIRED CONFIG)
+  target_link_libraries(theseus PRIVATE Flux::Axisymmetric)
+  target_compile_definitions(theseus PRIVATE THESEUS_WITH_FLUX)
+endif()
 
 if (ENABLE_CUDA)
    message(STATUS "Building ${PROJECT_NAME} for CUDA platform.")
@@ -125,6 +135,19 @@ if (ENABLE_CUDA)
      $<$<COMPILE_LANGUAGE:CUDA>:--expt-extended-lambda --expt-relaxed-constexpr>
    )
 endif()
+
+# Ordinary C++ callers see declarations; this target owns the EM device kernels.
+add_library(theseus_em_source STATIC src/ElectromagneticPower.cpp)
+target_include_directories(theseus_em_source PUBLIC ${PROJECT_SOURCE_DIR}/include)
+target_link_libraries(theseus_em_source PUBLIC ${THESEUS_MFEM_TARGET} MPI::MPI_CXX)
+if(ENABLE_CUDA)
+  set_source_files_properties(src/ElectromagneticPower.cpp PROPERTIES LANGUAGE CUDA)
+  set_target_properties(theseus_em_source PROPERTIES CUDA_STANDARD 17 CUDA_STANDARD_REQUIRED ON)
+  target_include_directories(theseus_em_source PRIVATE ${MPI_CXX_INCLUDE_DIRS})
+  target_compile_options(theseus_em_source PRIVATE
+    $<$<COMPILE_LANGUAGE:CUDA>:--expt-extended-lambda --expt-relaxed-constexpr>)
+endif()
+target_link_libraries(theseus PRIVATE theseus_em_source)
 
 if(THESEUS_WITH_PLATO)
   target_compile_definitions(theseus PRIVATE USE_PLATO)
@@ -315,3 +338,8 @@ if (BUILD_TESTING)
     add_subdirectory(tests)
   endif()
 endif()
+
+# Serial geometry utility; shares the application's installed MFEM and JSON headers.
+add_executable(px_coupling_mesh tools/px_coupling_mesh.cpp)
+target_include_directories(px_coupling_mesh PRIVATE ${PROJECT_SOURCE_DIR}/include)
+target_link_libraries(px_coupling_mesh PRIVATE ${THESEUS_MFEM_TARGET})

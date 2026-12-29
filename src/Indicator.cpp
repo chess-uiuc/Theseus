@@ -12,7 +12,7 @@ namespace Prandtl
                        std::shared_ptr<mfem::ParFiniteElementSpace> fes0,
                        std::shared_ptr<mfem::ParGridFunction> eta)
     : vfes(vfes), fes0(fes0), eta(eta), num_equations(vfes->GetVDim()),
-      ndofs(vfes->GetFE(0)->GetDof()), order(vfes->GetElementOrder(0)),
+      ndofs(vfes->GetTypicalFE()->GetDof()), order(vfes->GetTypicalFE()->GetOrder()),
       dim(vfes->GetMesh()->SpaceDimension())
   {
     state.SetSize(num_equations);

@@ -480,9 +480,34 @@ def integrated_commands(run, manifest, builds):
         ('axis-viscous-sphere', 'Axisymmetric Viscous Sphere', 'axisymmetric', 'axisymmetric_flow_over_sphere_integration_test.py', ['--case', 'viscous']),
         ('axis-restart', 'Axisymmetric Checkpoint Restart', 'axisymmetric', 'restart_integration_test.py', ['--axisymmetric']),
         ('px-chamber', 'CPG PX Chamber', 'axisymmetric', 'px_chamber_integration_test.py', []),
+        ('fluid-domain', 'Shared-parent fluid domain startup', 'axisymmetric', 'fluid_domain_integration_test.py', []),
         ('boundary-state', 'Physical Boundary States', 'axisymmetric', 'physical_boundary_integration_test.py', ['--database', str(Path(manifest.get('prefix') or '.') / 'database')]),
         ('lte-px-chamber', 'LTE PX Chamber', 'axisymmetric', 'lte_px_chamber_integration_test.py', ['--database', str(Path(manifest.get('prefix') or '.') / 'database')]),
     ]
+    runtime_flux = bool(manifest.get('flux_dir')) if manifest.get('suite', 'full') == 'full' else \
+        manifest.get('build_capabilities', {}).get('axisymmetric', {}).get('flux', False)
+    if runtime_flux:
+        flux_options = ['--database', str(Path(manifest.get('prefix') or '.') / 'database')]
+        if manifest.get('suite', 'full') == 'full' or 'standard' in manifest.get('builds', {}):
+            flux_options += ['--without-flux-executable', str(builds['standard'] / 'theseus')]
+        entries.append(('flux-worker-runtime', 'CPU worker runtime — exact CPU equivalence',
+                        'axisymmetric', 'flux_worker_runtime_integration_test.py',
+                        ['--database', str(Path(manifest.get('prefix') or '.') / 'database')]))
+        entries.append(('flux-runtime', 'LTE Flux runtime exchange', 'axisymmetric',
+                        'flux_runtime_integration_test.py',
+                        flux_options))
+        entries.append(('px-coupling-startup', 'PX shared-domain LTE coupling startup', 'axisymmetric',
+                        'px_coupling_startup_test.py',
+                        ['--database', str(Path(manifest.get('prefix') or '.') / 'database')]))
+        entries.append(('flux-curved-surfaces', 'LTE Flux curved physical surfaces', 'axisymmetric',
+                        'flux_curved_surfaces_integration_test.py',
+                        ['--database', str(Path(manifest.get('prefix') or '.') / 'database')]))
+        entries.append(('flux-sibling-runtime', 'LTE Flux sibling-domain runtime', 'axisymmetric',
+                        'flux_sibling_runtime_integration_test.py',
+                        ['--database', str(Path(manifest.get('prefix') or '.') / 'database')]))
+        entries.append(('flux-restart', 'LTE Flux checkpoint restart', 'axisymmetric',
+                        'flux_restart_integration_test.py',
+                        ['--database', str(Path(manifest.get('prefix') or '.') / 'database')]))
     entries.extend([
         ('source-mms', 'Manufactured source evolution', 'standard', 'mms/source_mms_integration_test.py', []),
         ('euler-mms', 'Periodic CPG Euler MMS spatial convergence', 'standard',
@@ -497,14 +522,19 @@ def integrated_commands(run, manifest, builds):
         requirements = ('python-dependencies',)
         if manifest.get('suite', 'full') == 'full':
             requirements += ('build-' + geometry,)
+        if '--without-flux-executable' in options and manifest.get('suite', 'full') == 'full':
+            requirements += ('build-standard',)
         if '--database' in options:
             database = manifest.get('build_databases', {}).get(geometry)
             if database is not None:
                 options = list(options)
                 options[options.index('--database') + 1] = database
+        # This check isolates transport/runtime changes against the CPU reference.
+        # CUDA execution has separate device verification; do not imply it here.
+        test_device = 'cpu' if name == 'flux-worker-runtime' else device
         command = [manifest['python'], str(source / 'tests' / script),
                    '--source', str(source), '--executable', str(builds[geometry] / 'theseus'),
-                   '--device', device, *options]
+                   '--device', test_device, *options]
         commands.append(Command('integration-' + name, command, run / 'integrated' / name,
                                 title + ' — integration', requirements))
     return commands
@@ -611,6 +641,9 @@ def suite_commands(run, manifest):
                          f'-DAXISYMMETRIC={"ON" if axis else "OFF"}',
                          f'-DPython3_EXECUTABLE={python}',
                          ]
+            if axis and manifest.get('flux_dir'):
+                configure.extend(['-DTHESEUS_WITH_FLUX=ON', '-DTHESEUS_TEST_FLUX_COUPLING=ON',
+                                  '-DFlux_DIR=' + manifest['flux_dir']])
             if manifest.get('mpiexec'):
                 configure.append(f'-DMPIEXEC_EXECUTABLE={run / "bin" / "theseus-mpi-launcher"}')
             commands.extend([
@@ -665,7 +698,8 @@ def prepared_builds(args):
             raise ValueError(f'CUDA build required: {directory}')
         files = [cache, directory / 'theseus']
         capabilities = getattr(args, 'build_capabilities', {})
-        capabilities[geometry] = {'plato': values.get('THESEUS_WITH_PLATO', 'OFF').upper() in enabled}
+        capabilities[geometry] = {'plato': values.get('THESEUS_WITH_PLATO', 'OFF').upper() in enabled,
+                                  'flux': values.get('THESEUS_WITH_FLUX', 'OFF').upper() in enabled}
         args.build_capabilities = capabilities
         databases = getattr(args, 'build_databases', {})
         databases[geometry] = build_database(directory, getattr(args, 'prefix', None))
@@ -746,6 +780,7 @@ def prepare(args):
                     'kernel_stress': getattr(args, 'kernel_stress', False),
                     'suite': suite, 'device': getattr(args, 'device', 'cpu'),
                     'with_plato': with_plato,
+                    'flux_dir': str(args.flux_dir.resolve()) if getattr(args, 'flux_dir', None) else None,
                     'build_capabilities': getattr(args, 'build_capabilities', {}),
                     'build_databases': getattr(args, 'build_databases', {}),
                     'builds': builds, 'build_files': build_files}
@@ -909,6 +944,7 @@ def main():
     parser.add_argument('--source', type=Path, default=ROOT)
     parser.add_argument('--results', type=Path)
     parser.add_argument('--prefix', type=Path)
+    parser.add_argument('--flux-dir', type=Path, help='Installed Flux CMake package directory; enable runtime coupling in the full axisymmetric build')
     parser.add_argument('--python', default=sys.executable)
     parser.add_argument('--mpiexec', help='Exceptional MPI executable override; normal users omit this so run_theseus selects the platform launcher')
     parser.add_argument('--suite', choices=['full', 'integrated', 'prepared'], default='full')

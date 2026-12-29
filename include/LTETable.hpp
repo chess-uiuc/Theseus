@@ -22,7 +22,7 @@ namespace Theseus
     {
       // LTE table specific quantities
       int nx, ny;                // dimensions of LTE table
-      int num_properties = 9;    // CL NOTE : change the num_properties if more are being stored
+      int num_properties = 10;    // CL NOTE : change the num_properties if more are being stored
 
       // Property indices in the LTE table
       int P_idx        = 0;  // pressure
@@ -34,6 +34,7 @@ namespace Theseus
       int c_idx        = 6;  // equilibrium sound-speed
       int mu_idx       = 7;  // shear viscosity
       int lambda_idx   = 8;  // thermal conductivity
+      int sigma_idx    = 9;  // electrical conductivity [S/m]
 
       void setup(int nx_, int ny_)
       {
@@ -196,6 +197,7 @@ namespace Theseus
               lte_table[L.property_index(L.gamma_eq_idx, i, j)] = gam;
               lte_table[L.property_index(L.c_idx, i, j)] = c;
               lte_table[L.property_index(L.mu_idx, i, j)] = mu;
+              lte_table[L.property_index(L.sigma_idx, i, j)] = sigma;
               lte_table[L.property_index(L.lambda_idx, i, j)] = lambda_trh + lambda_tre + lambda_int[0] + lambda_reactive;
 
               if(i+j == 0)

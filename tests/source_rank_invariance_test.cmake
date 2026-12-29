@@ -1,0 +1,46 @@
+# Compare native DOFs, without floating-point reductions, in original cell order.
+file(MAKE_DIRECTORY "${OUTPUT}")
+foreach(physics euler cns)
+  set(reference "${OUTPUT}/${physics}-r1-x")
+  foreach(layout x y)
+    foreach(ranks 1 2 4)
+      if(layout STREQUAL "y" AND ranks EQUAL 1)
+        continue()
+      endif()
+      set(prefix "${OUTPUT}/${physics}-r${ranks}-${layout}")
+      execute_process(COMMAND "${MPIEXEC_EXECUTABLE}" ${MPIEXEC_NUMPROC_FLAG} ${ranks}
+        ${MPIEXEC_PREFLAGS} "${PROBE}" ${MPIEXEC_POSTFLAGS}
+        "${BACKEND}" "${layout}" "${physics}" wave "${prefix}" power-force
+        RESULT_VARIABLE status OUTPUT_FILE "${prefix}.log" ERROR_FILE "${prefix}.stderr"
+        TIMEOUT 120)
+      if(NOT status STREQUAL "0")
+        message(FATAL_ERROR "Source MPI probe failed (${status}); see ${prefix}.log/.stderr")
+      endif()
+      foreach(stage initial unforced-rhs rhs step1 step2 step3 step4 final)
+        if(NOT EXISTS "${prefix}.${stage}")
+          message(FATAL_ERROR "Missing ${prefix}.${stage}")
+        endif()
+        file(SIZE "${prefix}.${stage}" bytes)
+        if(bytes EQUAL 0)
+          message(FATAL_ERROR "Empty ${prefix}.${stage}")
+        endif()
+        execute_process(COMMAND "${CMAKE_COMMAND}" -E compare_files
+          "${reference}.${stage}" "${prefix}.${stage}" RESULT_VARIABLE different)
+        if(NOT different STREQUAL "0")
+          message(FATAL_ERROR "BITWISE source ${stage} mismatch: ${reference} vs ${prefix}; native fields retained")
+        endif()
+      endforeach()
+      execute_process(COMMAND "${CMAKE_COMMAND}" -E compare_files
+        "${prefix}.unforced-rhs" "${prefix}.rhs" RESULT_VARIABLE unchanged)
+      if(unchanged STREQUAL "0")
+        message(FATAL_ERROR "Power/force made no change to the RHS")
+      endif()
+      execute_process(COMMAND "${CMAKE_COMMAND}" -E compare_files
+        "${prefix}.initial" "${prefix}.final" RESULT_VARIABLE unchanged)
+      if(unchanged STREQUAL "0")
+        message(FATAL_ERROR "The nonconstant source-driven state did not evolve")
+      endif()
+      message(STATUS "Bitwise source/RK4 agreement: ${physics}, ${ranks} ranks, ${layout} cuts")
+    endforeach()
+  endforeach()
+endforeach()

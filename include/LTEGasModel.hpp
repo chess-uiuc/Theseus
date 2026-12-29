@@ -177,13 +177,18 @@ namespace Theseus
           return result;
         }
 
+      const auto rho = density(state);
+      if (!T.tables.rho_grid || T.L.nx < 2 || !std::isfinite(rho) || rho < T.tables.rho_grid[0] || rho > T.tables.rho_grid[T.L.nx - 1])
+        {
+          throw std::invalid_argument("Property sample density is outside the LTE table");
+        }
       const auto recovered_temperature = temperature(state);
       if (request.temperature)
         {
           result.temperature = recovered_temperature;
         }
       if (!request.pressure && !request.sound_speed &&
-          !request.viscosity && !request.thermal_conductivity)
+          !request.viscosity && !request.thermal_conductivity && !request.electrical_conductivity)
         {
           return result;
         }
@@ -211,6 +216,10 @@ namespace Theseus
             {
               result.thermal_conductivity = sample.Value(T.L.lambda_idx);
             }
+          if (request.electrical_conductivity)
+            {
+              result.electrical_conductivity = sample.Value(T.L.sigma_idx);
+            }
         }
       else
         {
@@ -235,6 +244,10 @@ namespace Theseus
           if (request.thermal_conductivity)
             {
               result.thermal_conductivity = sample.template transport<HelmholtzTable::Layout::lambda_idx>(T);
+            }
+          if (request.electrical_conductivity)
+            {
+              result.electrical_conductivity = sample.template transport<HelmholtzTable::Layout::sigma_idx>(T);
             }
         }
       return result;
@@ -417,6 +430,13 @@ namespace Theseus
     inline mfem::real_t bulk_viscosity(const StateView &S) const
     {
       return transport.bulk_viscosity(phys, L, eos, S, T);
+    }
+
+    template<typename StateView>
+    MFEM_HOST_DEVICE
+    inline mfem::real_t electrical_conductivity(const StateView &S) const
+    {
+      return transport.electrical_conductivity(phys, L, eos, S, T);
     }
 
     template<typename StateView>

@@ -1,0 +1,535 @@
+{
+  "date": "2026-12-23",
+  "recorded_run": "iteration-034",
+  "base": "ed73c4f80ff35764e3f492c50792d7b73e6f0437",
+  "status": "PASS",
+  "uncommitted": true,
+  "full_suite_run": false,
+  "selected_contract": "momentum source f; total-energy source P, without additional u dot f",
+  "focused_passed": 7,
+  "focused_failed": 0,
+  "focused_skipped": 0,
+  "current_configured_CTests": 79,
+  "parcel_history_records": 1056,
+  "maximum_parcel_fraction": 7.1953694760516466e-06,
+  "maximum_energy_density_error_J_per_m3": 7.105427357601002e-14,
+  "maximum_RF_power_relative_error": 1.8607337892717624e-13,
+  "maximum_RF_force_relative_error": 2.2071233729548112e-13,
+  "maximum_power_partition_relative_error": 8.271461571601359e-16,
+  "RF_measurements": [
+    {
+      "ranks": 1,
+      "uz": 0.0,
+      "ur": 0.0,
+      "power_W": 5497.787143783161,
+      "expected_power_W": 5497.787143782138,
+      "axial_N": 0.022222222222227132,
+      "expected_axial_N": 0.022222222222222227,
+      "radial_N": -0.09629629629630417,
+      "expected_radial_N": -0.09629629629629631,
+      "mechanical_W": 0.0,
+      "net_internal_W": 5497.787143783161,
+      "balance_relative_error": 0.0
+    },
+    {
+      "ranks": 1,
+      "uz": 100.0,
+      "ur": 0.0,
+      "power_W": 5497.787143783161,
+      "expected_power_W": 5497.787143782138,
+      "axial_N": 0.022222222222227132,
+      "expected_axial_N": 0.022222222222222227,
+      "radial_N": -0.09629629629630417,
+      "expected_radial_N": -0.09629629629629631,
+      "mechanical_W": 2.2222222222227144,
+      "net_internal_W": 5495.564921560939,
+      "balance_relative_error": 1.6542923143202719e-16
+    },
+    {
+      "ranks": 1,
+      "uz": -100.0,
+      "ur": 0.0,
+      "power_W": 5497.787143783161,
+      "expected_power_W": 5497.787143782138,
+      "axial_N": 0.022222222222227132,
+      "expected_axial_N": 0.022222222222222227,
+      "radial_N": -0.09629629629630417,
+      "expected_radial_N": -0.09629629629629631,
+      "mechanical_W": -2.2222222222227144,
+      "net_internal_W": 5500.009366005379,
+      "balance_relative_error": 8.271461571601359e-16
+    },
+    {
+      "ranks": 1,
+      "uz": 100.0,
+      "ur": 10.0,
+      "power_W": 5497.787143783161,
+      "expected_power_W": 5497.787143782138,
+      "axial_N": 0.022222222222227132,
+      "expected_axial_N": 0.022222222222222227,
+      "radial_N": -0.09629629629630417,
+      "expected_radial_N": -0.09629629629629631,
+      "mechanical_W": 1.2592592592596736,
+      "net_internal_W": 5496.527884523901,
+      "balance_relative_error": 0.0
+    },
+    {
+      "ranks": 2,
+      "uz": 0.0,
+      "ur": 0.0,
+      "power_W": 5497.787143782057,
+      "expected_power_W": 5497.787143782138,
+      "axial_N": 0.022222222222220964,
+      "expected_axial_N": 0.022222222222222227,
+      "radial_N": -0.09629629629631599,
+      "expected_radial_N": -0.09629629629629631,
+      "mechanical_W": 0.0,
+      "net_internal_W": 5497.787143782057,
+      "balance_relative_error": 0.0
+    },
+    {
+      "ranks": 2,
+      "uz": 100.0,
+      "ur": 0.0,
+      "power_W": 5497.787143782057,
+      "expected_power_W": 5497.787143782138,
+      "axial_N": 0.022222222222220964,
+      "expected_axial_N": 0.022222222222222227,
+      "radial_N": -0.09629629629631599,
+      "expected_radial_N": -0.09629629629629631,
+      "mechanical_W": 2.2222222222220958,
+      "net_internal_W": 5495.564921559835,
+      "balance_relative_error": 0.0
+    },
+    {
+      "ranks": 2,
+      "uz": -100.0,
+      "ur": 0.0,
+      "power_W": 5497.787143782057,
+      "expected_power_W": 5497.787143782138,
+      "axial_N": 0.022222222222220964,
+      "expected_axial_N": 0.022222222222222227,
+      "radial_N": -0.09629629629631599,
+      "expected_radial_N": -0.09629629629629631,
+      "mechanical_W": -2.2222222222220958,
+      "net_internal_W": 5500.00936600428,
+      "balance_relative_error": 3.3085846286412084e-16
+    },
+    {
+      "ranks": 2,
+      "uz": 100.0,
+      "ur": 10.0,
+      "power_W": 5497.787143782057,
+      "expected_power_W": 5497.787143782138,
+      "axial_N": 0.022222222222220964,
+      "expected_axial_N": 0.022222222222222227,
+      "radial_N": -0.09629629629631599,
+      "expected_radial_N": -0.09629629629629631,
+      "mechanical_W": 1.259259259258936,
+      "net_internal_W": 5496.527884522798,
+      "balance_relative_error": 0.0
+    }
+  ],
+  "tests": [
+    {
+      "name": "LocalCharacteristic_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "NumericalFluxRegressionCheckerTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "DependencyInstallTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "TestRunnerTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "RunTheseusHarnessTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "CompareVizTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "PerformanceTimerParserTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "ComparePerformanceTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "UnitTestingInfrastructure",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "SingleUnitTestInfrastructure",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "GasPhysicsTestingSuite",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "StateTestingSuite",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "ProgressReportTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "OutputIntervalsTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "OutputScheduleTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "VisualizationConfigTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "VisualizationMeshTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "CheckpointConfigTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "TimeStepControlTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "AxisymmetryConfigTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "AxisymmetricGeometryTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "RiemannTestingSuite",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "ThermoTableTestingSuite",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "RadialProfileTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "PhysicalStateConversionTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "PhysicalStatePLATOTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "GasPropertyTests_standard",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "GasPropertyTests_sutherland",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "VisualizationFieldsTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "ViscousVolumeTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "ViscousInvariantTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "NormalViscousFaces_standard_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "NormalViscousFaces_sutherland_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "LTETGVComparisonContractTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "HelmholtzInterpolation_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "HelmholtzEOS_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "HelmholtzGas_standard_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "HelmholtzGas_sutherland_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "HelmholtzGas_AIR5",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "LTEECFlux_standard_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "LTEECFlux_sutherland_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "ChannelFlowInitialCondition_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "ChannelFlowCheckerTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "SourceTerms_CPU",
+      "expected": "PASS",
+      "observed": "PASS"
+    },
+    {
+      "name": "SourceTerms_MPI_CPU",
+      "expected": "PASS",
+      "observed": "PASS"
+    },
+    {
+      "name": "SourceKernelLanguageTests",
+      "expected": "PASS",
+      "observed": "PASS"
+    },
+    {
+      "name": "LTEPressureAbort_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "TrigonometricEuler_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "TrigonometricEulerStudyTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "MMSErrorNormTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "EulerOrientationAnalysisTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "EulerSurveyPreparationTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "CNSTransportMismatch_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "CNSMMSStudyTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "TrigonometricSutherland_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "SutherlandTransportMismatch_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "CNSMatrixStudyTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "MMSDocumentationTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "AxisymmetricFreestreamCheckerTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "AnnularCouetteTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "AnnularCouetteCheckerTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "PipePoiseuilleTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "PipePoiseuilleCheckerTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "RinglebTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "RinglebCheckerTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "AxisymmetricMMSTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "AxisymmetricMMSReferenceTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "CanonicalFaceGeometryTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "ElectricalConductivity_standard_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "ElectricalConductivity_sutherland_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "ElectricalConductivity_PLATO",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "FluxConductivityTransfer_1Rank",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "FluxConductivityTransfer_2Rank",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "FluxConductivityTransferReaderTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "FluxConductivityTransferPartitionAgreement",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "FluidSourceEnergy_CPU",
+      "expected": "PASS",
+      "observed": "PASS"
+    },
+    {
+      "name": "ElectromagneticPowerSource_CPU",
+      "expected": "PASS",
+      "observed": "PASS"
+    },
+    {
+      "name": "FluxPowerSourceTransfer_1Rank",
+      "expected": "PASS",
+      "observed": "PASS"
+    },
+    {
+      "name": "FluxPowerSourceTransfer_2Rank",
+      "expected": "PASS",
+      "observed": "PASS"
+    }
+  ],
+  "failure_retained": {
+    "junit": "power-source-first.xml",
+    "test": "ElectromagneticPowerSource_CPU",
+    "cause": "New source did not guard a null nonempty RHS pointer and crashed. Added explicit null-RHS and equation-index validation; unchanged rejection checks now pass."
+  }
+}

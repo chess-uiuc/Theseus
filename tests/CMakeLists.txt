@@ -512,6 +512,30 @@ if(THESEUS_BUILD_KERNEL_STRESS)
     set_tests_properties(LTEECFlux_stress_${variant}_CPU PROPERTIES
       LABELS "kernel-stress;cpu" TIMEOUT 1800)
   endforeach()
+
+  add_executable(em_exchange_stress_tests em_exchange_stress_tests.cpp)
+  target_include_directories(em_exchange_stress_tests PRIVATE ${PROJECT_SOURCE_DIR}/include)
+  target_link_libraries(em_exchange_stress_tests PRIVATE theseus_em_source)
+  foreach(backend IN ITEMS cpu debug)
+    file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/em-exchange-stress-${backend}")
+    string(TOUPPER "${backend}" backend_label)
+    add_test(NAME EMExchangeStress_${backend_label} COMMAND em_exchange_stress_tests ${backend} full)
+    set_tests_properties(EMExchangeStress_${backend_label} PROPERTIES
+      LABELS "kernel-stress;${backend}" TIMEOUT 1800
+      WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/em-exchange-stress-${backend}")
+  endforeach()
+  if(ENABLE_CUDA)
+    set_source_files_properties(em_exchange_stress_tests.cpp PROPERTIES LANGUAGE CUDA)
+    set_target_properties(em_exchange_stress_tests PROPERTIES CUDA_STANDARD 17 CUDA_STANDARD_REQUIRED ON)
+    target_include_directories(em_exchange_stress_tests PRIVATE ${MPI_CXX_INCLUDE_DIRS})
+    target_compile_options(em_exchange_stress_tests PRIVATE
+      $<$<COMPILE_LANGUAGE:CUDA>:--expt-extended-lambda --expt-relaxed-constexpr>)
+    file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/em-exchange-stress-cuda")
+    add_test(NAME EMExchangeStress_CUDA COMMAND em_exchange_stress_tests cuda full)
+    set_tests_properties(EMExchangeStress_CUDA PROPERTIES
+      LABELS "kernel-stress;cuda" TIMEOUT 1800
+      WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/em-exchange-stress-cuda")
+  endif()
 endif()
 
 # Channel initialization and regression-checker contracts are cheap default checks.
@@ -804,7 +828,7 @@ add_test(NAME CanonicalFaceGeometryTests COMMAND canonical_face_geometry_tests)
 if(NOT AXISYMMETRIC)
   add_executable(rank_invariance_probe rank_invariance_probe.cpp)
   target_include_directories(rank_invariance_probe PRIVATE ${PROJECT_SOURCE_DIR}/include)
-  target_link_libraries(rank_invariance_probe PRIVATE ${THESEUS_MFEM_TARGET} MPI::MPI_CXX)
+  target_link_libraries(rank_invariance_probe PRIVATE theseus_em_source ${THESEUS_MFEM_TARGET} MPI::MPI_CXX)
   if(ENABLE_POINT_PARALLEL_VOLUME)
     target_compile_definitions(rank_invariance_probe PRIVATE POINT_PARALLEL_VOLUME)
   endif()
@@ -833,5 +857,431 @@ if(NOT AXISYMMETRIC)
         "-DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/rank-invariance-${backend}"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/rank_invariance_test.cmake)
     set_tests_properties(RankInvariance_${backend} PROPERTIES PROCESSORS 4 TIMEOUT 600 LABELS "unit;mpi")
+    add_test(NAME SourceRankInvariance_${backend}
+      COMMAND ${CMAKE_COMMAND}
+        "-DPROBE=$<TARGET_FILE:rank_invariance_probe>"
+        "-DMPIEXEC_EXECUTABLE=${MPIEXEC_EXECUTABLE}"
+        "-DMPIEXEC_NUMPROC_FLAG=${MPIEXEC_NUMPROC_FLAG}"
+        "-DMPIEXEC_PREFLAGS=${MPIEXEC_PREFLAGS}"
+        "-DMPIEXEC_POSTFLAGS=${MPIEXEC_POSTFLAGS}"
+        "-DBACKEND=${backend}"
+        "-DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/source-rank-invariance-${backend}"
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/source_rank_invariance_test.cmake)
+    set_tests_properties(SourceRankInvariance_${backend} PROPERTIES
+      PROCESSORS 4 TIMEOUT 600 LABELS "unit;mpi")
   endforeach()
+endif()
+
+# Electrical conductivity stays tabulated for both viscosity choices.
+foreach(variant IN ITEMS standard sutherland)
+  set(target electrical_conductivity_tests_${variant})
+  add_executable(${target} electrical_conductivity_tests.cpp)
+  target_include_directories(${target} PRIVATE ${PROJECT_SOURCE_DIR}/include ${PROJECT_BINARY_DIR}/generated)
+  target_link_libraries(${target} PRIVATE ${THESEUS_MFEM_TARGET} MPI::MPI_CXX)
+  if(variant STREQUAL "sutherland")
+    target_compile_definitions(${target} PRIVATE SUTHERLAND)
+  endif()
+  if(THESEUS_WITH_PLATO)
+    target_compile_definitions(${target} PRIVATE USE_PLATO)
+    target_link_libraries(${target} PRIVATE Plato::Plato ${CMAKE_Fortran_IMPLICIT_LINK_LIBRARIES})
+    target_link_directories(${target} PRIVATE ${CMAKE_Fortran_IMPLICIT_LINK_DIRECTORIES})
+    if(THESEUS_PLATO_HAS_ENTROPY)
+      target_compile_definitions(${target} PRIVATE THESEUS_PLATO_HAS_ENTROPY)
+    endif()
+  endif()
+  file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/electrical-${variant}")
+  add_test(NAME ElectricalConductivity_${variant}_CPU COMMAND ${target} cpu)
+  set_tests_properties(ElectricalConductivity_${variant}_CPU PROPERTIES
+    WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/electrical-${variant}")
+  if(ENABLE_CUDA)
+    set_source_files_properties(electrical_conductivity_tests.cpp PROPERTIES LANGUAGE CUDA)
+    target_include_directories(${target} PRIVATE ${MPI_CXX_INCLUDE_DIRS})
+    target_compile_options(${target} PRIVATE
+      $<$<COMPILE_LANGUAGE:CUDA>:--expt-extended-lambda --expt-relaxed-constexpr>)
+    add_test(NAME ElectricalConductivity_${variant}_CUDA COMMAND ${target} cuda)
+    file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/electrical-${variant}-cuda")
+    set_tests_properties(ElectricalConductivity_${variant}_CUDA PROPERTIES
+      WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/electrical-${variant}-cuda")
+  endif()
+endforeach()
+if(THESEUS_WITH_PLATO)
+  file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/electrical-plato")
+  add_test(NAME ElectricalConductivity_PLATO COMMAND electrical_conductivity_tests_standard plato)
+  set_tests_properties(ElectricalConductivity_PLATO PROPERTIES
+    WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/electrical-plato")
+endif()
+
+# Installed dependency contract: absent when optional, required when enabled,
+# and usable from an independent ordinary-C++ consumer.
+if(THESEUS_WITH_FLUX OR THESEUS_TEST_FLUX_COUPLING)
+  find_package(Flux REQUIRED CONFIG)
+  file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/flux-package-discovery")
+  add_test(NAME FluxPackageDiscoveryTests COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/flux_package_discovery_tests.py"
+    --prefix "${CMAKE_PREFIX_PATH}" --mfem-dir "${MFEM_DIR}" --flux-dir "${Flux_DIR}"
+    --cc "${CMAKE_C_COMPILER}" --cxx "${CMAKE_CXX_COMPILER}")
+  set_tests_properties(FluxPackageDiscoveryTests PROPERTIES TIMEOUT 300
+    WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/flux-package-discovery")
+endif()
+
+# Optional standalone library harness; does not link Flux into the Theseus runtime.
+if(THESEUS_TEST_FLUX_COUPLING)
+  find_package(Flux REQUIRED CONFIG)
+  add_executable(flux_conductivity_transfer_tests flux_conductivity_transfer_tests.cpp)
+  target_include_directories(flux_conductivity_transfer_tests PRIVATE ${PROJECT_SOURCE_DIR}/include)
+  target_link_libraries(flux_conductivity_transfer_tests PRIVATE Flux::Axisymmetric)
+  foreach(ranks 1 2)
+    file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/flux-conductivity-${ranks}rank")
+    add_test(NAME FluxConductivityTransfer_${ranks}Rank COMMAND
+      ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} ${ranks} ${MPIEXEC_PREFLAGS}
+      $<TARGET_FILE:flux_conductivity_transfer_tests> ${MPIEXEC_POSTFLAGS})
+    set_tests_properties(FluxConductivityTransfer_${ranks}Rank PROPERTIES TIMEOUT 180
+      WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/flux-conductivity-${ranks}rank"
+      FIXTURES_SETUP FluxConductivity${ranks})
+  endforeach()
+  add_test(NAME FluxConductivityTransferReaderTests COMMAND ${Python3_EXECUTABLE}
+    "${CMAKE_CURRENT_SOURCE_DIR}/compare_flux_conductivity_tests.py")
+  add_test(NAME FluxConductivityTransferPartitionAgreement COMMAND ${Python3_EXECUTABLE}
+    "${CMAKE_CURRENT_SOURCE_DIR}/compare_flux_conductivity.py"
+    "${CMAKE_CURRENT_BINARY_DIR}/flux-conductivity-1rank"
+    "${CMAKE_CURRENT_BINARY_DIR}/flux-conductivity-2rank")
+  set_tests_properties(FluxConductivityTransferPartitionAgreement PROPERTIES TIMEOUT 30
+    FIXTURES_REQUIRED "FluxConductivity1;FluxConductivity2")
+endif()
+
+# Fluid-side heat/force energy contract, using existing registered source kernels.
+add_executable(fluid_source_energy_tests fluid_source_energy_tests.cpp)
+target_include_directories(fluid_source_energy_tests PRIVATE ${PROJECT_SOURCE_DIR}/include)
+target_link_libraries(fluid_source_energy_tests PRIVATE ${THESEUS_MFEM_TARGET} MPI::MPI_CXX)
+file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/fluid-source-energy-cpu")
+add_test(NAME FluidSourceEnergy_CPU COMMAND fluid_source_energy_tests cpu)
+set_tests_properties(FluidSourceEnergy_CPU PROPERTIES
+  WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/fluid-source-energy-cpu")
+if(ENABLE_CUDA)
+  set_source_files_properties(fluid_source_energy_tests.cpp PROPERTIES LANGUAGE CUDA)
+  target_include_directories(fluid_source_energy_tests PRIVATE ${MPI_CXX_INCLUDE_DIRS})
+  target_compile_options(fluid_source_energy_tests PRIVATE
+    $<$<COMPILE_LANGUAGE:CUDA>:--expt-extended-lambda --expt-relaxed-constexpr>)
+  file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/fluid-source-energy-cuda")
+  add_test(NAME FluidSourceEnergy_CUDA COMMAND fluid_source_energy_tests cuda)
+  set_tests_properties(FluidSourceEnergy_CUDA PROPERTIES
+    WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/fluid-source-energy-cuda")
+endif()
+
+add_executable(electromagnetic_power_source_tests electromagnetic_power_source_tests.cpp)
+target_include_directories(electromagnetic_power_source_tests PRIVATE ${PROJECT_SOURCE_DIR}/include)
+target_link_libraries(electromagnetic_power_source_tests PRIVATE theseus_em_source ${THESEUS_MFEM_TARGET} MPI::MPI_CXX)
+file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/em-power-source-cpu")
+add_test(NAME ElectromagneticPowerSource_CPU COMMAND electromagnetic_power_source_tests cpu)
+set_tests_properties(ElectromagneticPowerSource_CPU PROPERTIES
+  WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/em-power-source-cpu")
+if(ENABLE_CUDA)
+  set_source_files_properties(electromagnetic_power_source_tests.cpp PROPERTIES LANGUAGE CUDA)
+  target_include_directories(electromagnetic_power_source_tests PRIVATE ${MPI_CXX_INCLUDE_DIRS})
+  target_compile_options(electromagnetic_power_source_tests PRIVATE
+    $<$<COMPILE_LANGUAGE:CUDA>:--expt-extended-lambda --expt-relaxed-constexpr>)
+  file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/em-power-source-cuda")
+  add_test(NAME ElectromagneticPowerSource_CUDA COMMAND electromagnetic_power_source_tests cuda)
+  set_tests_properties(ElectromagneticPowerSource_CUDA PROPERTIES
+    WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/em-power-source-cuda")
+endif()
+
+if(THESEUS_TEST_FLUX_COUPLING)
+  add_executable(flux_power_source_transfer_tests flux_power_source_transfer_tests.cpp)
+  target_include_directories(flux_power_source_transfer_tests PRIVATE ${PROJECT_SOURCE_DIR}/include)
+  target_link_libraries(flux_power_source_transfer_tests PRIVATE theseus_em_source Flux::Axisymmetric)
+  foreach(ranks 1 2)
+    file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/flux-power-source-${ranks}rank")
+    add_test(NAME FluxPowerSourceTransfer_${ranks}Rank COMMAND
+      ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} ${ranks} ${MPIEXEC_PREFLAGS}
+      $<TARGET_FILE:flux_power_source_transfer_tests> ${MPIEXEC_POSTFLAGS})
+    set_tests_properties(FluxPowerSourceTransfer_${ranks}Rank PROPERTIES TIMEOUT 120
+      WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/flux-power-source-${ranks}rank")
+  endforeach()
+endif()
+
+if(THESEUS_TEST_FLUX_COUPLING)
+  add_executable(flux_exchange_timestep_tests flux_exchange_timestep_tests.cpp)
+  target_include_directories(flux_exchange_timestep_tests PRIVATE ${PROJECT_SOURCE_DIR}/include)
+  target_link_libraries(flux_exchange_timestep_tests PRIVATE theseus_em_source Flux::Axisymmetric)
+  foreach(ranks 1 2)
+    file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/flux-exchange-timestep-${ranks}rank")
+    add_test(NAME FluxExchangeTimestep_${ranks}Rank COMMAND
+      ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} ${ranks} ${MPIEXEC_PREFLAGS}
+      $<TARGET_FILE:flux_exchange_timestep_tests> ${MPIEXEC_POSTFLAGS})
+    set_tests_properties(FluxExchangeTimestep_${ranks}Rank PROPERTIES TIMEOUT 120
+      WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/flux-exchange-timestep-${ranks}rank")
+  endforeach()
+endif()
+
+if(THESEUS_TEST_FLUX_COUPLING)
+  add_executable(flux_refresh_timestep_tests flux_refresh_timestep_tests.cpp)
+  target_include_directories(flux_refresh_timestep_tests PRIVATE ${PROJECT_SOURCE_DIR}/include)
+  target_link_libraries(flux_refresh_timestep_tests PRIVATE theseus_em_source Flux::Axisymmetric)
+  foreach(ranks 1 2)
+    file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/flux-refresh-timestep-${ranks}rank")
+    add_test(NAME FluxRefreshTimestep_${ranks}Rank COMMAND
+      ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} ${ranks} ${MPIEXEC_PREFLAGS}
+      $<TARGET_FILE:flux_refresh_timestep_tests> ${MPIEXEC_POSTFLAGS})
+    set_tests_properties(FluxRefreshTimestep_${ranks}Rank PROPERTIES TIMEOUT 120
+      WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/flux-refresh-timestep-${ranks}rank")
+  endforeach()
+endif()
+
+if(THESEUS_TEST_FLUX_COUPLING)
+  add_executable(flux_lte_feedback_tests flux_lte_feedback_tests.cpp)
+  target_include_directories(flux_lte_feedback_tests PRIVATE ${PROJECT_SOURCE_DIR}/include)
+  target_link_libraries(flux_lte_feedback_tests PRIVATE theseus_em_source Flux::Axisymmetric)
+  foreach(ranks 1 2)
+    file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/flux-lte-feedback-${ranks}rank")
+    add_test(NAME FluxLTEFeedback_${ranks}Rank COMMAND
+      ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} ${ranks} ${MPIEXEC_PREFLAGS}
+      $<TARGET_FILE:flux_lte_feedback_tests> ${MPIEXEC_POSTFLAGS})
+    set_tests_properties(FluxLTEFeedback_${ranks}Rank PROPERTIES TIMEOUT 180
+      WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/flux-lte-feedback-${ranks}rank")
+  endforeach()
+endif()
+
+if(THESEUS_TEST_FLUX_COUPLING AND AXISYMMETRIC)
+  add_executable(flux_dg_receiver_tests flux_dg_receiver_tests.cpp)
+  target_include_directories(flux_dg_receiver_tests PRIVATE ${PROJECT_SOURCE_DIR}/include)
+  target_link_libraries(flux_dg_receiver_tests PRIVATE theseus_em_source Flux::Axisymmetric)
+  target_compile_definitions(flux_dg_receiver_tests PRIVATE AXISYMMETRIC)
+  if(ENABLE_POINT_PARALLEL_VOLUME)
+    target_compile_definitions(flux_dg_receiver_tests PRIVATE POINT_PARALLEL_VOLUME)
+  endif()
+  if(ENABLE_POINT_PARALLEL_INTERIOR_FACES)
+    target_compile_definitions(flux_dg_receiver_tests PRIVATE POINT_PARALLEL_INTERIOR_FACES)
+  endif()
+  foreach(ranks 1 2)
+    file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/flux-dg-receiver-${ranks}rank")
+    add_test(NAME FluxDGReceiver_${ranks}Rank COMMAND
+      ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} ${ranks} ${MPIEXEC_PREFLAGS}
+      $<TARGET_FILE:flux_dg_receiver_tests> ${MPIEXEC_POSTFLAGS})
+    set_tests_properties(FluxDGReceiver_${ranks}Rank PROPERTIES TIMEOUT 240
+      WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/flux-dg-receiver-${ranks}rank")
+  endforeach()
+endif()
+
+if(THESEUS_TEST_FLUX_COUPLING)
+  add_executable(flux_exchange_controller_tests flux_exchange_controller_tests.cpp)
+  target_include_directories(flux_exchange_controller_tests PRIVATE ${PROJECT_SOURCE_DIR}/include)
+  target_link_libraries(flux_exchange_controller_tests PRIVATE theseus_em_source Flux::Axisymmetric)
+  foreach(ranks 1 2)
+    file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/flux-exchange-controller-${ranks}rank")
+    add_test(NAME FluxExchangeController_${ranks}Rank COMMAND
+      ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} ${ranks} ${MPIEXEC_PREFLAGS}
+      $<TARGET_FILE:flux_exchange_controller_tests> ${MPIEXEC_POSTFLAGS})
+    set_tests_properties(FluxExchangeController_${ranks}Rank PROPERTIES TIMEOUT 180
+      WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/flux-exchange-controller-${ranks}rank")
+  endforeach()
+endif()
+
+if(THESEUS_TEST_FLUX_COUPLING)
+  add_executable(shared_fluid_mesh_tests shared_fluid_mesh_tests.cpp)
+  target_include_directories(shared_fluid_mesh_tests PRIVATE ${PROJECT_SOURCE_DIR}/include)
+  target_link_libraries(shared_fluid_mesh_tests PRIVATE theseus_em_source Flux::Axisymmetric)
+  foreach(ranks 1 2)
+    file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/shared-fluid-mesh-${ranks}rank")
+    add_test(NAME SharedFluidMesh_${ranks}Rank COMMAND
+      ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} ${ranks} ${MPIEXEC_PREFLAGS}
+      $<TARGET_FILE:shared_fluid_mesh_tests> ${MPIEXEC_POSTFLAGS})
+    set_tests_properties(SharedFluidMesh_${ranks}Rank PROPERTIES TIMEOUT 180
+      WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/shared-fluid-mesh-${ranks}rank")
+  endforeach()
+  foreach(ranks 1 2 3)
+    file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/shared-sibling-${ranks}rank")
+    add_test(NAME SharedSiblingMesh_${ranks}Rank COMMAND
+      ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} ${ranks} ${MPIEXEC_PREFLAGS}
+      $<TARGET_FILE:shared_fluid_mesh_tests> --sibling ${MPIEXEC_POSTFLAGS})
+    set_tests_properties(SharedSiblingMesh_${ranks}Rank PROPERTIES TIMEOUT 180
+      WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/shared-sibling-${ranks}rank")
+  endforeach()
+
+endif()
+
+if(THESEUS_TEST_FLUX_COUPLING AND AXISYMMETRIC)
+  foreach(ranks 1 2)
+    file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/flux-dg-shared-parent-${ranks}rank")
+    add_test(NAME FluxDGSharedParent_${ranks}Rank COMMAND
+      ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} ${ranks} ${MPIEXEC_PREFLAGS}
+      $<TARGET_FILE:flux_dg_receiver_tests> --exterior-parent ${MPIEXEC_POSTFLAGS})
+    set_tests_properties(FluxDGSharedParent_${ranks}Rank PROPERTIES TIMEOUT 240
+      WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/flux-dg-shared-parent-${ranks}rank")
+  endforeach()
+endif()
+
+if(THESEUS_TEST_FLUX_COUPLING AND AXISYMMETRIC)
+  file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/flux-dg-empty-fluid-2rank")
+  add_test(NAME FluxDGEmptyFluid_2Rank COMMAND
+    ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} 2 ${MPIEXEC_PREFLAGS}
+    $<TARGET_FILE:flux_dg_receiver_tests> --empty-fluid-rank ${MPIEXEC_POSTFLAGS})
+  set_tests_properties(FluxDGEmptyFluid_2Rank PROPERTIES TIMEOUT 120
+    WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/flux-dg-empty-fluid-2rank")
+endif()
+
+add_executable(fluid_domain_config_tests unit_test_main.cpp fluid_domain_config_tests.cpp)
+target_include_directories(fluid_domain_config_tests PRIVATE ${PROJECT_SOURCE_DIR}/include)
+add_test(NAME FluidDomainConfigTests COMMAND fluid_domain_config_tests)
+
+add_executable(flux_runtime_config_tests unit_test_main.cpp flux_runtime_config_tests.cpp)
+target_include_directories(flux_runtime_config_tests PRIVATE ${PROJECT_SOURCE_DIR}/include)
+add_test(NAME FluxRuntimeConfigTests COMMAND flux_runtime_config_tests)
+
+if(THESEUS_TEST_FLUX_COUPLING)
+  add_executable(physical_fluid_surfaces_tests physical_fluid_surfaces_tests.cpp)
+  target_include_directories(physical_fluid_surfaces_tests PRIVATE ${PROJECT_SOURCE_DIR}/include)
+  target_link_libraries(physical_fluid_surfaces_tests PRIVATE Flux::Axisymmetric)
+  foreach(ranks 1 2)
+    file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/physical-surfaces-${ranks}rank")
+    add_test(NAME PhysicalFluidSurfaces_${ranks}Rank COMMAND
+      ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} ${ranks} ${MPIEXEC_PREFLAGS}
+      $<TARGET_FILE:physical_fluid_surfaces_tests> ${MPIEXEC_POSTFLAGS})
+    set_tests_properties(PhysicalFluidSurfaces_${ranks}Rank PROPERTIES TIMEOUT 180
+      WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/physical-surfaces-${ranks}rank")
+  endforeach()
+endif()
+
+if(THESEUS_TEST_FLUX_COUPLING)
+  add_executable(px_domain_verification px_domain_verification.cpp)
+  target_include_directories(px_domain_verification PRIVATE ${PROJECT_SOURCE_DIR}/include)
+  target_link_libraries(px_domain_verification PRIVATE theseus_em_source Flux::Axisymmetric)
+endif()
+
+if(THESEUS_TEST_FLUX_COUPLING)
+  set(px_fluid_mesh "${PROJECT_SOURCE_DIR}/TestCases/Axisymmetric/NavierStokes/PXChamber/CouplingDomain/full-device-coarse-fluid-q3.mesh")
+  set(px_generated "${CMAKE_CURRENT_BINARY_DIR}/px-domain")
+  file(MAKE_DIRECTORY "${px_generated}")
+  add_test(NAME PXDomainGeneration COMMAND "${Python3_EXECUTABLE}"
+    "${PROJECT_SOURCE_DIR}/tools/build_px_coupling_domain.py"
+    --fluid-mesh "${px_fluid_mesh}" --mesh-tool $<TARGET_FILE:px_coupling_mesh>
+    --output "${px_generated}")
+  set_tests_properties(PXDomainGeneration PROPERTIES TIMEOUT 180 FIXTURES_SETUP PXDomainMesh)
+  foreach(ranks 1 2)
+    add_test(NAME PXDomain_${ranks}Rank COMMAND
+      ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} ${ranks} ${MPIEXEC_PREFLAGS}
+      $<TARGET_FILE:px_domain_verification> "${px_generated}/px-shared-root-q3.mesh"
+      "${px_fluid_mesh}" "${PROJECT_SOURCE_DIR}/TestCases/Axisymmetric/NavierStokes/PXChamber/CouplingDomain/config-startup.json" "${px_generated}/audit-${ranks}rank.json" ${MPIEXEC_POSTFLAGS})
+    set_tests_properties(PXDomain_${ranks}Rank PROPERTIES TIMEOUT 240 FIXTURES_REQUIRED PXDomainMesh)
+  endforeach()
+endif()
+
+# Physical PX domain campaigns are explicit research runs, not regression tests.
+# Build their tools here and test the reusable geometry/material/checker helpers.
+if(THESEUS_TEST_FLUX_COUPLING)
+  add_executable(px_em_study px_em_study.cpp)
+  target_include_directories(px_em_study PRIVATE ${PROJECT_SOURCE_DIR}/include)
+  target_link_libraries(px_em_study PRIVATE Flux::Axisymmetric)
+  add_executable(px_snapshot_em ../tools/px_snapshot_em.cpp)
+  target_include_directories(px_snapshot_em PRIVATE ${PROJECT_SOURCE_DIR}/include)
+  target_link_libraries(px_snapshot_em PRIVATE Flux::Axisymmetric)
+  add_test(NAME PXSnapshotEMMaterialTests COMMAND px_snapshot_em --self-test)
+  foreach(helper
+      "PXExteriorGeometryTests;px_exterior_geometry_tests.py"
+      "PXEMStudyReaderTests;compare_px_em_study_tests.py"
+      "PXSnapshotEMLocatorTests;px_snapshot_em_locator_tests.py"
+      "PXSnapshotEMComparisonTests;px_snapshot_em_comparison_tests.py"
+      "PXEMExteriorTests;px_em_exterior_tests.py"
+      "PXSnapshotDomainComparisonTests;px_snapshot_domain_tests.py"
+      "PXLinearResidualTests;px_linear_residual_tests.py"
+      "PXSnapshotFarReferenceComparisonTests;px_far_reference_tests.py")
+    list(GET helper 0 helper_name)
+    list(GET helper 1 helper_script)
+    add_test(NAME ${helper_name} COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/${helper_script}")
+  endforeach()
+endif()
+
+if(THESEUS_WITH_PLATO)
+  add_executable(px_snapshot_conductivity ../tools/px_snapshot_conductivity.cpp)
+  target_include_directories(px_snapshot_conductivity PRIVATE
+    ${PROJECT_SOURCE_DIR}/include ${PROJECT_BINARY_DIR}/generated)
+  target_compile_definitions(px_snapshot_conductivity PRIVATE USE_PLATO)
+  target_link_libraries(px_snapshot_conductivity PRIVATE ${THESEUS_MFEM_TARGET}
+    MPI::MPI_CXX Plato::Plato ${CMAKE_Fortran_IMPLICIT_LINK_LIBRARIES})
+  target_link_directories(px_snapshot_conductivity PRIVATE ${CMAKE_Fortran_IMPLICIT_LINK_DIRECTORIES})
+  add_test(NAME PXSnapshotPLATOTests COMMAND px_snapshot_conductivity --self-test)
+  add_test(NAME PXSnapshotInterpolationTests COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/px_snapshot_tests.py")
+endif()
+
+if(THESEUS_TEST_FLUX_COUPLING)
+  add_executable(compact_flux_exchange_tests compact_flux_exchange_tests.cpp)
+  target_include_directories(compact_flux_exchange_tests PRIVATE ${PROJECT_SOURCE_DIR}/include)
+  target_link_libraries(compact_flux_exchange_tests PRIVATE theseus_em_source Flux::Axisymmetric)
+  foreach(ranks 1 2 3)
+    set(compact_output "${CMAKE_CURRENT_BINARY_DIR}/compact-exchange-${ranks}rank")
+    file(MAKE_DIRECTORY "${compact_output}")
+    add_test(NAME CompactFluxExchange_${ranks}Rank COMMAND
+      ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} ${ranks} ${MPIEXEC_PREFLAGS}
+      $<TARGET_FILE:compact_flux_exchange_tests> ${MPIEXEC_POSTFLAGS})
+    set_tests_properties(CompactFluxExchange_${ranks}Rank PROPERTIES TIMEOUT 240
+      WORKING_DIRECTORY "${compact_output}")
+  endforeach()
+  foreach(ranks 1 2)
+    set(compact_output "${CMAKE_CURRENT_BINARY_DIR}/px-compact-exchange-${ranks}rank")
+    file(MAKE_DIRECTORY "${compact_output}")
+    add_test(NAME PXCompactFluxExchange_${ranks}Rank COMMAND
+      ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} ${ranks} ${MPIEXEC_PREFLAGS}
+      $<TARGET_FILE:compact_flux_exchange_tests> "${px_generated}/px-shared-root-q3.mesh" ${MPIEXEC_POSTFLAGS})
+    set_tests_properties(PXCompactFluxExchange_${ranks}Rank PROPERTIES TIMEOUT 600
+      FIXTURES_REQUIRED PXDomainMesh WORKING_DIRECTORY "${compact_output}")
+  endforeach()
+endif()
+
+if(THESEUS_TEST_FLUX_COUPLING)
+  add_executable(compact_conductivity_sampler_tests compact_conductivity_sampler_tests.cpp)
+  target_include_directories(compact_conductivity_sampler_tests PRIVATE ${PROJECT_SOURCE_DIR}/include)
+  target_link_libraries(compact_conductivity_sampler_tests PRIVATE Flux::Axisymmetric)
+  foreach(ranks 1 2 3)
+    set(sample_output "${CMAKE_CURRENT_BINARY_DIR}/compact-conductivity-${ranks}rank")
+    file(MAKE_DIRECTORY "${sample_output}")
+    add_test(NAME CompactConductivitySampler_${ranks}Rank COMMAND
+      ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} ${ranks} ${MPIEXEC_PREFLAGS}
+      $<TARGET_FILE:compact_conductivity_sampler_tests> cpu ${MPIEXEC_POSTFLAGS})
+    set_tests_properties(CompactConductivitySampler_${ranks}Rank PROPERTIES TIMEOUT 180
+      WORKING_DIRECTORY "${sample_output}")
+  endforeach()
+  if(ENABLE_CUDA)
+    set_source_files_properties(compact_conductivity_sampler_tests.cpp PROPERTIES LANGUAGE CUDA)
+    set_target_properties(compact_conductivity_sampler_tests PROPERTIES CUDA_STANDARD 17 CUDA_STANDARD_REQUIRED ON)
+    target_include_directories(compact_conductivity_sampler_tests PRIVATE ${MPI_CXX_INCLUDE_DIRS})
+    target_compile_options(compact_conductivity_sampler_tests PRIVATE
+      $<$<COMPILE_LANGUAGE:CUDA>:--expt-extended-lambda --expt-relaxed-constexpr>)
+    file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/compact-conductivity-cuda")
+    add_test(NAME CompactConductivitySampler_CUDA COMMAND compact_conductivity_sampler_tests cuda)
+    set_tests_properties(CompactConductivitySampler_CUDA PROPERTIES TIMEOUT 180
+      WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/compact-conductivity-cuda")
+  endif()
+endif()
+
+add_executable(worker_timer_communicator_tests worker_timer_communicator_tests.cpp)
+target_include_directories(worker_timer_communicator_tests PRIVATE ${PROJECT_SOURCE_DIR}/include)
+target_compile_definitions(worker_timer_communicator_tests PRIVATE ENABLE_TIMERS TIMER_BARRIER)
+target_link_libraries(worker_timer_communicator_tests PRIVATE MPI::MPI_CXX)
+add_test(NAME WorkerTimerCommunicators COMMAND
+  ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} 4 ${MPIEXEC_PREFLAGS}
+  $<TARGET_FILE:worker_timer_communicator_tests> ${MPIEXEC_POSTFLAGS})
+set_tests_properties(WorkerTimerCommunicators PROPERTIES TIMEOUT 30 PROCESSORS 4)
+
+if(Python3_EXECUTABLE)
+  add_test(NAME FluxWorkerDeviceReaderTests COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/flux_worker_device_reader_tests.py")
+endif()
+
+if(Python3_EXECUTABLE)
+  add_test(NAME HPCBuildEnvironmentTests COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/hpc_build_environment_tests.py")
+endif()
+
+add_executable(electromagnetic_power_host_caller_tests electromagnetic_power_host_caller_tests.cpp)
+target_link_libraries(electromagnetic_power_host_caller_tests PRIVATE theseus_em_source)
+add_test(NAME ElectromagneticPowerHostCaller_CPU COMMAND electromagnetic_power_host_caller_tests cpu)
+if(ENABLE_CUDA)
+  add_test(NAME ElectromagneticPowerHostCaller_CUDA COMMAND electromagnetic_power_host_caller_tests cuda)
+endif()
+
+if(Python3_EXECUTABLE)
+  add_test(NAME FluxWorkflowEnvironmentTests COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/flux_workflow_environment_tests.py")
 endif()

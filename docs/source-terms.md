@@ -159,3 +159,31 @@ and passive scalars receive no contribution. This is force per volume; it is not
 an acceleration multiplied by density. It applies the physical source once and
 uses the existing geometry/quadrature weights. See [pipe verification](pipe-poiseuille.md)
 for an exact viscous/thermal balance using this source.
+
+## Thermal heating together with force
+
+For prescribed thermal heating Q [W/m³] and force f [N/m³], the source contract is
+zero mass rate, momentum rate f, and total-energy rate `Q + velocity dot f`.
+The existing constant-force source already supplies its mechanical work. Adding a
+separate affine energy source Q therefore adds heat and force work once each.
+Adding `velocity dot f` again in the heat term would count the work twice.
+
+A source-only parcel must gain internal energy at rate Q while its kinetic energy
+changes with the applied force. This is checked against closed histories in the
+[fluid source-energy results](fluid-source-energy-results.md). It does not establish
+EM input-power conservation for moving fluid; the existing stationary Flux model
+does not use fluid velocity. An eventual EM source adapter needs that approximation
+stated explicitly before a joint power-balance test is meaningful.
+
+## Electromagnetic deposited power
+
+`Sources::ElectromagneticPowerSource` consumes electrical power P and force f,
+adding P to total energy and f to momentum. This is a different input contract
+from prescribed thermal heat Q. For current stationary Flux, its returned heating
+channel also equals deposited electrical power. Do not supply that P as thermal
+Q and add the same force work again. Net internal input is P-velocity dot f.
+
+The owned rate buffer, optional Flux snapshot bridge, lifecycle/failure behavior,
+CPU/CUDA test recipes and current results are described in
+[electromagnetic power delivery](em-power-source-results.md). The source machinery
+is implemented; timestep scheduling and live Flux calls are not yet connected.

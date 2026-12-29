@@ -752,7 +752,7 @@ requires = []
         args = argparse.Namespace(build=build, build_standard=None,
                                   build_axisymmetric=None, device='cpu')
         builds, evidence = run_tests.prepared_builds(args)
-        self.assertEqual(args.build_capabilities, {'standard': {'plato': False}})
+        self.assertEqual(args.build_capabilities, {'standard': {'plato': False, 'flux': False}})
         self.assertEqual(set(evidence), {str(build / 'CMakeCache.txt'), str(build / 'theseus')})
         repository = Path(SPEC.origin).resolve().parents[1]
         manifest = dict(source=str(repository), live_source=True, suite='prepared',
@@ -762,6 +762,29 @@ requires = []
         self.assertIn('ctest-standard', names)
         self.assertIn('integration-euler-mms', names)
         self.assertNotIn('integration-lte-tgv-device', names)
+
+
+    def test_runtime_flux_capability_selects_its_integration(self):
+        build = self.root / 'flux-build'
+        build.mkdir()
+        (build / 'theseus').write_text('fixture')
+        (build / 'CMakeCache.txt').write_text(
+            'AXISYMMETRIC:BOOL=ON\nTHESEUS_WITH_PLATO:BOOL=ON\nTHESEUS_WITH_FLUX:BOOL=ON\n')
+        args = argparse.Namespace(build=build, build_standard=None,
+                                  build_axisymmetric=None, device='cpu')
+        builds, _ = run_tests.prepared_builds(args)
+        self.assertTrue(args.build_capabilities['axisymmetric']['flux'])
+        repository = Path(SPEC.origin).resolve().parents[1]
+        manifest = dict(source=str(repository), live_source=True, suite='prepared',
+                        python=sys.executable, prefix=str(self.prefix), builds=builds,
+                        build_capabilities=args.build_capabilities)
+        names = [command.name for command in run_tests.suite_commands(self.run, manifest)]
+        self.assertEqual(names.count('integration-flux-runtime'), 1)
+        self.assertEqual(names.count('integration-flux-restart'), 1)
+        manifest['build_capabilities']['axisymmetric']['flux'] = False
+        names = [command.name for command in run_tests.suite_commands(self.run, manifest)]
+        self.assertNotIn('integration-flux-runtime', names)
+        self.assertNotIn('integration-flux-restart', names)
 
 
     def test_enabled_plato_checks_remain_required_without_database(self):

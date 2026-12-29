@@ -104,3 +104,53 @@ inventory and exact regression tolerances.
   solutions and optional source preparation.
 
 - [Local characteristic open boundaries: equations, inputs, gaps and tests](local-characteristic-boundaries.md)
+
+- [LTE electrical conductivity](electrical-conductivity-results.md): API, focused test expectations, measured results and plots.
+- [Conductivity transfer to Flux](conductivity-transfer-results.md): cached scalar exchange, manufactured EM/source checks and plots.
+- [Fluid heat/force energy checks](fluid-source-energy-results.md): source rates, parcel energy histories, expected values and plots.
+- [Electrical power source and Flux delivery](em-power-source-results.md): total-energy contract, owned GPU-ready rates, tests and measured power balance.
+- [Source-only timestep and exchange tests](exchange-timestep-results.md): exact power/force histories, packet refresh/failure behavior and actual-result plots.
+- [Bitwise DG partition independence with prescribed power/force](source-rank-results.md): native field comparisons across MPI partitions.
+- [Actual EM refresh during source timesteps](flux-refresh-timestep-results.md): conductivity transfer, manufactured EM solves, energy/momentum histories and collective failure recovery.
+- [Evolving LTE feedback](lte-feedback-results.md): independently checked finite-refresh histories and convergence toward continuous heating feedback.
+- [Actual axisymmetric DG receiver](dg-receiver-results.md): EM/LTE exchange through the real fluid operator, closed-domain budgets, pressure-driven motion and force delivery.
+- [Detected coupling-development defects](detected-defects.md): current failures, origin and tests that expose them.
+- [Flux exchange ownership and scheduling](flux-exchange.md): reusable component, source lifetime, publication and refresh clock; [focused results](exchange-controller-results.md).
+
+The [shared EM/fluid mesh helper](shared-fluid-mesh.md) preserves boundary names
+and parent ownership when extracting the fluid region. Its
+[focused results and plots](shared-fluid-mesh-results.md) include an empty-fluid
+rank and a DG receiver occupying only part of the EM mesh.
+
+[Empty-fluid DG results](dg-empty-fluid-results.md) show actual operator startup,
+collective exchange and heating/force checks when one rank owns no fluid cells.
+
+[Fluid-domain startup](fluid-domain-startup.md) configures the fluid region of a
+larger parent mesh in the normal executable. [Results](fluid-domain-results.md)
+compare analytic heating with runtime checkpoints, including an empty-fluid rank.
+
+[Runtime LTE / Flux coupling](runtime-flux.md) connects actual coil solves to
+normal Simulation source delivery and EM timestep events. See its
+[energy, conductivity and timing results](runtime-flux-results.md).
+
+[Coupled checkpoint/restart](flux-restart-results.md) compares resumed and
+uninterrupted fluid states, held EM sources and refresh histories.
+
+[Partially overlapping EM/fluid runtime results](sibling-runtime-results.md) describes independent domain selection, power delivery and restart verification.
+
+[Physical fluid surfaces inside the shared root](physical-fluid-surfaces.md) covers labels, normals, areas and actual curved DG exchange.
+
+[Constructed PX shared root and EM exterior](px-coupling-domain.md) provides the mesh recipe, coarse case, audits and plots.
+
+[PX EM resolution and extent study](px-em-convergence.md) defines the fixed-material comparisons, separate power/convergence requirements and plotting procedure.
+
+- [Frozen PX snapshot conductivity](px-snapshot-material.md): actual LTE material, EOS/interpolation checks and reproduction.
+- [Actual PX EM mesh sensitivity](px-snapshot-em.md): fixed snapshot conductivity, original/refined legacy domain, physical heating and force comparisons.
+- [PX EM boundary placement](px-snapshot-domain.md): fixed interior cells, coarse graded exterior, heating/force sensitivity and resolution stability.
+
+[PX EM research campaigns](../studies/px-em/README.md): explicit physical studies,
+retained separately from the production regression suite.
+
+- [CPU Flux workers in the normal Theseus runtime](cpu-worker-runtime.md): execution
+  setting, rank counts, exact mesh/configuration handoff, restart, focused test
+  results and payload plots.

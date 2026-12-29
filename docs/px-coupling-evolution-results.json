@@ -1,0 +1,1295 @@
+{
+  "status": "PASS",
+  "records": [
+    {
+      "ranks": 1,
+      "fluid_cells": 3966,
+      "overlap_cells": 1373,
+      "conductivity_samples": 5492,
+      "maximum_fluid_only_source": 0.0,
+      "target_power_W": 80000.0,
+      "solve_iterations": 55,
+      "one_step_finite": true
+    },
+    {
+      "ranks": 2,
+      "fluid_cells": 3966,
+      "overlap_cells": 1373,
+      "conductivity_samples": 5492,
+      "maximum_fluid_only_source": 0.0,
+      "target_power_W": 80000.0,
+      "solve_iterations": 52,
+      "one_step_finite": true
+    }
+  ],
+  "evolution": [
+    {
+      "ranks": 1,
+      "cycle": 0,
+      "time": 0.0,
+      "energy_gain_J": 0.0,
+      "expected_gain_J": 0.0,
+      "energy_error_J": 0.0,
+      "power_W": 0.0,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 0.0
+    },
+    {
+      "ranks": 1,
+      "cycle": 1,
+      "time": 9.313225746154785e-10,
+      "energy_gain_J": 7.450580455330188e-05,
+      "expected_gain_J": 7.450580596923828e-05,
+      "energy_error_J": 1.4159364056676865e-12,
+      "power_W": 79999.99999999972,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 0.24535867013037205
+    },
+    {
+      "ranks": 1,
+      "cycle": 2,
+      "time": 1.862645149230957e-09,
+      "energy_gain_J": 0.00014901160915729272,
+      "expected_gain_J": 0.00014901161193847656,
+      "energy_error_J": 2.7811838390016247e-12,
+      "power_W": 79999.99999999972,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 0.4906947072595358
+    },
+    {
+      "ranks": 1,
+      "cycle": 3,
+      "time": 2.7939677238464355e-09,
+      "energy_gain_J": 0.00022351741369478417,
+      "expected_gain_J": 0.00022351741790771484,
+      "energy_error_J": 4.21293067705969e-12,
+      "power_W": 79999.99999999972,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 0.7360079754143953
+    },
+    {
+      "ranks": 1,
+      "cycle": 4,
+      "time": 3.725290298461914e-09,
+      "energy_gain_J": 0.00029802321822351013,
+      "expected_gain_J": 0.0002980232238769531,
+      "energy_error_J": 5.653442991526703e-12,
+      "power_W": 79999.99999999972,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 0.9812983423471451
+    },
+    {
+      "ranks": 1,
+      "cycle": 5,
+      "time": 4.6566128730773926e-09,
+      "energy_gain_J": 0.00037252902280712606,
+      "expected_gain_J": 0.0003725290298461914,
+      "energy_error_J": 7.039065348397183e-12,
+      "power_W": 79999.99999999972,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 1.226565670222044
+    },
+    {
+      "ranks": 1,
+      "cycle": 6,
+      "time": 5.587935447692871e-09,
+      "energy_gain_J": 0.00044703482725480233,
+      "expected_gain_J": 0.0004470348358154297,
+      "energy_error_J": 8.560627358898676e-12,
+      "power_W": 79999.99999999972,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 1.4718098305165768
+    },
+    {
+      "ranks": 1,
+      "cycle": 7,
+      "time": 6.51925802230835e-09,
+      "energy_gain_J": 0.0005215406317644506,
+      "expected_gain_J": 0.000521540641784668,
+      "energy_error_J": 1.0020217403212961e-11,
+      "power_W": 79999.99999999972,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 1.717030692845583
+    },
+    {
+      "ranks": 1,
+      "cycle": 8,
+      "time": 7.450580596923828e-09,
+      "energy_gain_J": 0.0005960464363217736,
+      "expected_gain_J": 0.0005960464477539062,
+      "energy_error_J": 1.1432132692758279e-11,
+      "power_W": 79999.99999999972,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 1.9622281268239021
+    },
+    {
+      "ranks": 1,
+      "cycle": 9,
+      "time": 8.381903171539307e-09,
+      "energy_gain_J": 0.0006705522408364524,
+      "expected_gain_J": 0.0006705522537231445,
+      "energy_error_J": 1.2886692147412449e-11,
+      "power_W": 79999.99999999975,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 2.2074021361768246
+    },
+    {
+      "ranks": 1,
+      "cycle": 10,
+      "time": 9.313225746154785e-09,
+      "energy_gain_J": 0.0007450580453060313,
+      "expected_gain_J": 0.0007450580596923828,
+      "energy_error_J": 1.438635148509615e-11,
+      "power_W": 79999.99999999975,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 2.4525524638593197
+    },
+    {
+      "ranks": 1,
+      "cycle": 11,
+      "time": 1.0244548320770264e-08,
+      "energy_gain_J": 0.0008195638498201506,
+      "expected_gain_J": 0.0008195638656616211,
+      "energy_error_J": 1.584147049649154e-11,
+      "power_W": 79999.99999999975,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 2.6976789869368076
+    },
+    {
+      "ranks": 1,
+      "cycle": 12,
+      "time": 1.1175870895385742e-08,
+      "energy_gain_J": 0.00089406965417042,
+      "expected_gain_J": 0.0008940696716308594,
+      "energy_error_J": 1.7460439344363365e-11,
+      "power_W": 79999.99999999975,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 2.9427815843373537
+    },
+    {
+      "ranks": 1,
+      "cycle": 13,
+      "time": 1.210719347000122e-08,
+      "energy_gain_J": 0.0009685754585366619,
+      "expected_gain_J": 0.0009685754776000977,
+      "energy_error_J": 1.9063435725830136e-11,
+      "power_W": 79999.99999999975,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 3.187860133126378
+    },
+    {
+      "ranks": 1,
+      "cycle": 14,
+      "time": 1.30385160446167e-08,
+      "energy_gain_J": 0.0010430812628898583,
+      "expected_gain_J": 0.001043081283569336,
+      "energy_error_J": 2.067947766151712e-11,
+      "power_W": 79999.99999999975,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 3.432914514094591
+    },
+    {
+      "ranks": 1,
+      "cycle": 15,
+      "time": 1.3969838619232178e-08,
+      "energy_gain_J": 0.0011175870672677506,
+      "expected_gain_J": 0.0011175870895385742,
+      "energy_error_J": 2.227082364011923e-11,
+      "power_W": 79999.99999999975,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 3.6779446098953485
+    },
+    {
+      "ranks": 1,
+      "cycle": 16,
+      "time": 1.4901161193847656e-08,
+      "energy_gain_J": 0.0011920928717371066,
+      "expected_gain_J": 0.0011920928955078125,
+      "energy_error_J": 2.3770705889769594e-11,
+      "power_W": 79999.99999999975,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 3.922950303182006
+    },
+    {
+      "ranks": 1,
+      "cycle": 17,
+      "time": 1.5832483768463135e-08,
+      "energy_gain_J": 0.0012665986761119983,
+      "expected_gain_J": 0.0012665987014770508,
+      "energy_error_J": 2.5365052506304275e-11,
+      "power_W": 80000.00000000013,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 4.1679316107183695
+    },
+    {
+      "ranks": 1,
+      "cycle": 18,
+      "time": 1.6763806343078613e-08,
+      "energy_gain_J": 0.0013411044805461104,
+      "expected_gain_J": 0.001341104507446289,
+      "energy_error_J": 2.690017869913519e-11,
+      "power_W": 80000.00000000013,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 4.41288828663528
+    },
+    {
+      "ranks": 1,
+      "cycle": 19,
+      "time": 1.7695128917694092e-08,
+      "energy_gain_J": 0.0014156102850841836,
+      "expected_gain_J": 0.0014156103134155273,
+      "energy_error_J": 2.8331343781412555e-11,
+      "power_W": 80000.00000000013,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 4.657820219174027
+    },
+    {
+      "ranks": 1,
+      "cycle": 20,
+      "time": 1.862645149230957e-08,
+      "energy_gain_J": 0.0014901160894235457,
+      "expected_gain_J": 0.0014901161193847656,
+      "energy_error_J": 2.996121991998002e-11,
+      "power_W": 80000.00000000013,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 4.902727296575904
+    },
+    {
+      "ranks": 1,
+      "cycle": 21,
+      "time": 1.955777406692505e-08,
+      "energy_gain_J": 0.0015646218937472082,
+      "expected_gain_J": 0.001564621925354004,
+      "energy_error_J": 3.1606795739685944e-11,
+      "power_W": 80000.00000000013,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 5.1476094070822
+    },
+    {
+      "ranks": 1,
+      "cycle": 22,
+      "time": 2.0489096641540527e-08,
+      "energy_gain_J": 0.0016391276980620357,
+      "expected_gain_J": 0.0016391277313232422,
+      "energy_error_J": 3.326120650605502e-11,
+      "power_W": 80000.00000000013,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 5.392466446384788
+    },
+    {
+      "ranks": 1,
+      "cycle": 23,
+      "time": 2.1420419216156006e-08,
+      "energy_gain_J": 0.0017136335023762057,
+      "expected_gain_J": 0.0017136335372924805,
+      "energy_error_J": 3.491627473262149e-11,
+      "power_W": 80000.00000000013,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 5.637298308312893
+    },
+    {
+      "ranks": 1,
+      "cycle": 24,
+      "time": 2.2351741790771484e-08,
+      "energy_gain_J": 0.0017881393067593202,
+      "expected_gain_J": 0.0017881393432617188,
+      "energy_error_J": 3.6502398543039605e-11,
+      "power_W": 80000.00000000013,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 5.882104888558388
+    },
+    {
+      "ranks": 1,
+      "cycle": 25,
+      "time": 2.3283064365386963e-08,
+      "energy_gain_J": 0.001862645111039925,
+      "expected_gain_J": 0.001862645149230957,
+      "energy_error_J": 3.819103193414275e-11,
+      "power_W": 80000.00000000128,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 6.126886209473014
+    },
+    {
+      "ranks": 1,
+      "cycle": 26,
+      "time": 2.421438694000244e-08,
+      "energy_gain_J": 0.0019371509153184776,
+      "expected_gain_J": 0.0019371509552001953,
+      "energy_error_J": 3.988171771995841e-11,
+      "power_W": 80000.00000000128,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 6.371642041951418
+    },
+    {
+      "ranks": 1,
+      "cycle": 27,
+      "time": 2.514570951461792e-08,
+      "energy_gain_J": 0.002011656719639629,
+      "expected_gain_J": 0.0020116567611694336,
+      "energy_error_J": 4.1529804768736245e-11,
+      "power_W": 80000.00000000128,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 6.616372283548117
+    },
+    {
+      "ranks": 1,
+      "cycle": 28,
+      "time": 2.60770320892334e-08,
+      "energy_gain_J": 0.0020861625239292983,
+      "expected_gain_J": 0.002086162567138672,
+      "energy_error_J": 4.320937357915611e-11,
+      "power_W": 80000.00000000128,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 6.861076833680272
+    },
+    {
+      "ranks": 1,
+      "cycle": 29,
+      "time": 2.7008354663848877e-08,
+      "energy_gain_J": 0.0021606683283739827,
+      "expected_gain_J": 0.00216066837310791,
+      "energy_error_J": 4.473392749976268e-11,
+      "power_W": 80000.00000000128,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 7.105755597352982
+    },
+    {
+      "ranks": 1,
+      "cycle": 30,
+      "time": 2.7939677238464355e-08,
+      "energy_gain_J": 0.002235174132719577,
+      "expected_gain_J": 0.0022351741790771484,
+      "energy_error_J": 4.6357571427402267e-11,
+      "power_W": 80000.00000000128,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 7.350408475846052
+    },
+    {
+      "ranks": 1,
+      "cycle": 31,
+      "time": 2.8870999813079834e-08,
+      "energy_gain_J": 0.002309679937108801,
+      "expected_gain_J": 0.0023096799850463867,
+      "energy_error_J": 4.793758575857843e-11,
+      "power_W": 80000.00000000128,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 7.595035372301936
+    },
+    {
+      "ranks": 1,
+      "cycle": 32,
+      "time": 2.9802322387695312e-08,
+      "energy_gain_J": 0.002384185741487957,
+      "expected_gain_J": 0.002384185791015625,
+      "energy_error_J": 4.952766799112829e-11,
+      "power_W": 80000.00000000128,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 7.839636195451021
+    },
+    {
+      "ranks": 2,
+      "cycle": 0,
+      "time": 0.0,
+      "energy_gain_J": 0.0,
+      "expected_gain_J": 0.0,
+      "energy_error_J": 0.0,
+      "power_W": 0.0,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 0.0
+    },
+    {
+      "ranks": 2,
+      "cycle": 1,
+      "time": 9.313225746154785e-10,
+      "energy_gain_J": 7.450580455330188e-05,
+      "expected_gain_J": 7.450580596923828e-05,
+      "energy_error_J": 1.4159364056676865e-12,
+      "power_W": 80000.00000000033,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 0.24535867013037205
+    },
+    {
+      "ranks": 2,
+      "cycle": 2,
+      "time": 1.862645149230957e-09,
+      "energy_gain_J": 0.00014901160915729275,
+      "expected_gain_J": 0.00014901161193847656,
+      "energy_error_J": 2.7811838118965704e-12,
+      "power_W": 80000.00000000033,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 0.4906947072595358
+    },
+    {
+      "ranks": 2,
+      "cycle": 3,
+      "time": 2.7939677238464355e-09,
+      "energy_gain_J": 0.00022351741369478414,
+      "expected_gain_J": 0.00022351741790771484,
+      "energy_error_J": 4.212930704164744e-12,
+      "power_W": 80000.00000000033,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 0.7360079754143953
+    },
+    {
+      "ranks": 2,
+      "cycle": 4,
+      "time": 3.725290298461914e-09,
+      "energy_gain_J": 0.0002980232182235101,
+      "expected_gain_J": 0.0002980232238769531,
+      "energy_error_J": 5.653443045736811e-12,
+      "power_W": 80000.00000000033,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 0.9812983423471451
+    },
+    {
+      "ranks": 2,
+      "cycle": 5,
+      "time": 4.6566128730773926e-09,
+      "energy_gain_J": 0.0003725290228071261,
+      "expected_gain_J": 0.0003725290298461914,
+      "energy_error_J": 7.039065294187075e-12,
+      "power_W": 80000.00000000033,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 1.226565670222044
+    },
+    {
+      "ranks": 2,
+      "cycle": 6,
+      "time": 5.587935447692871e-09,
+      "energy_gain_J": 0.0004470348272548023,
+      "expected_gain_J": 0.0004470348358154297,
+      "energy_error_J": 8.560627413108785e-12,
+      "power_W": 80000.00000000033,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 1.4718098305165768
+    },
+    {
+      "ranks": 2,
+      "cycle": 7,
+      "time": 6.51925802230835e-09,
+      "energy_gain_J": 0.0005215406317644505,
+      "expected_gain_J": 0.000521540641784668,
+      "energy_error_J": 1.0020217511633178e-11,
+      "power_W": 80000.00000000033,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 1.717030692845583
+    },
+    {
+      "ranks": 2,
+      "cycle": 8,
+      "time": 7.450580596923828e-09,
+      "energy_gain_J": 0.0005960464363220723,
+      "expected_gain_J": 0.0005960464477539062,
+      "energy_error_J": 1.1431833995059759e-11,
+      "power_W": 80000.00000000033,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 1.9622281268239021
+    },
+    {
+      "ranks": 2,
+      "cycle": 9,
+      "time": 8.381903171539307e-09,
+      "energy_gain_J": 0.0006705522408367511,
+      "expected_gain_J": 0.0006705522537231445,
+      "energy_error_J": 1.2886393449713929e-11,
+      "power_W": 79999.99999999981,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 2.2074021361768246
+    },
+    {
+      "ranks": 2,
+      "cycle": 10,
+      "time": 9.313225746154785e-09,
+      "energy_gain_J": 0.0007450580453063302,
+      "expected_gain_J": 0.0007450580596923828,
+      "energy_error_J": 1.4386052570557195e-11,
+      "power_W": 79999.99999999981,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 2.4525524638593197
+    },
+    {
+      "ranks": 2,
+      "cycle": 11,
+      "time": 1.0244548320770264e-08,
+      "energy_gain_J": 0.0008195638498204494,
+      "expected_gain_J": 0.0008195638656616211,
+      "energy_error_J": 1.5841171690372802e-11,
+      "power_W": 79999.99999999981,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 2.6976789869368076
+    },
+    {
+      "ranks": 2,
+      "cycle": 12,
+      "time": 1.1175870895385742e-08,
+      "energy_gain_J": 0.0008940696541708081,
+      "expected_gain_J": 0.0008940696716308594,
+      "energy_error_J": 1.7460051308405833e-11,
+      "power_W": 79999.99999999981,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 2.9427815843373537
+    },
+    {
+      "ranks": 2,
+      "cycle": 13,
+      "time": 1.210719347000122e-08,
+      "energy_gain_J": 0.00096857545853705,
+      "expected_gain_J": 0.0009685754776000977,
+      "energy_error_J": 1.9063047689872603e-11,
+      "power_W": 79999.99999999981,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 3.187860133126378
+    },
+    {
+      "ranks": 2,
+      "cycle": 14,
+      "time": 1.30385160446167e-08,
+      "energy_gain_J": 0.0010430812628902462,
+      "expected_gain_J": 0.001043081283569336,
+      "energy_error_J": 2.0679089733979805e-11,
+      "power_W": 79999.99999999981,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 3.432914514094591
+    },
+    {
+      "ranks": 2,
+      "cycle": 15,
+      "time": 1.3969838619232178e-08,
+      "energy_gain_J": 0.0011175870672681385,
+      "expected_gain_J": 0.0011175870895385742,
+      "energy_error_J": 2.2270435712581915e-11,
+      "power_W": 79999.99999999981,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 3.6779446098953485
+    },
+    {
+      "ranks": 2,
+      "cycle": 16,
+      "time": 1.4901161193847656e-08,
+      "energy_gain_J": 0.0011920928717374945,
+      "expected_gain_J": 0.0011920928955078125,
+      "energy_error_J": 2.377031796223228e-11,
+      "power_W": 79999.99999999981,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 3.922950303182006
+    },
+    {
+      "ranks": 2,
+      "cycle": 17,
+      "time": 1.5832483768463135e-08,
+      "energy_gain_J": 0.0012665986761123862,
+      "expected_gain_J": 0.0012665987014770508,
+      "energy_error_J": 2.536466457876696e-11,
+      "power_W": 79999.99999999996,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 4.1679316107183695
+    },
+    {
+      "ranks": 2,
+      "cycle": 18,
+      "time": 1.6763806343078613e-08,
+      "energy_gain_J": 0.0013411044805465848,
+      "expected_gain_J": 0.001341104507446289,
+      "energy_error_J": 2.689970425226451e-11,
+      "power_W": 79999.99999999996,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 4.41288828663528
+    },
+    {
+      "ranks": 2,
+      "cycle": 19,
+      "time": 1.7695128917694092e-08,
+      "energy_gain_J": 0.0014156102850846578,
+      "expected_gain_J": 0.0014156103134155273,
+      "energy_error_J": 2.833086955138231e-11,
+      "power_W": 79999.99999999996,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 4.657820219174027
+    },
+    {
+      "ranks": 2,
+      "cycle": 20,
+      "time": 1.862645149230957e-08,
+      "energy_gain_J": 0.0014901160894239354,
+      "expected_gain_J": 0.0014901161193847656,
+      "energy_error_J": 2.996083025771923e-11,
+      "power_W": 79999.99999999996,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 4.902727296575904
+    },
+    {
+      "ranks": 2,
+      "cycle": 21,
+      "time": 1.955777406692505e-08,
+      "energy_gain_J": 0.0015646218937475135,
+      "expected_gain_J": 0.001564621925354004,
+      "energy_error_J": 3.160649042835417e-11,
+      "power_W": 79999.99999999996,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 5.1476094070822
+    },
+    {
+      "ranks": 2,
+      "cycle": 22,
+      "time": 2.0489096641540527e-08,
+      "energy_gain_J": 0.0016391276980623406,
+      "expected_gain_J": 0.0016391277313232422,
+      "energy_error_J": 3.3260901628404116e-11,
+      "power_W": 79999.99999999996,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 5.392466446384788
+    },
+    {
+      "ranks": 2,
+      "cycle": 23,
+      "time": 2.1420419216156006e-08,
+      "energy_gain_J": 0.0017136335023746592,
+      "expected_gain_J": 0.0017136335372924805,
+      "energy_error_J": 3.491782123860032e-11,
+      "power_W": 79999.99999999996,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 5.637298308312893
+    },
+    {
+      "ranks": 2,
+      "cycle": 24,
+      "time": 2.2351741790771484e-08,
+      "energy_gain_J": 0.0017881393067557367,
+      "expected_gain_J": 0.0017881393432617188,
+      "energy_error_J": 3.6505982048060104e-11,
+      "power_W": 79999.99999999996,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 5.882104888558388
+    },
+    {
+      "ranks": 2,
+      "cycle": 25,
+      "time": 2.3283064365386963e-08,
+      "energy_gain_J": 0.0018626451110363288,
+      "expected_gain_J": 0.001862645149230957,
+      "energy_error_J": 3.8194628232748884e-11,
+      "power_W": 80000.0000000004,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 6.126886209473014
+    },
+    {
+      "ranks": 2,
+      "cycle": 26,
+      "time": 2.421438694000244e-08,
+      "energy_gain_J": 0.0019371509153149596,
+      "expected_gain_J": 0.0019371509552001953,
+      "energy_error_J": 3.988523573916769e-11,
+      "power_W": 80000.0000000004,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 6.371642041951418
+    },
+    {
+      "ranks": 2,
+      "cycle": 27,
+      "time": 2.514570951461792e-08,
+      "energy_gain_J": 0.002011656719636041,
+      "expected_gain_J": 0.0020116567611694336,
+      "energy_error_J": 4.1533392610565434e-11,
+      "power_W": 80000.0000000004,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 6.616372283548117
+    },
+    {
+      "ranks": 2,
+      "cycle": 28,
+      "time": 2.60770320892334e-08,
+      "energy_gain_J": 0.002086162523925653,
+      "expected_gain_J": 0.002086162567138672,
+      "energy_error_J": 4.3213018666860004e-11,
+      "power_W": 80000.0000000004,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 6.861076833680272
+    },
+    {
+      "ranks": 2,
+      "cycle": 29,
+      "time": 2.7008354663848877e-08,
+      "energy_gain_J": 0.0021606683283703376,
+      "expected_gain_J": 0.00216066837310791,
+      "energy_error_J": 4.473757258746658e-11,
+      "power_W": 80000.0000000004,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 7.105755597352982
+    },
+    {
+      "ranks": 2,
+      "cycle": 30,
+      "time": 2.7939677238464355e-08,
+      "energy_gain_J": 0.0022351741327158348,
+      "expected_gain_J": 0.0022351741790771484,
+      "energy_error_J": 4.636131365962082e-11,
+      "power_W": 80000.0000000004,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 7.350408475846052
+    },
+    {
+      "ranks": 2,
+      "cycle": 31,
+      "time": 2.8870999813079834e-08,
+      "energy_gain_J": 0.002309679937104625,
+      "expected_gain_J": 0.0023096799850463867,
+      "energy_error_J": 4.794176167166597e-11,
+      "power_W": 80000.0000000004,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 7.595035372301936
+    },
+    {
+      "ranks": 2,
+      "cycle": 32,
+      "time": 2.9802322387695312e-08,
+      "energy_gain_J": 0.002384185741483781,
+      "expected_gain_J": 0.002384185791015625,
+      "energy_error_J": 4.953184390421583e-11,
+      "power_W": 80000.0000000004,
+      "maximum_fluid_only_source": 0.0,
+      "maximum_state_change": 7.839636195451021
+    }
+  ],
+  "refreshes": [
+    {
+      "ranks": 1,
+      "rank": 0,
+      "time": 0.0,
+      "refresh_count": 1.0,
+      "next_refresh": 7.450580596923828e-09,
+      "power_W": 80000.00000000083,
+      "coil_current_A": -374.96961355086,
+      "iterations": 55.0,
+      "conductivity_samples": 5492.0,
+      "minimum_conductivity": 49.18036529140766,
+      "maximum_conductivity": 49.18036529140766
+    },
+    {
+      "ranks": 1,
+      "rank": 0,
+      "time": 7.450580596923828e-09,
+      "refresh_count": 2.0,
+      "next_refresh": 1.4901161193847656e-08,
+      "power_W": 80000.00000000035,
+      "coil_current_A": -374.9695473948802,
+      "iterations": 55.0,
+      "conductivity_samples": 5492.0,
+      "minimum_conductivity": 49.18036529140766,
+      "maximum_conductivity": 49.180410917901206
+    },
+    {
+      "ranks": 1,
+      "rank": 0,
+      "time": 1.4901161193847656e-08,
+      "refresh_count": 3.0,
+      "next_refresh": 2.2351741790771484e-08,
+      "power_W": 79999.9999999997,
+      "coil_current_A": -374.96948123954564,
+      "iterations": 55.0,
+      "conductivity_samples": 5492.0,
+      "minimum_conductivity": 49.18036529140766,
+      "maximum_conductivity": 49.18045653794718
+    },
+    {
+      "ranks": 1,
+      "rank": 0,
+      "time": 2.2351741790771484e-08,
+      "refresh_count": 4.0,
+      "next_refresh": 2.9802322387695312e-08,
+      "power_W": 80000.0000000022,
+      "coil_current_A": -374.9694150848754,
+      "iterations": 55.0,
+      "conductivity_samples": 5492.0,
+      "minimum_conductivity": 49.18036529140766,
+      "maximum_conductivity": 49.18050215128177
+    },
+    {
+      "ranks": 2,
+      "rank": 0,
+      "time": 0.0,
+      "refresh_count": 1.0,
+      "next_refresh": 7.450580596923828e-09,
+      "power_W": 80000.00000000077,
+      "coil_current_A": -374.96961355085733,
+      "iterations": 52.0,
+      "conductivity_samples": 3540.0,
+      "minimum_conductivity": 49.18036529140766,
+      "maximum_conductivity": 49.18036529140766
+    },
+    {
+      "ranks": 2,
+      "rank": 0,
+      "time": 7.450580596923828e-09,
+      "refresh_count": 2.0,
+      "next_refresh": 1.4901161193847656e-08,
+      "power_W": 79999.99999999978,
+      "coil_current_A": -374.96954739487467,
+      "iterations": 52.0,
+      "conductivity_samples": 3540.0,
+      "minimum_conductivity": 49.18036529140766,
+      "maximum_conductivity": 49.180410917901206
+    },
+    {
+      "ranks": 2,
+      "rank": 0,
+      "time": 1.4901161193847656e-08,
+      "refresh_count": 3.0,
+      "next_refresh": 2.2351741790771484e-08,
+      "power_W": 79999.99999999974,
+      "coil_current_A": -374.9694812395427,
+      "iterations": 52.0,
+      "conductivity_samples": 3540.0,
+      "minimum_conductivity": 49.18036529140766,
+      "maximum_conductivity": 49.18045653794718
+    },
+    {
+      "ranks": 2,
+      "rank": 0,
+      "time": 2.2351741790771484e-08,
+      "refresh_count": 4.0,
+      "next_refresh": 2.9802322387695312e-08,
+      "power_W": 80000.0000000007,
+      "coil_current_A": -374.96941508487004,
+      "iterations": 52.0,
+      "conductivity_samples": 3540.0,
+      "minimum_conductivity": 49.18036529140766,
+      "maximum_conductivity": 49.18050215128177
+    },
+    {
+      "ranks": 2,
+      "rank": 1,
+      "time": 0.0,
+      "refresh_count": 1.0,
+      "next_refresh": 7.450580596923828e-09,
+      "power_W": 80000.00000000077,
+      "coil_current_A": -374.96961355085733,
+      "iterations": 52.0,
+      "conductivity_samples": 1952.0,
+      "minimum_conductivity": 49.18036529140766,
+      "maximum_conductivity": 49.18036529140766
+    },
+    {
+      "ranks": 2,
+      "rank": 1,
+      "time": 7.450580596923828e-09,
+      "refresh_count": 2.0,
+      "next_refresh": 1.4901161193847656e-08,
+      "power_W": 79999.99999999978,
+      "coil_current_A": -374.96954739487467,
+      "iterations": 52.0,
+      "conductivity_samples": 1952.0,
+      "minimum_conductivity": 49.18036529140766,
+      "maximum_conductivity": 49.180365350196524
+    },
+    {
+      "ranks": 2,
+      "rank": 1,
+      "time": 1.4901161193847656e-08,
+      "refresh_count": 3.0,
+      "next_refresh": 2.2351741790771484e-08,
+      "power_W": 79999.99999999974,
+      "coil_current_A": -374.9694812395427,
+      "iterations": 52.0,
+      "conductivity_samples": 1952.0,
+      "minimum_conductivity": 49.18036529140766,
+      "maximum_conductivity": 49.180365408986106
+    },
+    {
+      "ranks": 2,
+      "rank": 1,
+      "time": 2.2351741790771484e-08,
+      "refresh_count": 4.0,
+      "next_refresh": 2.9802322387695312e-08,
+      "power_W": 80000.0000000007,
+      "coil_current_A": -374.96941508487004,
+      "iterations": 52.0,
+      "conductivity_samples": 1952.0,
+      "minimum_conductivity": 49.18036529140766,
+      "maximum_conductivity": 49.18036546777533
+    }
+  ],
+  "restarts": [
+    {
+      "ranks": 1,
+      "cycle": 6,
+      "time": 5.587935447692871e-09,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 1,
+      "cycle": 7,
+      "time": 6.51925802230835e-09,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 1,
+      "cycle": 8,
+      "time": 7.450580596923828e-09,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 1,
+      "cycle": 9,
+      "time": 8.381903171539307e-09,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 1,
+      "cycle": 10,
+      "time": 9.313225746154785e-09,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 1,
+      "cycle": 11,
+      "time": 1.0244548320770264e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 1,
+      "cycle": 12,
+      "time": 1.1175870895385742e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 1,
+      "cycle": 13,
+      "time": 1.210719347000122e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 1,
+      "cycle": 14,
+      "time": 1.30385160446167e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 1,
+      "cycle": 15,
+      "time": 1.3969838619232178e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 1,
+      "cycle": 16,
+      "time": 1.4901161193847656e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 1,
+      "cycle": 17,
+      "time": 1.5832483768463135e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 1,
+      "cycle": 18,
+      "time": 1.6763806343078613e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 1,
+      "cycle": 19,
+      "time": 1.7695128917694092e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 1,
+      "cycle": 20,
+      "time": 1.862645149230957e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 1,
+      "cycle": 21,
+      "time": 1.955777406692505e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 1,
+      "cycle": 22,
+      "time": 2.0489096641540527e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 1,
+      "cycle": 23,
+      "time": 2.1420419216156006e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 1,
+      "cycle": 24,
+      "time": 2.2351741790771484e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 1,
+      "cycle": 25,
+      "time": 2.3283064365386963e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 1,
+      "cycle": 26,
+      "time": 2.421438694000244e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 1,
+      "cycle": 27,
+      "time": 2.514570951461792e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 1,
+      "cycle": 28,
+      "time": 2.60770320892334e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 1,
+      "cycle": 29,
+      "time": 2.7008354663848877e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 1,
+      "cycle": 30,
+      "time": 2.7939677238464355e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 1,
+      "cycle": 31,
+      "time": 2.8870999813079834e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 1,
+      "cycle": 32,
+      "time": 2.9802322387695312e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 2,
+      "cycle": 6,
+      "time": 5.587935447692871e-09,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 2,
+      "cycle": 7,
+      "time": 6.51925802230835e-09,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 2,
+      "cycle": 8,
+      "time": 7.450580596923828e-09,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 2,
+      "cycle": 9,
+      "time": 8.381903171539307e-09,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 2,
+      "cycle": 10,
+      "time": 9.313225746154785e-09,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 2,
+      "cycle": 11,
+      "time": 1.0244548320770264e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 2,
+      "cycle": 12,
+      "time": 1.1175870895385742e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 2,
+      "cycle": 13,
+      "time": 1.210719347000122e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 2,
+      "cycle": 14,
+      "time": 1.30385160446167e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 2,
+      "cycle": 15,
+      "time": 1.3969838619232178e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 2,
+      "cycle": 16,
+      "time": 1.4901161193847656e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 2,
+      "cycle": 17,
+      "time": 1.5832483768463135e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 2,
+      "cycle": 18,
+      "time": 1.6763806343078613e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 2,
+      "cycle": 19,
+      "time": 1.7695128917694092e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 2,
+      "cycle": 20,
+      "time": 1.862645149230957e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 2,
+      "cycle": 21,
+      "time": 1.955777406692505e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 2,
+      "cycle": 22,
+      "time": 2.0489096641540527e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 2,
+      "cycle": 23,
+      "time": 2.1420419216156006e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 2,
+      "cycle": 24,
+      "time": 2.2351741790771484e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 2,
+      "cycle": 25,
+      "time": 2.3283064365386963e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 2,
+      "cycle": 26,
+      "time": 2.421438694000244e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 2,
+      "cycle": 27,
+      "time": 2.514570951461792e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 2,
+      "cycle": 28,
+      "time": 2.60770320892334e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 2,
+      "cycle": 29,
+      "time": 2.7008354663848877e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 2,
+      "cycle": 30,
+      "time": 2.7939677238464355e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 2,
+      "cycle": 31,
+      "time": 2.8870999813079834e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    },
+    {
+      "ranks": 2,
+      "cycle": 32,
+      "time": 2.9802322387695312e-08,
+      "maximum_state_difference": 0.0,
+      "maximum_source_difference": 0.0
+    }
+  ],
+  "dt": 9.313225746154785e-10,
+  "refresh_interval": 7.450580596923828e-09,
+  "final_cycle": 32,
+  "restart_cycle": 5
+}

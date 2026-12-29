@@ -110,6 +110,7 @@ namespace Theseus
               lte_table[L.property_index(L.HT_idx, i, j)]    = -s;
               lte_table[L.property_index(L.HrT_idx, i, j)]  = alpha/(rho*rho*betaT);
               lte_table[L.property_index(L.mu_idx, i, j)]     = mu;
+              lte_table[L.property_index(L.sigma_idx, i, j)]  = sigma;
               lte_table[L.property_index(L.lambda_idx, i, j)] = lambda_trh + lambda_tre + lambda_int[0] + lambda_reactive;
 
               if (i == 0 && j == 0)

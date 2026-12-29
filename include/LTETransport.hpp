@@ -53,6 +53,16 @@ namespace Theseus
       return phys.mu_bulk;
     }
 
+    template<typename EOSType, typename StateViewType, typename TableType>
+    MFEM_HOST_DEVICE
+    inline mfem::real_t electrical_conductivity(const Theseus::PhysicsConstants &phys,
+                                               const Theseus::StateLayout &L,
+                                               const EOSType &eos, const StateViewType &S,
+                                               const TableType &tables) const
+    {
+      return eos.property_lookup(tables.L.sigma_idx, phys, L, S, tables);
+    }
+
     // Thermal conductivity remains tabulated, including with Sutherland viscosity.
     template<typename EOSType, typename StateViewType, typename TableType>
     MFEM_HOST_DEVICE

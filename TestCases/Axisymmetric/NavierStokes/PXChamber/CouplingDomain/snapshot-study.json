@@ -1,0 +1,200 @@
+{
+  "zone": "Zone_0003",
+  "axial_shift_m": -0.4,
+  "coordinate_tolerance_m": 1e-12,
+  "material_refinements": [
+    1,
+    2
+  ],
+  "mixture": "air11",
+  "acceptance": {
+    "native_pressure_relative_error": 0.01,
+    "conductivity_relative_L2_error": 0.01
+  },
+  "background_conductivity_S_per_m": 1e-06,
+  "purpose": "Frozen LTE material for PX EM source/force sensitivity; physical injection data exist, boundary implementation is separate",
+  "em": {
+    "material_group": "nodes-2",
+    "fixed_current_A": -1000.0,
+    "relative_change": 0.01,
+    "relative_power_budget": 1e-08,
+    "physical_sample_match_m": 1e-12,
+    "relative_partition_agreement": 1e-08,
+    "source_quadrature_order": 32,
+    "cases": [
+      {
+        "id": "legacy-original",
+        "uniform_refinements": 0
+      },
+      {
+        "id": "legacy-refined",
+        "uniform_refinements": 1
+      },
+      {
+        "id": "legacy-finer",
+        "uniform_refinements": 2
+      }
+    ],
+    "relative_amplitude_scaling": 1e-10,
+    "domain_study": {
+      "grading": {
+        "initial_spacing_m": 0.02,
+        "growth": 1.5
+      },
+      "cases": [
+        {
+          "id": "radial-original",
+          "uniform_refinements": 0,
+          "extent": {
+            "left": -0.5,
+            "downstream": 0.05,
+            "radius": 0.4
+          }
+        },
+        {
+          "id": "radial-refined",
+          "uniform_refinements": 1,
+          "extent": {
+            "left": -0.5,
+            "downstream": 0.05,
+            "radius": 0.4
+          }
+        },
+        {
+          "id": "upstream-original",
+          "uniform_refinements": 0,
+          "extent": {
+            "left": -0.7,
+            "downstream": 0.05,
+            "radius": 0.2
+          }
+        },
+        {
+          "id": "upstream-refined",
+          "uniform_refinements": 1,
+          "extent": {
+            "left": -0.7,
+            "downstream": 0.05,
+            "radius": 0.2
+          }
+        },
+        {
+          "id": "downstream-original",
+          "uniform_refinements": 0,
+          "extent": {
+            "left": -0.5,
+            "downstream": 0.15,
+            "radius": 0.2
+          }
+        },
+        {
+          "id": "downstream-refined",
+          "uniform_refinements": 1,
+          "extent": {
+            "left": -0.5,
+            "downstream": 0.15,
+            "radius": 0.2
+          }
+        },
+        {
+          "id": "combined-original",
+          "uniform_refinements": 0,
+          "extent": {
+            "left": -0.9,
+            "downstream": 0.3,
+            "radius": 0.8
+          }
+        },
+        {
+          "id": "combined-refined",
+          "uniform_refinements": 1,
+          "extent": {
+            "left": -0.9,
+            "downstream": 0.3,
+            "radius": 0.8
+          }
+        },
+        {
+          "id": "combined-exterior-refined",
+          "uniform_refinements": 1,
+          "extent": {
+            "left": -0.9,
+            "downstream": 0.3,
+            "radius": 0.8
+          },
+          "grading": {
+            "initial_spacing_m": 0.01,
+            "growth": 1.224744871391589
+          }
+        },
+        {
+          "id": "farther-refined",
+          "uniform_refinements": 1,
+          "extent": {
+            "left": -1.3,
+            "downstream": 0.7,
+            "radius": 1.2
+          }
+        }
+      ],
+      "comparisons": [
+        {
+          "name": "radial",
+          "base": [
+            "legacy-original",
+            "legacy-refined"
+          ],
+          "expanded": [
+            "radial-original",
+            "radial-refined"
+          ]
+        },
+        {
+          "name": "upstream",
+          "base": [
+            "legacy-original",
+            "legacy-refined"
+          ],
+          "expanded": [
+            "upstream-original",
+            "upstream-refined"
+          ]
+        },
+        {
+          "name": "downstream",
+          "base": [
+            "legacy-original",
+            "legacy-refined"
+          ],
+          "expanded": [
+            "downstream-original",
+            "downstream-refined"
+          ]
+        },
+        {
+          "name": "combined",
+          "base": [
+            "legacy-original",
+            "legacy-refined"
+          ],
+          "expanded": [
+            "combined-original",
+            "combined-refined"
+          ]
+        }
+      ],
+      "exterior_refinement": [
+        "combined-refined",
+        "combined-exterior-refined"
+      ],
+      "mpi_control": "combined-original",
+      "far_reference": {
+        "candidate": "radial-refined",
+        "near_reference": "combined-refined",
+        "far_reference": "farther-refined"
+      }
+    },
+    "maximum_iterations": 5000,
+    "krylov_dimension": 150
+  }
+}

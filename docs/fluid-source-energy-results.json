@@ -1,0 +1,380 @@
+{
+  "date": "2026-12-23",
+  "recorded_run": "iteration-033",
+  "base_commit": "ba745e4d7e04eb23c3934c7d574cfb192b14c1e9",
+  "uncommitted": true,
+  "status": "PASS",
+  "focused_passed": 4,
+  "failed": 0,
+  "skipped": 0,
+  "full_suite_run": false,
+  "production_source_equations_changed": false,
+  "history_records": 1560,
+  "maximum_error_fraction": 6.5790994051861115e-06,
+  "maximum_energy_density_absolute_error_J_per_m3": 4.618527782440651e-14,
+  "absolute_tolerance": 1e-10,
+  "relative_tolerance": 1e-10,
+  "tests": [
+    {
+      "name": "LocalCharacteristic_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "NumericalFluxRegressionCheckerTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "DependencyInstallTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "TestRunnerTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "RunTheseusHarnessTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "CompareVizTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "PerformanceTimerParserTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "ComparePerformanceTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "UnitTestingInfrastructure",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "SingleUnitTestInfrastructure",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "GasPhysicsTestingSuite",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "StateTestingSuite",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "ProgressReportTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "OutputIntervalsTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "OutputScheduleTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "VisualizationConfigTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "VisualizationMeshTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "CheckpointConfigTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "TimeStepControlTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "AxisymmetryConfigTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "AxisymmetricGeometryTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "RiemannTestingSuite",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "ThermoTableTestingSuite",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "RadialProfileTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "PhysicalStateConversionTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "PhysicalStatePLATOTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "GasPropertyTests_standard",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "GasPropertyTests_sutherland",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "VisualizationFieldsTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "ViscousVolumeTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "ViscousInvariantTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "NormalViscousFaces_standard_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "NormalViscousFaces_sutherland_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "LTETGVComparisonContractTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "HelmholtzInterpolation_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "HelmholtzEOS_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "HelmholtzGas_standard_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "HelmholtzGas_sutherland_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "HelmholtzGas_AIR5",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "LTEECFlux_standard_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "LTEECFlux_sutherland_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "ChannelFlowInitialCondition_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "ChannelFlowCheckerTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "SourceTerms_CPU",
+      "expected": "PASS",
+      "observed": "PASS"
+    },
+    {
+      "name": "SourceTerms_MPI_CPU",
+      "expected": "PASS",
+      "observed": "PASS"
+    },
+    {
+      "name": "SourceKernelLanguageTests",
+      "expected": "PASS",
+      "observed": "PASS"
+    },
+    {
+      "name": "LTEPressureAbort_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "TrigonometricEuler_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "TrigonometricEulerStudyTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "MMSErrorNormTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "EulerOrientationAnalysisTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "EulerSurveyPreparationTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "CNSTransportMismatch_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "CNSMMSStudyTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "TrigonometricSutherland_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "SutherlandTransportMismatch_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "CNSMatrixStudyTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "MMSDocumentationTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "AxisymmetricFreestreamCheckerTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "AnnularCouetteTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "AnnularCouetteCheckerTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "PipePoiseuilleTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "PipePoiseuilleCheckerTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "RinglebTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "RinglebCheckerTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "AxisymmetricMMSTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "AxisymmetricMMSReferenceTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "CanonicalFaceGeometryTests",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "ElectricalConductivity_standard_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "ElectricalConductivity_sutherland_CPU",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "ElectricalConductivity_PLATO",
+      "expected": "PASS",
+      "observed": "NOT RUN"
+    },
+    {
+      "name": "FluidSourceEnergy_CPU",
+      "expected": "PASS",
+      "observed": "PASS"
+    }
+  ],
+  "final_junit": "fluid-energy-final-v2.xml"
+}

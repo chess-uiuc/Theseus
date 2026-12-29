@@ -143,3 +143,14 @@ Omitted legacy frequencies no longer supply hidden defaults. Move legacy and new
 frequency settings together: combining `checkpoint_dt` with new checkpoint
 interval settings is an error. Duplicate old/new enable, directory or restart
 settings are also errors rather than silently choosing a value.
+
+## Coupled electromagnetic sources
+
+With `runTime.em_coupling`, checkpoints also contain per-rank `em-rank-N.chk`
+files holding the current power/force rates and EM refresh clock. Copy these
+along with the fluid files and metadata. A checkpoint between EM updates needs
+these held rates because they were computed from an earlier fluid state.
+Restart restores them until the next scheduled solve. See
+[runtime Flux checkpoint usage](runtime-flux.md#checkpoint-and-restart) for the
+format, compatibility requirements, cycle-zero behavior and restart histories;
+[verification results](flux-restart-results.md) compare resumed and continuous runs.

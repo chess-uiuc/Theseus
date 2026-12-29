@@ -57,6 +57,10 @@ namespace Theseus
     GasProperties EvaluateProperties(const StateView &state,
                                      const GasPropertyRequest &request) const
     {
+      if (request.electrical_conductivity)
+        {
+          throw std::invalid_argument("Electrical conductivity requires an LTE transport table");
+        }
       GasProperties result;
       if (request.pressure)
         {
@@ -293,6 +297,8 @@ namespace Theseus
                                           mfem::Vector &out) const = 0;
     virtual GasProperties EvaluateProperties(const Theseus::DofStateView &state,
                                              const GasPropertyRequest &request) const = 0;
+    virtual GasProperties EvaluateProperties(const Theseus::PointStateView &state,
+                                             const GasPropertyRequest &request) const = 0;
     virtual mfem::real_t density(const Theseus::DofStateView &S) const {
       MFEM_ABORT("GasModelInterface::density called on base class.");
     }
@@ -335,6 +341,12 @@ namespace Theseus
     }
 
     GasProperties EvaluateProperties(const Theseus::DofStateView &state,
+                                     const GasPropertyRequest &request) const override
+    {
+      return gas->EvaluateProperties(state, request);
+    }
+
+    GasProperties EvaluateProperties(const Theseus::PointStateView &state,
                                      const GasPropertyRequest &request) const override
     {
       return gas->EvaluateProperties(state, request);

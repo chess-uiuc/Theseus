@@ -512,7 +512,7 @@ namespace
       storage.rho_grid.SetSize(3);
       storage.T_grid.SetSize(3);
       storage.e_grid.SetSize(3);
-      storage.lte_table.SetSize(81);
+      storage.lte_table.SetSize(Theseus::LTETable::Layout{}.num_properties * 9);
       storage.inv_table.SetSize(9);
       const mfem::real_t temperatures[3] = {200.0, 400.0, 800.0};
       for (int index = 0; index < 3; ++index)

@@ -170,7 +170,7 @@ namespace
       }
     Check(rejected, "reject duplicate grid coordinate");
     Fill(data, layout);
-    data.lte_table.SetSize(9*size);
+    data.lte_table.SetSize(Theseus::LTETable::Layout{}.num_properties*size);
     rejected = false;
     try
       {
@@ -259,7 +259,7 @@ namespace
         data.e_grid[1] = 1e9;
         data.inv_table.SetSize(4);
         data.inv_table = 0.5*(fixture.bounds[2] + fixture.bounds[3]);
-        data.lte_table.SetSize(24);
+        data.lte_table.SetSize(Table::Layout::num_properties * 4);
         data.lte_table = 0.0;
         for (int i = 0; i < 16; ++i)
           {

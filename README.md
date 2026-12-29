@@ -75,3 +75,5 @@ More detailed documentation is a work-in-progress.  [Start here](docs/README.md)
 ## AI Assistance Disclaimer
 
 AI-enhanced tools (including GitHub Copilot, Codex/ChatGPT, and ClaudeCode) are used extensively in this project to support code review, testing, and documentation efforts. Theseus numerics, mathematical formulation, and core intellectual content are original work by the human authors of the code and cited references. AI tools are used to improve project implementation and infrastructure, and all contributions are extensively reviewed by human authors.
+
+GPU Theseus with CPU Flux workers: [focused HPC testing workflow](docs/flux-worker-cuda-testing.md).

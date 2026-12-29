@@ -1,0 +1,33 @@
+{
+  "job": 3885392,
+  "cuda_status": "PASS on DeltaAI GH200",
+  "results": [
+    {
+      "backend": "cpu",
+      "status": "PASS",
+      "checks": 147788928,
+      "batches": 276,
+      "failures": 0,
+      "maximum_host_fraction": 0.0,
+      "maximum_reference_fraction": 2.14466864743492e-06
+    },
+    {
+      "backend": "debug",
+      "status": "PASS",
+      "checks": 147788928,
+      "batches": 276,
+      "failures": 0,
+      "maximum_host_fraction": 0.0,
+      "maximum_reference_fraction": 2.14466864743492e-06
+    },
+    {
+      "backend": "cuda",
+      "status": "PASS",
+      "checks": 147788928,
+      "batches": 276,
+      "failures": 0,
+      "maximum_host_fraction": 2.1361370140885827e-06,
+      "maximum_reference_fraction": 2.14466864743492e-06
+    }
+  ]
+}

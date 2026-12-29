@@ -1,0 +1,224 @@
+{
+  "scatter_cases": [
+    {
+      "update": 0.0,
+      "dofs": 1.0,
+      "fluid_cells": 5.0,
+      "overlap_cells": 2.0,
+      "compact_values": 6.0,
+      "held_values": 15.0,
+      "rate_error": 0.0,
+      "rhs_error": 0.0
+    },
+    {
+      "update": 1.0,
+      "dofs": 1.0,
+      "fluid_cells": 5.0,
+      "overlap_cells": 2.0,
+      "compact_values": 6.0,
+      "held_values": 15.0,
+      "rate_error": 0.0,
+      "rhs_error": 0.0
+    },
+    {
+      "update": 2.0,
+      "dofs": 1.0,
+      "fluid_cells": 5.0,
+      "overlap_cells": 2.0,
+      "compact_values": 6.0,
+      "held_values": 15.0,
+      "rate_error": 0.0,
+      "rhs_error": 0.0
+    },
+    {
+      "update": 3.0,
+      "dofs": 1.0,
+      "fluid_cells": 5.0,
+      "overlap_cells": 2.0,
+      "compact_values": 6.0,
+      "held_values": 15.0,
+      "rate_error": 0.0,
+      "rhs_error": 0.0
+    },
+    {
+      "update": 4.0,
+      "dofs": 1.0,
+      "fluid_cells": 5.0,
+      "overlap_cells": 0.0,
+      "compact_values": 0.0,
+      "held_values": 15.0,
+      "rate_error": 0.0,
+      "rhs_error": 0.0
+    },
+    {
+      "update": 5.0,
+      "dofs": 1.0,
+      "fluid_cells": 5.0,
+      "overlap_cells": 1.0,
+      "compact_values": 3.0,
+      "held_values": 15.0,
+      "rate_error": 0.0,
+      "rhs_error": 0.0
+    },
+    {
+      "update": 6.0,
+      "dofs": 1.0,
+      "fluid_cells": 5.0,
+      "overlap_cells": 1.0,
+      "compact_values": 3.0,
+      "held_values": 15.0,
+      "rate_error": 0.0,
+      "rhs_error": 0.0
+    },
+    {
+      "update": 0.0,
+      "dofs": 4.0,
+      "fluid_cells": 5.0,
+      "overlap_cells": 2.0,
+      "compact_values": 24.0,
+      "held_values": 60.0,
+      "rate_error": 0.0,
+      "rhs_error": 0.0
+    },
+    {
+      "update": 1.0,
+      "dofs": 4.0,
+      "fluid_cells": 5.0,
+      "overlap_cells": 2.0,
+      "compact_values": 24.0,
+      "held_values": 60.0,
+      "rate_error": 0.0,
+      "rhs_error": 0.0
+    },
+    {
+      "update": 2.0,
+      "dofs": 4.0,
+      "fluid_cells": 5.0,
+      "overlap_cells": 2.0,
+      "compact_values": 24.0,
+      "held_values": 60.0,
+      "rate_error": 0.0,
+      "rhs_error": 0.0
+    },
+    {
+      "update": 3.0,
+      "dofs": 4.0,
+      "fluid_cells": 5.0,
+      "overlap_cells": 2.0,
+      "compact_values": 24.0,
+      "held_values": 60.0,
+      "rate_error": 0.0,
+      "rhs_error": 0.0
+    },
+    {
+      "update": 4.0,
+      "dofs": 4.0,
+      "fluid_cells": 5.0,
+      "overlap_cells": 0.0,
+      "compact_values": 0.0,
+      "held_values": 60.0,
+      "rate_error": 0.0,
+      "rhs_error": 0.0
+    },
+    {
+      "update": 5.0,
+      "dofs": 4.0,
+      "fluid_cells": 5.0,
+      "overlap_cells": 1.0,
+      "compact_values": 12.0,
+      "held_values": 60.0,
+      "rate_error": 0.0,
+      "rhs_error": 0.0
+    },
+    {
+      "update": 6.0,
+      "dofs": 4.0,
+      "fluid_cells": 5.0,
+      "overlap_cells": 1.0,
+      "compact_values": 12.0,
+      "held_values": 60.0,
+      "rate_error": 0.0,
+      "rhs_error": 0.0
+    },
+    {
+      "update": 0.0,
+      "dofs": 16.0,
+      "fluid_cells": 5.0,
+      "overlap_cells": 2.0,
+      "compact_values": 96.0,
+      "held_values": 240.0,
+      "rate_error": 0.0,
+      "rhs_error": 0.0
+    },
+    {
+      "update": 1.0,
+      "dofs": 16.0,
+      "fluid_cells": 5.0,
+      "overlap_cells": 2.0,
+      "compact_values": 96.0,
+      "held_values": 240.0,
+      "rate_error": 0.0,
+      "rhs_error": 0.0
+    },
+    {
+      "update": 2.0,
+      "dofs": 16.0,
+      "fluid_cells": 5.0,
+      "overlap_cells": 2.0,
+      "compact_values": 96.0,
+      "held_values": 240.0,
+      "rate_error": 0.0,
+      "rhs_error": 0.0
+    },
+    {
+      "update": 3.0,
+      "dofs": 16.0,
+      "fluid_cells": 5.0,
+      "overlap_cells": 2.0,
+      "compact_values": 96.0,
+      "held_values": 240.0,
+      "rate_error": 0.0,
+      "rhs_error": 0.0
+    },
+    {
+      "update": 4.0,
+      "dofs": 16.0,
+      "fluid_cells": 5.0,
+      "overlap_cells": 0.0,
+      "compact_values": 0.0,
+      "held_values": 240.0,
+      "rate_error": 0.0,
+      "rhs_error": 0.0
+    },
+    {
+      "update": 5.0,
+      "dofs": 16.0,
+      "fluid_cells": 5.0,
+      "overlap_cells": 1.0,
+      "compact_values": 48.0,
+      "held_values": 240.0,
+      "rate_error": 0.0,
+      "rhs_error": 0.0
+    },
+    {
+      "update": 6.0,
+      "dofs": 16.0,
+      "fluid_cells": 5.0,
+      "overlap_cells": 1.0,
+      "compact_values": 48.0,
+      "held_values": 240.0,
+      "rate_error": 0.0,
+      "rhs_error": 0.0
+    }
+  ],
+  "px": {
+    "fluid_cells": 3966,
+    "overlap_cells": 1373,
+    "points_per_cell": 16,
+    "dense_bytes": 1522944,
+    "compact_bytes": 527232,
+    "fraction_of_dense_payload": 0.34619263741805345
+  },
+  "device_execution": "PENDING",
+  "performance_timing": "NOT MEASURED"
+}

@@ -1,0 +1,115 @@
+{
+  "compileTime": {
+    "AXISYMMETRIC": true
+  },
+  "runTime": {
+    "order": 3,
+    "dim": 2,
+    "num_equations": 4,
+    "precision": 17,
+    "mesh_file": "px-shared-root-q3.mesh",
+    "use_nc_mesh": false,
+    "fluid_domain": {
+      "attributes": [
+        1,
+        2
+      ]
+    },
+    "visualization": {
+      "enabled": false
+    },
+    "checkpoint": {
+      "enabled": true,
+      "step_interval": 1
+    },
+    "nancheck": true,
+    "nancheck_steps": 1,
+    "clock_simulation": false,
+    "variable_dt": false,
+    "dt": 1e-11,
+    "final_time": 1e-11,
+    "print_interval": 1,
+    "cfl_check_interval": 1,
+    "flow_model": "euler",
+    "gas_model": "lte",
+    "gas_mixture": "air11",
+    "plato_solver": "LTE_table_rhoT_(air11)",
+    "N_rho": 5,
+    "N_T": 25,
+    "rho_min": 0.5,
+    "rho_max": 1.5,
+    "T_min": 5500.0,
+    "T_max": 6500.0,
+    "rho_dist": "uniform",
+    "T_dist": "uniform",
+    "numerical_flux": "LFR",
+    "ode_solver": "RK4",
+    "em_coupling": {
+      "order": 2,
+      "frequency": 2100000.0,
+      "coil_radius": 0.05942,
+      "coil_positions": [
+        -0.267565,
+        -0.233565,
+        -0.199565
+      ],
+      "absorbed_power": 80000.0,
+      "refresh_interval": 1e-06,
+      "relative_tolerance": 1e-13,
+      "absolute_tolerance": 1e-13,
+      "write_history": true,
+      "attributes": [
+        1,
+        3
+      ]
+    },
+    "conditions": {
+      "initial_conditions": {
+        "state": {
+          "density": 1.0,
+          "temperature": 6000.0,
+          "velocity": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "boundary_conditions": {
+        "Axis": {
+          "type": "axis"
+        },
+        "Panel": {
+          "type": "slip"
+        },
+        "ChamberWall": {
+          "type": "slip"
+        },
+        "Catch": {
+          "type": "slip"
+        },
+        "Outlet": {
+          "type": "slip"
+        },
+        "TorchWall": {
+          "type": "slip"
+        },
+        "PrimaryInjection": {
+          "type": "slip"
+        },
+        "SecondaryInjection": {
+          "type": "slip"
+        }
+      }
+    },
+    "nsteps_max": 1,
+    "output_file_path": "output"
+  },
+  "verification": {
+    "purpose": "Closed one-step software check, not a physical operating state",
+    "audit_conductivity_S_per_m": 5.0,
+    "primary_slot_radius_m": 0.0364617,
+    "primary_slot_width_m": 0.00119,
+    "secondary_inner_radius_m": 0.04572,
+    "secondary_outer_radius_m": 0.05
+  }
+}

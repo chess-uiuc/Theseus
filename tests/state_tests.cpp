@@ -372,3 +372,20 @@ TEST(PointStateViewRW_WritesToMFEMVector)
 
   return 0;
 }
+
+TEST(EmptyEquationBlocksHaveValidViews)
+{
+    for (int dim : {2, 3})
+      {
+        for (int dofs : {0, 5})
+          {
+            const Theseus::StateLayout layout(dim, dofs, 2);
+            EXPECT_EQ(Theseus::offset_mass(layout), 0);
+            EXPECT_EQ(Theseus::offset_momentum(layout), dofs);
+            EXPECT_EQ(Theseus::offset_energy(layout), (dim + 1) * dofs);
+            EXPECT_EQ(Theseus::offset_scalars(layout), (dim + 2) * dofs);
+            EXPECT_EQ(layout.validate(layout.eq_mass, 0), dofs == 0 ? 1 : 0);
+          }
+      }
+    return 0;
+}

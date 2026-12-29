@@ -1,0 +1,106 @@
+{
+  "status": "COMPLETE_SWEEP_CANDIDATE_PROVISIONAL",
+  "question": "EM boundary location and mesh resolution needed for stable fluid heating/force sources",
+  "fixed_power_W": 80000,
+  "relative_source_change_goal": 0.01,
+  "extent_comparison": {
+    "source_run": "iteration-063",
+    "legacy": {
+      "radius_m": 0.2,
+      "z_m": [
+        -0.5,
+        0.05
+      ],
+      "elements": 173560
+    },
+    "larger": {
+      "radius_m": 0.8,
+      "z_m": [
+        -0.9,
+        0.3
+      ],
+      "elements": 177129
+    },
+    "source_region_mesh": "identical",
+    "metrics": {
+      "current": {
+        "E": 0.032886666598626525,
+        "B": 0.028953300346675984,
+        "heating": 0.043069779853076764,
+        "force": 0.04264688116538868,
+        "power": 0.048958607923424324,
+        "axial_force": 0.06920757799498971,
+        "radial_force": 0.04255321161091088
+      },
+      "power": {
+        "E": 0.021031723536165794,
+        "B": 0.017771368924873965,
+        "heating": 0.011218589415471237,
+        "force": 0.010968310639432668,
+        "current": 0.02541647413576209,
+        "axial_force": 0.03781542162091885,
+        "radial_force": 0.010806741229567133
+      }
+    },
+    "source_goal_status": "FAIL"
+  },
+  "separate_prior_resolution_reference": {
+    "source_run": "iteration-058",
+    "comparison": "legacy-refined -> legacy-finer",
+    "metrics": {
+      "current": {
+        "E": 2.5124115881316612e-05,
+        "B": 0.000720479768776542,
+        "heating": 0.00018889774046607595,
+        "force": 0.0003638409608130624,
+        "power": 1.918833208947035e-05,
+        "axial_force": 0.0015930859885032265,
+        "radial_force": 0.00035516541268726463
+      },
+      "power": {
+        "E": 2.9137673567989855e-05,
+        "B": 0.0007216434945646799,
+        "heating": 0.0001874689744207994,
+        "force": 0.0003657409007787821,
+        "current": 9.594028481441086e-06,
+        "axial_force": 0.001605439382647845,
+        "radial_force": 0.00035697306191493294
+      }
+    }
+  },
+  "conclusion": "Legacy-box source changes exceed1%; required production extent is not established. The larger comparison box is not proven necessary or sufficient.",
+  "scope": "Frozen LTE conductivity state and current source window; volume-weighted spatial L2 differences, not pointwise error bounds.",
+  "next": "One farther-out reference check, then finalize candidate domain for fixed80kW; full conductive support/state coverage later.",
+  "completed_sweep": {
+    "passed": 36,
+    "failed": 1,
+    "blocked": 0,
+    "all_em_solves": "PASS",
+    "continuation_seconds": 2277.04
+  },
+  "moderate_to_large": {
+    "metrics": {
+      "current": {
+        "E": 0.0067010237303240395,
+        "B": 0.005467943848636562,
+        "heating": 0.006372470655619876,
+        "force": 0.006283677196437089,
+        "power": 0.007531938504868552,
+        "axial_force": 0.012018037769418776,
+        "radial_force": 0.006261204459317869
+      },
+      "power": {
+        "E": 0.005432950603565075,
+        "B": 0.004252322905189439,
+        "heating": 0.002088891180121103,
+        "force": 0.002046698659512758,
+        "current": 0.0037873774524253,
+        "axial_force": 0.007395099763199119,
+        "radial_force": 0.0020132868524033744
+      }
+    },
+    "fixed_power_source_goal_status": "PASS",
+    "fixed_current_source_goal_status": "FAIL",
+    "note": "At fixed current the axial-force difference is1.2018%, above1%; production candidate assessment here uses fixed80kW."
+  }
+}

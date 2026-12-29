@@ -460,34 +460,44 @@ PY
 printf "Theseus configuration:\n"
 cat "${patched}"
 
+# -p counts fluid ranks. CPU worker mode adds one CPU rank per fluid rank.
+local MPI_PROCESS_COUNT="${NMPIRANKS}"
+local EM_EXECUTION
+EM_EXECUTION=$("${PYTHON}" -c 'import json,sys; c=json.load(open(sys.argv[1])); em=c.get("runTime",{}).get("em_coupling",{}); print(em.get("execution","in_process") if isinstance(em,dict) else "in_process")' "${patched}")
+if [[ "${EM_EXECUTION}" == "cpu_workers" ]]; then
+    MPI_PROCESS_COUNT=$((2 * NMPIRANKS))
+    printf 'CPU Flux workers: %s fluid ranks + %s CPU ranks = %s MPI processes\n' \
+        "${NMPIRANKS}" "${NMPIRANKS}" "${MPI_PROCESS_COUNT}"
+fi
+
 local -a run_command
 if [[ -n "${MPI_LAUNCHER_OVERRIDE}" ]]; then
     if ! command -v "${MPI_LAUNCHER_OVERRIDE}" >/dev/null 2>&1; then
         echo "ERROR: THESEUS_MPI_LAUNCHER is not executable: ${MPI_LAUNCHER_OVERRIDE}" >&2
         return 2
     fi
-    run_command=("${MPI_LAUNCHER_OVERRIDE}" -n "${NMPIRANKS}")
+    run_command=("${MPI_LAUNCHER_OVERRIDE}" -n "${MPI_PROCESS_COUNT}")
 else
-    run_command=(mpiexec -n "${NMPIRANKS}")
+    run_command=(mpiexec -n "${MPI_PROCESS_COUNT}")
     case "${HOST_SHORT}" in
     tuo*)
         # Tuolumne@LC
-        run_command=(flux run --exclusive -N "${NHOSTS}" -n "${NMPIRANKS}")
+        run_command=(flux run --exclusive -N "${NHOSTS}" -n "${MPI_PROCESS_COUNT}")
         ;;
     front*)
         # Frontera@TACC
 	cp "${UTILDIR}/launch_frontera_device.sh" "${RUNDIR}/device_launcher.sh"
-        run_command=(ibrun -n "${NMPIRANKS}" ../device_launcher.sh)
+        run_command=(ibrun -n "${MPI_PROCESS_COUNT}" ../device_launcher.sh)
         ;;
     c[0-9]*-[0-9]*)
         # Frontera@TACC compute nodes
 	cp "${UTILDIR}/launch_frontera_device.sh" "${RUNDIR}/device_launcher.sh"
-        run_command=(ibrun -n "${NMPIRANKS}" ../device_launcher.sh)
+        run_command=(ibrun -n "${MPI_PROCESS_COUNT}" ../device_launcher.sh)
         ;;
     gh*)
         # GraceHopper/Delta
 	cp "${UTILDIR}/launch_delta_device.sh" "${RUNDIR}/device_launcher.sh"
-        run_command=(srun -N "${NHOSTS}" -n "${NMPIRANKS}" ../device_launcher.sh)
+        run_command=(srun -N "${NHOSTS}" -n "${MPI_PROCESS_COUNT}" ../device_launcher.sh)
         ;;
     esac
 fi

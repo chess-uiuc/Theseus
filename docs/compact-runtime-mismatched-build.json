@@ -1,0 +1,429 @@
+{
+  "status": "FAIL",
+  "expectation": "Exact equality for matching CPU cases and partitioning",
+  "reference": "/Users/mtcampbe/Documents/ChatGPT/TheseusDevelopment/ValidationRuns/flux-library/full-suite-067/theseus/full/integrated/flux-runtime",
+  "candidate": "/Users/mtcampbe/Documents/ChatGPT/TheseusDevelopment/ValidationRuns/flux-library/iteration-071/recheck-1/flux_runtime_integration_test",
+  "histories_exact_match": false,
+  "comparisons": [
+    {
+      "case": "coil-serial",
+      "quantity": "conserved state",
+      "path": "Cycle0/checkpoint_cycle_0.00000000.chk",
+      "maximum_absolute_difference": 0.0,
+      "exact_match": true
+    },
+    {
+      "case": "coil-serial",
+      "quantity": "conserved state",
+      "path": "Cycle22/checkpoint_cycle_22.00000000.chk",
+      "maximum_absolute_difference": 1.862645149230957e-09,
+      "exact_match": false
+    },
+    {
+      "case": "coil-serial",
+      "quantity": "conserved state",
+      "path": "Cycle44/checkpoint_cycle_44.00000000.chk",
+      "maximum_absolute_difference": 1.862645149230957e-09,
+      "exact_match": false
+    },
+    {
+      "case": "coil-serial",
+      "quantity": "conserved state",
+      "path": "Cycle66/checkpoint_cycle_66.00000000.chk",
+      "maximum_absolute_difference": 3.725290298461914e-09,
+      "exact_match": false
+    },
+    {
+      "case": "coil-serial",
+      "quantity": "conserved state",
+      "path": "Cycle88/checkpoint_cycle_88.00000000.chk",
+      "maximum_absolute_difference": 5.587935447692871e-09,
+      "exact_match": false
+    },
+    {
+      "case": "coil-serial",
+      "quantity": "held heating and force",
+      "path": "Cycle0/em-rank-0.chk",
+      "maximum_absolute_difference": 0.0,
+      "exact_match": true
+    },
+    {
+      "case": "coil-serial",
+      "quantity": "held heating and force",
+      "path": "Cycle22/em-rank-0.chk",
+      "maximum_absolute_difference": 0.0,
+      "exact_match": true
+    },
+    {
+      "case": "coil-serial",
+      "quantity": "held heating and force",
+      "path": "Cycle44/em-rank-0.chk",
+      "maximum_absolute_difference": 9.313225746154785e-09,
+      "exact_match": false
+    },
+    {
+      "case": "coil-serial",
+      "quantity": "held heating and force",
+      "path": "Cycle66/em-rank-0.chk",
+      "maximum_absolute_difference": 4.656612873077393e-10,
+      "exact_match": false
+    },
+    {
+      "case": "coil-serial",
+      "quantity": "held heating and force",
+      "path": "Cycle88/em-rank-0.chk",
+      "maximum_absolute_difference": 1.6763806343078613e-08,
+      "exact_match": false
+    },
+    {
+      "case": "coil-mpi",
+      "quantity": "conserved state",
+      "path": "Cycle0/checkpoint_cycle_0.00000000.chk",
+      "maximum_absolute_difference": 0.0,
+      "exact_match": true
+    },
+    {
+      "case": "coil-mpi",
+      "quantity": "conserved state",
+      "path": "Cycle0/checkpoint_cycle_0.00000001.chk",
+      "maximum_absolute_difference": 0.0,
+      "exact_match": true
+    },
+    {
+      "case": "coil-mpi",
+      "quantity": "conserved state",
+      "path": "Cycle22/checkpoint_cycle_22.00000000.chk",
+      "maximum_absolute_difference": 1.862645149230957e-09,
+      "exact_match": false
+    },
+    {
+      "case": "coil-mpi",
+      "quantity": "conserved state",
+      "path": "Cycle22/checkpoint_cycle_22.00000001.chk",
+      "maximum_absolute_difference": 0.0,
+      "exact_match": true
+    },
+    {
+      "case": "coil-mpi",
+      "quantity": "conserved state",
+      "path": "Cycle44/checkpoint_cycle_44.00000000.chk",
+      "maximum_absolute_difference": 1.862645149230957e-09,
+      "exact_match": false
+    },
+    {
+      "case": "coil-mpi",
+      "quantity": "conserved state",
+      "path": "Cycle44/checkpoint_cycle_44.00000001.chk",
+      "maximum_absolute_difference": 0.0,
+      "exact_match": true
+    },
+    {
+      "case": "coil-mpi",
+      "quantity": "conserved state",
+      "path": "Cycle66/checkpoint_cycle_66.00000000.chk",
+      "maximum_absolute_difference": 1.862645149230957e-09,
+      "exact_match": false
+    },
+    {
+      "case": "coil-mpi",
+      "quantity": "conserved state",
+      "path": "Cycle66/checkpoint_cycle_66.00000001.chk",
+      "maximum_absolute_difference": 0.0,
+      "exact_match": true
+    },
+    {
+      "case": "coil-mpi",
+      "quantity": "conserved state",
+      "path": "Cycle88/checkpoint_cycle_88.00000000.chk",
+      "maximum_absolute_difference": 5.587935447692871e-09,
+      "exact_match": false
+    },
+    {
+      "case": "coil-mpi",
+      "quantity": "conserved state",
+      "path": "Cycle88/checkpoint_cycle_88.00000001.chk",
+      "maximum_absolute_difference": 0.0,
+      "exact_match": true
+    },
+    {
+      "case": "coil-mpi",
+      "quantity": "held heating and force",
+      "path": "Cycle0/em-rank-0.chk",
+      "maximum_absolute_difference": 0.0,
+      "exact_match": true
+    },
+    {
+      "case": "coil-mpi",
+      "quantity": "held heating and force",
+      "path": "Cycle0/em-rank-1.chk",
+      "maximum_absolute_difference": 0.0,
+      "exact_match": true
+    },
+    {
+      "case": "coil-mpi",
+      "quantity": "held heating and force",
+      "path": "Cycle22/em-rank-0.chk",
+      "maximum_absolute_difference": 0.0,
+      "exact_match": true
+    },
+    {
+      "case": "coil-mpi",
+      "quantity": "held heating and force",
+      "path": "Cycle22/em-rank-1.chk",
+      "maximum_absolute_difference": 0.0,
+      "exact_match": true
+    },
+    {
+      "case": "coil-mpi",
+      "quantity": "held heating and force",
+      "path": "Cycle44/em-rank-0.chk",
+      "maximum_absolute_difference": 3.725290298461914e-09,
+      "exact_match": false
+    },
+    {
+      "case": "coil-mpi",
+      "quantity": "held heating and force",
+      "path": "Cycle44/em-rank-1.chk",
+      "maximum_absolute_difference": 0.0,
+      "exact_match": true
+    },
+    {
+      "case": "coil-mpi",
+      "quantity": "held heating and force",
+      "path": "Cycle66/em-rank-0.chk",
+      "maximum_absolute_difference": 3.725290298461914e-09,
+      "exact_match": false
+    },
+    {
+      "case": "coil-mpi",
+      "quantity": "held heating and force",
+      "path": "Cycle66/em-rank-1.chk",
+      "maximum_absolute_difference": 0.0,
+      "exact_match": true
+    },
+    {
+      "case": "coil-mpi",
+      "quantity": "held heating and force",
+      "path": "Cycle88/em-rank-0.chk",
+      "maximum_absolute_difference": 1.4901161193847656e-08,
+      "exact_match": false
+    },
+    {
+      "case": "coil-mpi",
+      "quantity": "held heating and force",
+      "path": "Cycle88/em-rank-1.chk",
+      "maximum_absolute_difference": 0.0,
+      "exact_match": true
+    },
+    {
+      "case": "combined",
+      "quantity": "conserved state",
+      "path": "Cycle0/checkpoint_cycle_0.00000000.chk",
+      "maximum_absolute_difference": 0.0,
+      "exact_match": true
+    },
+    {
+      "case": "combined",
+      "quantity": "conserved state",
+      "path": "Cycle0/checkpoint_cycle_0.00000001.chk",
+      "maximum_absolute_difference": 0.0,
+      "exact_match": true
+    },
+    {
+      "case": "combined",
+      "quantity": "conserved state",
+      "path": "Cycle22/checkpoint_cycle_22.00000000.chk",
+      "maximum_absolute_difference": 1.862645149230957e-09,
+      "exact_match": false
+    },
+    {
+      "case": "combined",
+      "quantity": "conserved state",
+      "path": "Cycle22/checkpoint_cycle_22.00000001.chk",
+      "maximum_absolute_difference": 0.0,
+      "exact_match": true
+    },
+    {
+      "case": "combined",
+      "quantity": "conserved state",
+      "path": "Cycle44/checkpoint_cycle_44.00000000.chk",
+      "maximum_absolute_difference": 1.862645149230957e-09,
+      "exact_match": false
+    },
+    {
+      "case": "combined",
+      "quantity": "conserved state",
+      "path": "Cycle44/checkpoint_cycle_44.00000001.chk",
+      "maximum_absolute_difference": 0.0,
+      "exact_match": true
+    },
+    {
+      "case": "combined",
+      "quantity": "conserved state",
+      "path": "Cycle66/checkpoint_cycle_66.00000000.chk",
+      "maximum_absolute_difference": 1.862645149230957e-09,
+      "exact_match": false
+    },
+    {
+      "case": "combined",
+      "quantity": "conserved state",
+      "path": "Cycle66/checkpoint_cycle_66.00000001.chk",
+      "maximum_absolute_difference": 0.0,
+      "exact_match": true
+    },
+    {
+      "case": "combined",
+      "quantity": "conserved state",
+      "path": "Cycle88/checkpoint_cycle_88.00000000.chk",
+      "maximum_absolute_difference": 7.450580596923828e-09,
+      "exact_match": false
+    },
+    {
+      "case": "combined",
+      "quantity": "conserved state",
+      "path": "Cycle88/checkpoint_cycle_88.00000001.chk",
+      "maximum_absolute_difference": 0.0,
+      "exact_match": true
+    },
+    {
+      "case": "combined",
+      "quantity": "held heating and force",
+      "path": "Cycle0/em-rank-0.chk",
+      "maximum_absolute_difference": 0.0,
+      "exact_match": true
+    },
+    {
+      "case": "combined",
+      "quantity": "held heating and force",
+      "path": "Cycle0/em-rank-1.chk",
+      "maximum_absolute_difference": 0.0,
+      "exact_match": true
+    },
+    {
+      "case": "combined",
+      "quantity": "held heating and force",
+      "path": "Cycle22/em-rank-0.chk",
+      "maximum_absolute_difference": 0.0,
+      "exact_match": true
+    },
+    {
+      "case": "combined",
+      "quantity": "held heating and force",
+      "path": "Cycle22/em-rank-1.chk",
+      "maximum_absolute_difference": 0.0,
+      "exact_match": true
+    },
+    {
+      "case": "combined",
+      "quantity": "held heating and force",
+      "path": "Cycle44/em-rank-0.chk",
+      "maximum_absolute_difference": 4.423782229423523e-09,
+      "exact_match": false
+    },
+    {
+      "case": "combined",
+      "quantity": "held heating and force",
+      "path": "Cycle44/em-rank-1.chk",
+      "maximum_absolute_difference": 0.0,
+      "exact_match": true
+    },
+    {
+      "case": "combined",
+      "quantity": "held heating and force",
+      "path": "Cycle66/em-rank-0.chk",
+      "maximum_absolute_difference": 1.862645149230957e-08,
+      "exact_match": false
+    },
+    {
+      "case": "combined",
+      "quantity": "held heating and force",
+      "path": "Cycle66/em-rank-1.chk",
+      "maximum_absolute_difference": 0.0,
+      "exact_match": true
+    },
+    {
+      "case": "combined",
+      "quantity": "held heating and force",
+      "path": "Cycle88/em-rank-0.chk",
+      "maximum_absolute_difference": 1.30385160446167e-08,
+      "exact_match": false
+    },
+    {
+      "case": "combined",
+      "quantity": "held heating and force",
+      "path": "Cycle88/em-rank-1.chk",
+      "maximum_absolute_difference": 0.0,
+      "exact_match": true
+    },
+    {
+      "case": "higher-em-order",
+      "quantity": "conserved state",
+      "path": "Cycle0/checkpoint_cycle_0.00000000.chk",
+      "maximum_absolute_difference": 0.0,
+      "exact_match": true
+    },
+    {
+      "case": "higher-em-order",
+      "quantity": "conserved state",
+      "path": "Cycle22/checkpoint_cycle_22.00000000.chk",
+      "maximum_absolute_difference": 5.447495210995912e-14,
+      "exact_match": false
+    },
+    {
+      "case": "higher-em-order",
+      "quantity": "conserved state",
+      "path": "Cycle44/checkpoint_cycle_44.00000000.chk",
+      "maximum_absolute_difference": 1.862645149230957e-09,
+      "exact_match": false
+    },
+    {
+      "case": "higher-em-order",
+      "quantity": "conserved state",
+      "path": "Cycle66/checkpoint_cycle_66.00000000.chk",
+      "maximum_absolute_difference": 1.862645149230957e-09,
+      "exact_match": false
+    },
+    {
+      "case": "higher-em-order",
+      "quantity": "conserved state",
+      "path": "Cycle88/checkpoint_cycle_88.00000000.chk",
+      "maximum_absolute_difference": 1.862645149230957e-09,
+      "exact_match": false
+    },
+    {
+      "case": "higher-em-order",
+      "quantity": "held heating and force",
+      "path": "Cycle0/em-rank-0.chk",
+      "maximum_absolute_difference": 0.0,
+      "exact_match": true
+    },
+    {
+      "case": "higher-em-order",
+      "quantity": "held heating and force",
+      "path": "Cycle22/em-rank-0.chk",
+      "maximum_absolute_difference": 0.0,
+      "exact_match": true
+    },
+    {
+      "case": "higher-em-order",
+      "quantity": "held heating and force",
+      "path": "Cycle44/em-rank-0.chk",
+      "maximum_absolute_difference": 7.450580596923828e-09,
+      "exact_match": false
+    },
+    {
+      "case": "higher-em-order",
+      "quantity": "held heating and force",
+      "path": "Cycle66/em-rank-0.chk",
+      "maximum_absolute_difference": 7.450580596923828e-09,
+      "exact_match": false
+    },
+    {
+      "case": "higher-em-order",
+      "quantity": "held heating and force",
+      "path": "Cycle88/em-rank-0.chk",
+      "maximum_absolute_difference": 9.313225746154785e-09,
+      "exact_match": false
+    }
+  ]
+}

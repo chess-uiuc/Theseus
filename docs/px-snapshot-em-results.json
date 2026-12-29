@@ -1,0 +1,76 @@
+{
+  "status": "PASS",
+  "mesh_pairs": [
+    {
+      "earlier": "legacy-original",
+      "later": "legacy-refined",
+      "metrics": {
+        "current": {
+          "E": 0.0009087819258256374,
+          "B": 0.001330890932927176,
+          "heating": 0.010047460860368352,
+          "force": 0.00979822134477712,
+          "power": 0.002822104639355505
+        },
+        "power": {
+          "E": 0.001493568341548523,
+          "B": 0.0018884063134932561,
+          "heating": 0.010250328598481743,
+          "force": 0.011071025413594896,
+          "current": 0.0014080727232960166
+        }
+      },
+      "maximum_relative_change": 0.011071025413594896,
+      "status": "FAIL"
+    },
+    {
+      "earlier": "legacy-refined",
+      "later": "legacy-finer",
+      "metrics": {
+        "current": {
+          "E": 2.5124115881316612e-05,
+          "B": 0.000720479768776542,
+          "heating": 0.00018889774046607595,
+          "force": 0.0003638409608130624,
+          "power": 1.918833208947035e-05
+        },
+        "power": {
+          "E": 2.9137673567989855e-05,
+          "B": 0.0007216434945646799,
+          "heating": 0.0001874689744207994,
+          "force": 0.0003657409007787821,
+          "current": 9.594028481441086e-06
+        }
+      },
+      "maximum_relative_change": 0.0007216434945646799,
+      "status": "PASS"
+    }
+  ],
+  "relative_change_limit": 0.01,
+  "partition": {
+    "maximum_relative_difference": 3.394071606466e-13,
+    "metrics": {
+      "current": {
+        "E": 9.58614228483272e-14,
+        "B": 1.7968682456758305e-13,
+        "heating": 2.8802413156692567e-13,
+        "force": 3.0664356083720337e-13,
+        "power": 1.2301271112846734e-13
+      },
+      "power": {
+        "E": 1.082730960492951e-13,
+        "B": 1.9671280453814816e-13,
+        "heating": 2.9654207127131396e-13,
+        "force": 3.394071606466e-13,
+        "current": 9.103828801926284e-14
+      }
+    },
+    "status": "PASS"
+  },
+  "final_material_projection": {
+    "relative_L2_error": 1.5388021140412062e-05,
+    "limit": 0.01,
+    "status": "PASS"
+  },
+  "domain_sensitivity": "NOT TESTED: this compares mesh resolution on the unchanged legacy domain"
+}

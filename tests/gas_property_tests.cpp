@@ -19,7 +19,7 @@ namespace
       data.rho_grid.SetSize(3);
       data.T_grid.SetSize(3);
       data.e_grid.SetSize(3);
-      data.lte_table.SetSize(81);
+      data.lte_table.SetSize(Theseus::LTETable::Layout{}.num_properties * 9);
       data.lte_table = 0.0;
       data.inv_table.SetSize(9);
 
@@ -49,6 +49,7 @@ namespace
               set_property(tables.L.c_idx, 20 + density + temperature);
               set_property(tables.L.mu_idx, 0.01 * density + 0.001 * temperature);
               set_property(tables.L.lambda_idx, 2 * density + 0.1 * temperature);
+              set_property(tables.L.sigma_idx, 3 * density + 0.2 * temperature);
               data.inv_table[temperature_index * 3 + density_index] = temperature;
             }
         }
@@ -143,7 +144,10 @@ TEST(gas_properties_lte_recovers_temperature_once_for_all_properties)
           const DofStateView state{conservative.HostRead(), 0};
 
           gas->eos.temperature_recoveries = 0;
-          const auto properties = interface.EvaluateProperties(state, AllProperties());
+          auto request = AllProperties();
+          request.electrical_conductivity = true;
+          const auto properties = interface.EvaluateProperties(state, request);
+          EXPECT_CLOSE(properties.electrical_conductivity, 3 * density + 0.2 * temperature, 1e-10);
           EXPECT_EQ(gas->eos.temperature_recoveries, 1);
           EXPECT_CLOSE(properties.temperature, temperature, 1e-10);
           EXPECT_CLOSE(properties.pressure, 10 * density * temperature, 1e-10);

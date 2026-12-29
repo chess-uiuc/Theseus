@@ -26,7 +26,7 @@ struct TableFixture
   TableFixture()
   {
     data.rho_grid.SetSize(3); data.T_grid.SetSize(3); data.e_grid.SetSize(3);
-    data.lte_table.SetSize(81); data.lte_table = 0.0;
+    data.lte_table.SetSize(Theseus::LTETable::Layout{}.num_properties * 9); data.lte_table = 0.0;
     data.inv_table.SetSize(9);
     for (int i=0;i<3;++i) {
       data.rho_grid[i]=1+i; data.T_grid[i]=100+100*i; data.e_grid[i]=700+200*i;

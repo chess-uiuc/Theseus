@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "pressure": {
+    "maximum_native_relative_error": 8.83812637297865e-07,
+    "status": "PASS"
+  },
+  "interpolation": [
+    {
+      "refinement": 1,
+      "relative_L2_error": 0.0015294762928369594,
+      "status": "PASS"
+    },
+    {
+      "refinement": 2,
+      "relative_L2_error": 0.00046709982808903827,
+      "status": "PASS"
+    }
+  ],
+  "validation_conductivity_range_S_per_m": [
+    1.9713439885784247e-33,
+    3997.968380046387
+  ],
+  "physical_validation_volume_m3": 0.002234494295880339,
+  "note": "Final material refinement must meet the interpolation goal; all earlier errors are retained. This is not an EM-domain convergence result."
+}

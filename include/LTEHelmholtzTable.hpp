@@ -14,13 +14,14 @@ namespace Theseus
     {
       int nx = 0;
       int ny = 0;
-      static constexpr int num_properties = 6;
+      static constexpr int num_properties = 7;
       static constexpr int H_idx = 0;
       static constexpr int Hr_idx = 1;
       static constexpr int HT_idx = 2;
       static constexpr int HrT_idx = 3;
       static constexpr int mu_idx = 4;
       static constexpr int lambda_idx = 5;
+      static constexpr int sigma_idx = 6; // electrical conductivity [S/m]
 
       MFEM_HOST_DEVICE int property_index(int property, int density, int temperature) const
       {
@@ -44,7 +45,7 @@ namespace Theseus
           data.lte_table.Size() != Layout::num_properties * layout.nx * layout.ny ||
           data.inv_table.Size() != layout.nx * layout.ny)
         {
-          throw std::invalid_argument("Invalid six-plane Helmholtz table dimensions");
+          throw std::invalid_argument("Invalid Helmholtz table dimensions");
         }
       const mfem::Vector *grids[] = {&data.rho_grid, &data.T_grid, &data.e_grid};
       for (const auto *grid : grids)

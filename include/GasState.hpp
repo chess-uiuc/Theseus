@@ -98,6 +98,14 @@ namespace Theseus
                equation > -1 && dof > -1) ? 0 : 1);
     }
 
+    // A block view has a start even when it contains no points.
+    MFEM_HOST_DEVICE inline int block_offset(int equation) const
+    {
+      assert(equation >= 0 && equation < nequations());
+      assert(num_dofs_scalar >= 0);
+      return equation * num_dofs_scalar;
+    }
+
     // Flat index into the equation-blocked vector
     MFEM_HOST_DEVICE inline int index(int equation, int dof) const
     {
@@ -681,9 +689,9 @@ namespace Theseus
     }
   };
 
-  inline int offset_mass   (const Theseus::StateLayout &L) { return L.index(L.eq_mass, 0); }
-  inline int offset_momentum  (const Theseus::StateLayout &L) { return L.index(L.eq_mom0, 0); }
-  inline int offset_energy (const Theseus::StateLayout &L) { return L.index(L.eq_energy, 0); }
-  inline int offset_scalars (const Theseus::StateLayout &L) { return L.index(L.eq_scalar0, 0); };
+  inline int offset_mass   (const Theseus::StateLayout &L) { return L.block_offset(L.eq_mass); }
+  inline int offset_momentum  (const Theseus::StateLayout &L) { return L.block_offset(L.eq_mom0); }
+  inline int offset_energy (const Theseus::StateLayout &L) { return L.block_offset(L.eq_energy); }
+  inline int offset_scalars (const Theseus::StateLayout &L) { return L.block_offset(L.eq_scalar0); };
 
 } // namespace Theseus

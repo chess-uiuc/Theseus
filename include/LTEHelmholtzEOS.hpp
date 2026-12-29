@@ -99,8 +99,9 @@ namespace Theseus
       MFEM_HOST_DEVICE mfem::real_t transport(const HelmholtzTable::Tables &tables) const
       {
         static_assert(Property == HelmholtzTable::Layout::mu_idx ||
-                      Property == HelmholtzTable::Layout::lambda_idx,
-                      "Only viscosity and conductivity are bilinear properties");
+                      Property == HelmholtzTable::Layout::lambda_idx ||
+                      Property == HelmholtzTable::Layout::sigma_idx,
+                      "Only tabulated transport properties use bilinear interpolation");
         const auto offset = cell.potential - tables.tables.lte_table;
         const auto *plane = tables.tables.lte_table + Property * tables.L.nx * tables.L.ny + offset;
         return plane[0] * (1 - xi) * (1 - eta) + plane[1] * xi * (1 - eta)

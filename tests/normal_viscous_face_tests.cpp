@@ -588,7 +588,7 @@ int main(int argc, char **argv)
   data.rho_grid.SetSize(3);
   data.T_grid.SetSize(3);
   data.e_grid.SetSize(3);
-  data.lte_table.SetSize(81);
+  data.lte_table.SetSize(Theseus::LTETable::Layout{}.num_properties * 9);
   data.inv_table.SetSize(9);
   for (int i = 0; i < 3; ++i)
     {
