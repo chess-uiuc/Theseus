@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 #pragma once
 #include "PhysicalStateConfig.hpp"
+#include "SampledPhysicalState.hpp"
 #include "GasModel.hpp"
 #include "ConditionFactory.hpp"
 #include "RadialProfile.hpp"
@@ -62,6 +63,23 @@ inline std::unique_ptr<mfem::VectorFunctionCoefficient> MakeInitialCondition(
 {
   try
     {
+      if (config.contains("sampled_state"))
+        {
+          if (config.size() != 1)
+            { throw std::invalid_argument("sampled_state must be the only initial-condition source"); }
+          const auto &input = config.at("sampled_state");
+          const std::set<std::string> keys{"file", "coordinate_tolerance"};
+          for (const auto &entry : input.items())
+            {
+              if (!keys.count(entry.key()))
+                { throw std::invalid_argument("Unknown sampled_state field: " + entry.key()); }
+            }
+          const auto samples = std::make_shared<SampledPhysicalState>(
+            input.at("file").get<std::string>(), input.value("coordinate_tolerance", 1e-10), gas.layout());
+          return std::make_unique<mfem::VectorFunctionCoefficient>(gas.layout().nequations(),
+            [samples, &gas](const mfem::Vector &x, mfem::Vector &out)
+            { gas.ConservativeFromPhysical(samples->Evaluate(x), out); });
+        }
       if (config.contains("riemann"))
         {
           if (config.size() != 1) { throw std::invalid_argument("riemann must be the only initial-condition source"); }

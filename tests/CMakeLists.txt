@@ -1285,3 +1285,11 @@ if(Python3_EXECUTABLE)
   add_test(NAME FluxWorkflowEnvironmentTests COMMAND "${Python3_EXECUTABLE}"
     "${CMAKE_CURRENT_SOURCE_DIR}/flux_workflow_environment_tests.py")
 endif()
+
+add_test(NAME PXCouplingExecutionTests COMMAND "${Python3_EXECUTABLE}"
+  "${CMAKE_CURRENT_SOURCE_DIR}/px_coupling_execution_tests.py")
+
+add_test(NAME HegelInterpolationTests COMMAND "${Python3_EXECUTABLE}"
+  "${CMAKE_CURRENT_SOURCE_DIR}/hegel_interpolation_tests.py")
+add_test(NAME SampledInitializationReaderTests COMMAND "${Python3_EXECUTABLE}"
+  "${CMAKE_CURRENT_SOURCE_DIR}/sampled_initialization_reader_tests.py")

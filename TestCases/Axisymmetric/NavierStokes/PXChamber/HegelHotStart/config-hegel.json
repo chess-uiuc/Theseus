@@ -1,0 +1,159 @@
+{
+  "compileTime": {
+    "AXISYMMETRIC": true
+  },
+  "runTime": {
+    "order": 3,
+    "dim": 2,
+    "num_equations": 4,
+    "precision": 17,
+    "mesh_file": "px-shared-root-q3.mesh",
+    "use_nc_mesh": false,
+    "fluid_domain": {
+      "attributes": [
+        1,
+        2
+      ]
+    },
+    "visualization": {
+      "enabled": true,
+      "format": "paraview",
+      "step_interval": 8,
+      "fields": [
+        "density",
+        "pressure",
+        "temperature",
+        "velocity"
+      ]
+    },
+    "checkpoint": {
+      "enabled": true,
+      "step_interval": 8
+    },
+    "nancheck": true,
+    "nancheck_steps": 1,
+    "clock_simulation": false,
+    "variable_dt": false,
+    "dt": 1e-11,
+    "final_time": 3.2e-10,
+    "print_interval": 1,
+    "cfl_check_interval": 1,
+    "flow_model": "cns",
+    "gas_model": "lte",
+    "gas_mixture": "air11",
+    "plato_solver": "LTE_table_rhoT_(air11)",
+    "N_rho": 81,
+    "N_T": 201,
+    "rho_min": 0.0005,
+    "rho_max": 0.16,
+    "T_min": 280.0,
+    "T_max": 12500.0,
+    "rho_dist": "log",
+    "T_dist": "log",
+    "numerical_flux": "LFR",
+    "ode_solver": "RK4",
+    "em_coupling": {
+      "order": 2,
+      "frequency": 2100000.0,
+      "coil_radius": 0.05942,
+      "coil_positions": [
+        -0.267565,
+        -0.233565,
+        -0.199565
+      ],
+      "absorbed_power": 80000.0,
+      "refresh_interval": 1e-06,
+      "relative_tolerance": 1e-13,
+      "absolute_tolerance": 1e-13,
+      "write_history": true,
+      "attributes": [
+        1,
+        3
+      ],
+      "execution": "cpu_workers",
+      "write_device_report": true
+    },
+    "conditions": {
+      "initial_conditions": {
+        "sampled_state": {
+          "file": "initial-state.json",
+          "coordinate_tolerance": 1e-10
+        }
+      },
+      "boundary_conditions": {
+        "Axis": {
+          "type": "axis"
+        },
+        "Panel": {
+          "type": "no-slip-isothermal",
+          "velocity": {
+            "value": [
+              0.0,
+              0.0
+            ]
+          },
+          "temperature": {
+            "value": 300.0
+          }
+        },
+        "ChamberWall": {
+          "type": "no-slip-isothermal",
+          "velocity": {
+            "value": [
+              0.0,
+              0.0
+            ]
+          },
+          "temperature": {
+            "value": 300.0
+          }
+        },
+        "Catch": {
+          "type": "no-slip-isothermal",
+          "velocity": {
+            "value": [
+              0.0,
+              0.0
+            ]
+          },
+          "temperature": {
+            "value": 300.0
+          }
+        },
+        "Outlet": {
+          "type": "characteristic-pressure-outlet",
+          "state": {
+            "pressure": 10000.0,
+            "temperature": 300.0,
+            "velocity": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "TorchWall": {
+          "type": "no-slip-isothermal",
+          "velocity": {
+            "value": [
+              0.0,
+              0.0
+            ]
+          },
+          "temperature": {
+            "value": 300.0
+          }
+        },
+        "PrimaryInjection": {
+          "type": "slip"
+        },
+        "SecondaryInjection": {
+          "type": "slip"
+        }
+      }
+    },
+    "nsteps_max": 32,
+    "output_file_path": "output",
+    "Pr": 0.72,
+    "mu": 1.8e-05
+  }
+}

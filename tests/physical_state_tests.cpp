@@ -465,3 +465,60 @@ TEST(PhysicalState_RadialInitialProfileExtrusion)
     }
   return 0;
 }
+
+TEST(PhysicalState_SampledInitializationUsesSelectedEOS)
+{
+  const auto file = std::filesystem::absolute("sampled-initial-test.json");
+  TableFixture fixture;
+  auto cpg = std::make_shared<IdealGasModel>(PhysicsConstants(1.4,.72,10.,.02),StateLayout(2,1));
+  auto lte = std::make_shared<LTEGas>(PhysicsConstants(1.4,.72,10.,.02),StateLayout(2,1),fixture.tables);
+  GasModelInterfaceT<IdealGasModel> cpg_bridge(cpg);
+  GasModelInterfaceT<LTEGas> lte_bridge(lte);
+  for (bool pressure : {false, true})
+    {
+      nlohmann::json input = {{"thermodynamics", pressure ? "pressure_temperature" : "density_temperature"},
+                              {"samples", {{.25,.5, pressure ? 4000. : 2.,200.,3.,-2.}}}};
+      { std::ofstream stream(file); stream << input; }
+      const nlohmann::json config = {{"sampled_state", {{"file", file.string()}, {"coordinate_tolerance", 1e-10}}}};
+      mfem::IsoparametricTransformation transform;
+      transform.SetIdentityTransformation(mfem::Geometry::SQUARE);
+      mfem::IntegrationPoint point;
+      point.Set2(.25+1e-12,.5);
+      for (const auto *gas : std::vector<const GasModelInterface *>{&cpg_bridge, &lte_bridge})
+        {
+          auto initial = MakeInitialCondition(config,nlohmann::json::object(),*gas);
+          mfem::Vector state;
+          initial->Eval(state,transform,point);
+          EXPECT_CLOSE(state[0],2.,1e-12);
+          EXPECT_CLOSE(state[1],6.,1e-12);
+          EXPECT_CLOSE(state[2],-4.,1e-12);
+          const double internal = gas == &cpg_bridge ? 5000. : 900.;
+          EXPECT_CLOSE(state[3],2.*(internal+6.5),1e-9);
+        }
+    }
+  std::filesystem::remove(file);
+  return 0;
+}
+
+TEST(PhysicalState_SampledInitializationRejectsMissingOrAmbiguousSamples)
+{
+  const auto file = std::filesystem::absolute("sampled-initial-rejection.json");
+  const nlohmann::json good = {{"thermodynamics","density_temperature"},
+                               {"samples", {{.25,.5,2.,200.,3.,-2.}}}};
+  { std::ofstream stream(file); stream << good; }
+  const StateLayout layout(2,1);
+  SampledPhysicalState data(file.string(),1e-10,layout);
+  mfem::Vector point(2); point[0]=.25; point[1]=.5;
+  EXPECT_CLOSE(std::get<DensityTemperature>(data.Evaluate(point).thermo).density,2.,1e-14);
+  point[0]=.26;
+  EXPECT_TRUE(rejects([&]{ data.Evaluate(point); }));
+  auto invalid=good; invalid["samples"].push_back(invalid["samples"][0]);
+  { std::ofstream stream(file); stream << invalid; }
+  EXPECT_TRUE(rejects([&]{ SampledPhysicalState other(file.string(),1e-10,layout); }));
+  invalid=good; invalid["samples"][0][3]=-1;
+  { std::ofstream stream(file); stream << invalid; }
+  EXPECT_TRUE(rejects([&]{ SampledPhysicalState other(file.string(),1e-10,layout); }));
+  EXPECT_TRUE(rejects([&]{ SampledPhysicalState other(file.string(),0.,layout); }));
+  std::filesystem::remove(file);
+  return 0;
+}

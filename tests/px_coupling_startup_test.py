@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Normal executable startup and one closed verification step on the constructed PX root."""
+"""Full PX geometry: startup, refresh evolution, device placement and restart."""
 import copy
 import shutil
 import numpy as np
@@ -14,6 +14,25 @@ import sys
 from integration_support import run_simulation, work_directory
 from fluid_domain_integration_test import read_state
 from flux_restart_integration_test import read_em, history
+from flux_worker_device_integration_test import verify_devices
+
+
+
+def configure_execution(runtime, device, execution=None):
+    selected = execution or ('in_process' if device == 'cpu' else 'cpu_workers')
+    if device != 'cpu' and selected != 'cpu_workers':
+        raise ValueError('Device-backed PX coupling requires CPU Flux workers')
+    runtime['em_coupling']['execution'] = selected
+    runtime['em_coupling']['write_device_report'] = True
+    return selected
+
+
+def inspect_placement(directory, ranks, device):
+    fluid = [json.loads((directory/f'fluid-device-rank-{rank}.json').read_text())
+             for rank in range(ranks)]
+    workers = [json.loads((directory/f'em-worker-setup-rank-{rank}.json').read_text())
+               for rank in range(ranks)]
+    return verify_devices(fluid, workers, device)
 
 
 def main():
@@ -22,11 +41,14 @@ def main():
     parser.add_argument('--executable',type=Path,required=True)
     parser.add_argument('--database',required=True)
     parser.add_argument('--device',default='cpu')
+    parser.add_argument('--execution', choices=['in_process', 'cpu_workers'])
     args=parser.parse_args()
     records=[]
     evolution=[]
     refreshes=[]
     restarts=[]
+    placements=[]
+    execution = None
     with work_directory(prefix='px-coupling-startup-') as tmp:
         root=Path(tmp)
         generated=root/'domain'
@@ -43,6 +65,7 @@ def main():
             config['runTime']['database_path']=args.database
             power=config['runTime']['em_coupling']['absorbed_power']
             runtime=config['runTime']
+            execution = configure_execution(runtime, args.device, args.execution)
             runtime.update(order=3,dt=1e-11,final_time=1e-11,nsteps_max=1,output_file_path=str(output))
             runtime['checkpoint']={'enabled':True,'step_interval':1}
             runtime['fluid_domain']={'attributes':[1,2]}
@@ -51,6 +74,9 @@ def main():
             result=run_simulation(args.executable,path,ranks,args.device,timeout=240)
             if result.returncode:
                 raise RuntimeError(result.stdout)
+            if execution == 'cpu_workers':
+                placements.append(dict(case=f'startup-{ranks}', ranks=ranks,
+                                       devices=inspect_placement(output, ranks, args.device)))
             fluid_cells=overlap_cells=samples=0
             outside=0.
             iterations=0
@@ -107,6 +133,7 @@ def main():
                         for rank in range(ranks)]
             config = json.loads((source_mesh.parent/'config-startup.json').read_text())
             runtime = config['runTime']
+            execution = configure_execution(runtime, args.device, args.execution)
             runtime.update(mesh_file=str(generated/'px-shared-root-q3.mesh'), database_path=args.database,
                            dt=dt, final_time=4*interval, nsteps_max=final_cycle)
             runtime['em_coupling']['refresh_interval'] = interval
@@ -121,6 +148,10 @@ def main():
                 result = run_simulation(args.executable,path,ranks,args.device,timeout=900)
                 if result.returncode:
                     raise RuntimeError(result.stdout)
+
+                if execution == 'cpu_workers':
+                    placements.append(dict(case=label, ranks=ranks,
+                                           devices=inspect_placement(output, ranks, args.device)))
 
             output = root/f'evolution-{ranks}'
             launch(output, f'evolution-{ranks}', copy.deepcopy(config))
@@ -195,7 +226,8 @@ def main():
                                       maximum_state_change=response))
                 Path('px-coupling-startup-results.json').write_text(json.dumps(
                     dict(status='IN_PROGRESS',records=records,evolution=evolution,
-                         refreshes=refreshes,restarts=restarts,dt=dt,refresh_interval=interval,
+                         refreshes=refreshes,restarts=restarts,placements=placements,
+                         device=args.device,execution=execution,dt=dt,refresh_interval=interval,
                          final_cycle=final_cycle,restart_cycle=restart_cycle),indent=2)+'\n')
             if response==0:
                 raise AssertionError('The full-device fluid state did not evolve')
@@ -219,12 +251,15 @@ def main():
                 raise AssertionError('Full-device restart changed the subsequent refresh history')
             Path('px-coupling-startup-results.json').write_text(json.dumps(
                 dict(status='IN_PROGRESS',records=records,evolution=evolution,
-                     refreshes=refreshes,restarts=restarts,dt=dt,refresh_interval=interval,
+                     refreshes=refreshes,restarts=restarts,placements=placements,
+                         device=args.device,execution=execution,dt=dt,refresh_interval=interval,
                      final_cycle=final_cycle,restart_cycle=restart_cycle),indent=2)+'\n')
     Path('px-coupling-startup-results.json').write_text(json.dumps(
-        dict(status='PASS',records=records,evolution=evolution,refreshes=refreshes,restarts=restarts,
+        dict(status='PASS',records=records,evolution=evolution,refreshes=refreshes,restarts=restarts,placements=placements,
+                         device=args.device,execution=execution,
              dt=dt,refresh_interval=interval,final_cycle=final_cycle,restart_cycle=restart_cycle),indent=2)+'\n')
-    print('PASS PX startup/evolution: four refreshes, curved DG power/energy, held sources and exact restart')
+    print('PASS PX startup/evolution:', args.device, execution,
+          'four refreshes, curved DG power/energy, held sources and exact restart')
 
 
 if __name__=='__main__':

@@ -343,3 +343,8 @@ endif()
 add_executable(px_coupling_mesh tools/px_coupling_mesh.cpp)
 target_include_directories(px_coupling_mesh PRIVATE ${PROJECT_SOURCE_DIR}/include)
 target_link_libraries(px_coupling_mesh PRIVATE ${THESEUS_MFEM_TARGET})
+
+# Startup-only point export for importing physical fields onto the fluid DG nodes.
+add_executable(initial_state_nodes tools/initial_state_nodes.cpp)
+target_include_directories(initial_state_nodes PRIVATE ${PROJECT_SOURCE_DIR}/include)
+target_link_libraries(initial_state_nodes PRIVATE ${THESEUS_MFEM_TARGET})

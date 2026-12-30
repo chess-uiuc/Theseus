@@ -481,6 +481,7 @@ def integrated_commands(run, manifest, builds):
         ('axis-restart', 'Axisymmetric Checkpoint Restart', 'axisymmetric', 'restart_integration_test.py', ['--axisymmetric']),
         ('px-chamber', 'CPG PX Chamber', 'axisymmetric', 'px_chamber_integration_test.py', []),
         ('fluid-domain', 'Shared-parent fluid domain startup', 'axisymmetric', 'fluid_domain_integration_test.py', []),
+        ('sampled-initialization', 'Sampled physical initialization and restart', 'axisymmetric', 'sampled_initialization_integration_test.py', []),
         ('boundary-state', 'Physical Boundary States', 'axisymmetric', 'physical_boundary_integration_test.py', ['--database', str(Path(manifest.get('prefix') or '.') / 'database')]),
         ('lte-px-chamber', 'LTE PX Chamber', 'axisymmetric', 'lte_px_chamber_integration_test.py', ['--database', str(Path(manifest.get('prefix') or '.') / 'database')]),
     ]

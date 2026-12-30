@@ -362,6 +362,9 @@ if not mesh_override:
 for boundary in rt.get("conditions", {}).get("boundary_conditions", {}).values():
     if boundary.get("type") in ("radial-profile", "characteristic-radial-inlet", "cpg-radial-profile"):
         boundary["file"] = config_input_path(boundary["file"])
+initial_samples = rt.get("conditions", {}).get("initial_conditions", {}).get("sampled_state", {})
+if "file" in initial_samples:
+    initial_samples["file"] = config_input_path(initial_samples["file"])
 initial_profile = rt.get("conditions", {}).get("initial_conditions", {}).get("physical_profile", {})
 if initial_profile.get("type") == "radial-profile":
     initial_profile["file"] = config_input_path(initial_profile["file"])

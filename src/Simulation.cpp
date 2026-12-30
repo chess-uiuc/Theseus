@@ -1511,11 +1511,15 @@ namespace Theseus
           done = TimeEventReached(t, t_final) || StepLimitReached(ti, nsteps_max);
 
           // Check for NaN/Inf values?
-          rho.HostRead();
           if (nancheck && ti % nancheck_steps == 0)
             {
-              for (const mfem::real_t &val : rho)
+              // Read through the owning state: the density view has independent
+              // memory-validity flags that may be stale after a device step.
+              const auto *density = sol->HostRead()
+                + offset_mass(rhsOp->GetGasModelInterface().layout());
+              for (int i = 0; i < rho.Size(); ++i)
                 {
+                  const auto val = density[i];
                   if (std::isnan(val) || std::isinf(val))
                     {
                       MFEM_ABORT("NaN/Inf Detected at Time Step " + std::to_string(ti) +

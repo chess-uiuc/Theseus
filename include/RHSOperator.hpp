@@ -5,6 +5,8 @@
 // SPDX-License-Identifier: BSD-3-Clause
 #pragma once
 
+#include <array>
+#include <vector>
 #include "DGSEMIntegrator.hpp"
 #include "AxisymmetricSource.hpp"
 #include "ModalBasis.hpp"
@@ -156,6 +158,9 @@ namespace Theseus
     const std::string flowModelName;
     const bool viscousFlowModel;
     std::shared_ptr<const Gas> gas;
+    // Host queries (initialization, boundary parsing and visualization) must not
+    // borrow table buffers whose host/device access policy changes in kernels.
+    std::array<std::vector<mfem::real_t>, 5> host_table_storage;
     std::shared_ptr<const GasModelInterface> gas_interface;
   public:
     RHSOperator(std::shared_ptr<mfem::ParFiniteElementSpace> vfes_,
@@ -177,6 +182,22 @@ namespace Theseus
       gas(std::move(gas_)),
       gas_interface(std::make_shared<Theseus::GasModelInterfaceT<Gas>>(gas))
     {
+      if constexpr (std::is_same_v<Gas, LTEGas> || std::is_same_v<Gas, LTEHelmholtzGas>)
+        {
+          auto host_gas = std::make_shared<Gas>(*gas);
+          const auto &table = gas->T;
+          const int nx = table.L.nx, ny = table.L.ny;
+          const mfem::real_t *values[] = {table.tables.lte_table, table.tables.inv_table,
+            table.tables.rho_grid, table.tables.T_grid, table.tables.e_grid};
+          const int sizes[] = {table.L.num_properties * nx * ny, nx * ny, nx, ny, ny};
+          for (int i = 0; i < 5; ++i)
+            {
+              host_table_storage[i].assign(values[i], values[i] + sizes[i]);
+            }
+          host_gas->T.tables = {host_table_storage[0].data(), host_table_storage[1].data(),
+            host_table_storage[2].data(), host_table_storage[3].data(), host_table_storage[4].data()};
+          gas_interface = std::make_shared<Theseus::GasModelInterfaceT<Gas>>(host_gas);
+        }
       operator_cache.gas = *gas;
       operator_cache.alpha = alpha_;
     }

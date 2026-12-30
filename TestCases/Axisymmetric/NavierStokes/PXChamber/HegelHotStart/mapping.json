@@ -1,0 +1,14 @@
+{
+  "axial_shift_m": -0.4,
+  "coordinate_tolerance_m": 1e-10,
+  "thermodynamics": "pressure_temperature",
+  "background": {"pressure": 10000.0, "temperature": 300.0, "density": 0.11612494919584276},
+  "chamber_start_m": 0.0,
+  "chamber_transition_m": 0.01,
+  "downstream_transition_m": 0.05,
+  "adapt_velocity": true,
+  "weak_speed_m_s": [0.25, 1.0],
+  "wall_names": ["Panel", "ChamberWall", "Catch", "TorchWall"],
+  "chamber_wall_width_m": 0.005,
+  "torch_wall_width_m": 0.0001
+}
